@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Search, Plane, ArrowLeftRight, Calendar, Users, ChevronDown } from "lucide-react";
+import { Search, Plane, ArrowLeftRight, Users, ChevronDown } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import { Link } from "react-router-dom";
+import FlatpickrInput from "@/components/FlatpickrInput";
 
 const CITIES = [
   "Delhi (DEL)", "Mumbai (BOM)", "Bangalore (BLR)", "Chennai (MAA)",
@@ -44,8 +45,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-
-    const ok = await submit({
+    await submit({
       type: "flight",
       name: "Website Visitor",
       email: "pending@vayutravels.in",
@@ -68,6 +68,11 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   };
 
   const totalPassengers = adults + children + infants;
+
+  // Return min date: day after departure, or today
+  const returnMinDate = departure
+    ? (() => { const d = new Date(departure); d.setDate(d.getDate() + 1); return d; })()
+    : "today";
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
@@ -94,7 +99,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         <div className="relative">
           <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">From</label>
           <div className="relative">
-            <Plane className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground rotate-45" />
+            <Plane className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground rotate-45 z-10" />
             <select
               value={from}
               onChange={(e) => setFrom(e.target.value)}
@@ -118,7 +123,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
             </button>
-            <Plane className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Plane className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground z-10" />
             <select
               value={to}
               onChange={(e) => setTo(e.target.value)}
@@ -136,33 +141,32 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
             {tripType === "round" ? "Departure" : "Date"}
           </label>
-          <div className="relative">
-            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="date"
-              value={departure}
-              onChange={(e) => setDeparture(e.target.value)}
-              min={new Date().toISOString().split("T")[0]}
-              className={`form-input pl-10 ${errors.departure ? "border-destructive" : ""}`}
-            />
-          </div>
+          <FlatpickrInput
+            value={departure}
+            onChange={(val) => {
+              setDeparture(val);
+              // Clear return if it's now before departure
+              if (returnDate && val && returnDate <= val) setReturnDate("");
+            }}
+            minDate="today"
+            placeholder="Departure date"
+            hasError={!!errors.departure}
+          />
           {errors.departure && <p className="text-destructive text-xs mt-1">{errors.departure}</p>}
         </div>
 
-        {/* Return date / Passengers */}
+        {/* Return */}
         {tripType === "round" ? (
           <div>
             <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Return</label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="date"
-                value={returnDate}
-                onChange={(e) => setReturnDate(e.target.value)}
-                min={departure || new Date().toISOString().split("T")[0]}
-                className={`form-input pl-10 ${errors.returnDate ? "border-destructive" : ""}`}
-              />
-            </div>
+            <FlatpickrInput
+              key={departure} // remount when departure changes to re-init minDate
+              value={returnDate}
+              onChange={setReturnDate}
+              minDate={returnMinDate}
+              placeholder="Return date"
+              hasError={!!errors.returnDate}
+            />
             {errors.returnDate && <p className="text-destructive text-xs mt-1">{errors.returnDate}</p>}
           </div>
         ) : null}

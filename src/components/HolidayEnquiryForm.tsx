@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import { Send, CheckCircle } from "lucide-react";
+import FlatpickrInput from "@/components/FlatpickrInput";
 
 interface HolidayEnquiryFormProps {
   defaultDestination?: string;
@@ -95,11 +96,12 @@ export default function HolidayEnquiryForm({ defaultDestination = "" }: HolidayE
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Travel Date *</label>
-          <input
-            type="date"
-            value={form.travel_date} onChange={(e) => set("travel_date", e.target.value)}
-            min={new Date().toISOString().split("T")[0]}
-            className={`form-input ${errors.travel_date ? "border-destructive" : ""}`}
+          <FlatpickrInput
+            value={form.travel_date}
+            onChange={(val) => set("travel_date", val)}
+            minDate="today"
+            placeholder="Select travel date"
+            hasError={!!errors.travel_date}
           />
           {errors.travel_date && <p className="text-destructive text-xs mt-1">{errors.travel_date}</p>}
         </div>

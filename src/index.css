@@ -249,3 +249,48 @@
 .delay-200 { animation-delay: 0.2s; }
 .delay-300 { animation-delay: 0.3s; }
 .delay-400 { animation-delay: 0.4s; }
+
+/* ── Flatpickr overrides ─────────────────────────────────────── */
+.flatpickr-calendar {
+  @apply rounded-2xl shadow-xl border border-border font-sans;
+  background: hsl(var(--card));
+}
+.flatpickr-calendar.open { z-index: 9999; }
+.flatpickr-day {
+  @apply rounded-xl text-foreground;
+}
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover {
+  background: hsl(var(--primary));
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.flatpickr-day:hover {
+  background: hsl(var(--muted));
+}
+.flatpickr-day.flatpickr-disabled,
+.flatpickr-day.flatpickr-disabled:hover {
+  color: hsl(var(--muted-foreground) / 0.4);
+}
+.flatpickr-day.today {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--primary));
+  font-weight: 600;
+}
+.flatpickr-months .flatpickr-month,
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  color: hsl(var(--foreground));
+  fill: hsl(var(--foreground));
+}
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+  color: hsl(var(--foreground));
+}
+.flatpickr-weekday { color: hsl(var(--muted-foreground)); font-weight: 600; }
+.flatpickr-innerContainer { background: hsl(var(--card)); }
+.flatpickr-rContainer { background: hsl(var(--card)); }
+.flatpickr-months { background: hsl(var(--card)); border-radius: 1rem 1rem 0 0; }
+/* Alt input — looks like our form-input */
+.flatpickr-input.form-input[readonly] { cursor: pointer; }
+

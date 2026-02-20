@@ -1,7 +1,8 @@
 import { useState } from "react";
 import Layout from "@/components/Layout";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
-import { Hotel, Star, Users, Calendar, Send, CheckCircle } from "lucide-react";
+import { Hotel, Star, Send, CheckCircle } from "lucide-react";
+import FlatpickrInput from "@/components/FlatpickrInput";
 
 const CITIES = [
   "Delhi", "Mumbai", "Bangalore", "Chennai", "Hyderabad", "Kolkata",
@@ -126,16 +127,25 @@ export default function HotelsPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-1.5">Check-in Date *</label>
-                    <input type="date" value={form.check_in} onChange={(e) => set("check_in", e.target.value)}
-                      min={new Date().toISOString().split("T")[0]}
-                      className={`form-input ${errors.check_in ? "border-destructive" : ""}`} />
+                    <FlatpickrInput
+                      value={form.check_in}
+                      onChange={(val) => { set("check_in", val); if (form.check_out && form.check_out <= val) set("check_out", ""); }}
+                      minDate="today"
+                      placeholder="Check-in date"
+                      hasError={!!errors.check_in}
+                    />
                     {errors.check_in && <p className="text-destructive text-xs mt-1">{errors.check_in}</p>}
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-1.5">Check-out Date *</label>
-                    <input type="date" value={form.check_out} onChange={(e) => set("check_out", e.target.value)}
-                      min={form.check_in || new Date().toISOString().split("T")[0]}
-                      className={`form-input ${errors.check_out ? "border-destructive" : ""}`} />
+                    <FlatpickrInput
+                      key={form.check_in}
+                      value={form.check_out}
+                      onChange={(val) => set("check_out", val)}
+                      minDate={form.check_in ? (() => { const d = new Date(form.check_in); d.setDate(d.getDate() + 1); return d; })() : "today"}
+                      placeholder="Check-out date"
+                      hasError={!!errors.check_out}
+                    />
                     {errors.check_out && <p className="text-destructive text-xs mt-1">{errors.check_out}</p>}
                   </div>
                   <div>
