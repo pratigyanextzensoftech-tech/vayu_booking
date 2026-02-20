@@ -5,6 +5,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import FlightsPage from "./pages/Flights";
+import HolidaysPage from "./pages/Holidays";
+import VisaPage from "./pages/Visa";
+import HotelsPage from "./pages/Hotels";
+import ContactPage from "./pages/Contact";
+import AboutPage from "./pages/About";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsPage from "./pages/Terms";
+import RefundPolicy from "./pages/RefundPolicy";
 
 const queryClient = new QueryClient();
 
@@ -16,7 +25,15 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/flights" element={<FlightsPage />} />
+          <Route path="/holidays" element={<HolidaysPage />} />
+          <Route path="/visa" element={<VisaPage />} />
+          <Route path="/hotels" element={<HotelsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/refund-policy" element={<RefundPolicy />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
