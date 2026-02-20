@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, Tag } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 
 const navLinks = [
-  { label: "Flights", href: "/flights" },
-  { label: "Holidays", href: "/holidays" },
-  { label: "Hotels", href: "/hotels" },
-  { label: "Visa", href: "/visa" },
-  { label: "Contact", href: "/contact" },
+  { label: "Flights", href: "/flights", icon: Plane },
+  { label: "Holidays", href: "/holidays", icon: Palmtree },
+  { label: "Hotels", href: "/hotels", icon: Hotel },
+  { label: "Visa", href: "/visa", icon: CreditCard },
+  { label: "Contact", href: "/contact", icon: Mail },
 ];
 
 export default function Header() {
@@ -28,6 +28,7 @@ export default function Header() {
 
   const isHome = location.pathname === "/";
   const solidBg = isScrolled || !isHome || mobileOpen;
+  const isActive = (href: string) => location.pathname === href;
 
   return (
     <header
@@ -35,40 +36,84 @@ export default function Header() {
         solidBg ? "bg-white shadow-md" : "bg-transparent"
       }`}
     >
-      <div className="container-site">
-        <div className="flex items-center justify-between h-16 md:h-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center">
+          <Link to="/" className="flex items-center flex-shrink-0">
             <img
               src={logoImg}
               alt="Vayubooking - we for vayu!"
-              className="h-10 md:h-12 w-auto object-contain"
+              className="h-9 lg:h-12 w-auto object-contain"
             />
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-6">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                to={link.href}
-                className={`nav-link text-sm font-semibold transition-colors duration-200 ${
-                  solidBg
-                    ? location.pathname === link.href
-                      ? "text-primary"
-                      : "text-foreground hover:text-primary"
-                    : location.pathname === link.href
-                    ? "text-white"
-                    : "text-white/90 hover:text-white"
-                } ${location.pathname === link.href ? "active" : ""}`}
-              >
-                {link.label}
-              </Link>
-            ))}
+          {/* Desktop Nav — icon above label style (lg and up) */}
+          <nav className="hidden lg:flex items-stretch self-stretch">
+            {navLinks.map(({ label, href, icon: Icon }) => {
+              const active = isActive(href);
+              return (
+                <Link
+                  key={href}
+                  to={href}
+                  className={`
+                    relative flex flex-col items-center justify-center gap-1
+                    px-5 xl:px-7 min-w-[80px] text-center
+                    transition-all duration-200 group
+                    ${active
+                      ? solidBg
+                        ? "text-primary border-t-[3px] border-primary bg-primary/5"
+                        : "text-white border-t-[3px] border-white bg-white/10"
+                      : solidBg
+                        ? "text-foreground/70 border-t-[3px] border-transparent hover:text-primary hover:bg-primary/5 hover:border-primary"
+                        : "text-white/80 border-t-[3px] border-transparent hover:text-white hover:bg-white/10 hover:border-white"
+                    }
+                  `}
+                >
+                  <Icon
+                    className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${
+                      active ? "scale-110" : ""
+                    }`}
+                  />
+                  <span className="text-[11px] font-bold uppercase tracking-wide leading-none">
+                    {label}
+                  </span>
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* CTA */}
-          <div className="hidden md:flex items-center gap-3">
+          {/* Tablet Nav — compact text only (md to lg) */}
+          <nav className="hidden md:flex lg:hidden items-center gap-1">
+            {navLinks.map(({ label, href, icon: Icon }) => {
+              const active = isActive(href);
+              return (
+                <Link
+                  key={href}
+                  to={href}
+                  className={`
+                    flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-center
+                    transition-all duration-200 min-w-[56px]
+                    ${active
+                      ? solidBg
+                        ? "text-primary bg-primary/10"
+                        : "text-white bg-white/15"
+                      : solidBg
+                        ? "text-foreground/70 hover:text-primary hover:bg-primary/5"
+                        : "text-white/80 hover:text-white hover:bg-white/10"
+                    }
+                  `}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="text-[10px] font-bold uppercase tracking-wide leading-none">
+                    {label}
+                  </span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* CTA — desktop only */}
+          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             <a
               href="tel:+911234567890"
               className={`flex items-center gap-2 text-sm font-medium transition-colors ${
@@ -76,17 +121,27 @@ export default function Header() {
               }`}
             >
               <Phone className="w-4 h-4" />
-              +91 12345 67890
+              <span className="hidden xl:inline">+91 12345 67890</span>
             </a>
             <Link
               to="/contact"
-              className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 transition-all duration-200"
+              className="px-4 xl:px-5 py-2.5 rounded-xl font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 transition-all duration-200 whitespace-nowrap"
             >
               Free Enquiry
             </Link>
           </div>
 
-          {/* Mobile toggle */}
+          {/* Tablet CTA — compact */}
+          <div className="hidden md:flex lg:hidden items-center gap-2 flex-shrink-0">
+            <Link
+              to="/contact"
+              className="px-4 py-2 rounded-lg font-semibold text-xs bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-all duration-200 whitespace-nowrap"
+            >
+              Enquiry
+            </Link>
+          </div>
+
+          {/* Mobile hamburger */}
           <button
             className={`md:hidden p-2 rounded-lg transition-colors ${
               solidBg ? "text-foreground hover:bg-muted" : "text-white hover:bg-white/10"
@@ -102,18 +157,19 @@ export default function Header() {
       {/* Mobile Menu */}
       {mobileOpen && (
         <div className="md:hidden bg-white border-t border-border shadow-lg">
-          <div className="container-site py-4 flex flex-col gap-1">
-            {navLinks.map((link) => (
+          <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
+            {navLinks.map(({ label, href, icon: Icon }) => (
               <Link
-                key={link.href}
-                to={link.href}
-                className={`px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
-                  location.pathname === link.href
+                key={href}
+                to={href}
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
+                  isActive(href)
                     ? "bg-primary/10 text-primary"
                     : "text-foreground hover:bg-muted hover:text-primary"
                 }`}
               >
-                {link.label}
+                <Icon className="w-5 h-5" />
+                {label}
               </Link>
             ))}
             <div className="mt-3 pt-3 border-t border-border flex flex-col gap-2">
