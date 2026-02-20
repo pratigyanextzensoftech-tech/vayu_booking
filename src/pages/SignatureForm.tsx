@@ -1,5 +1,7 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import SignaturePad from "signature_pad";
+import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 import Layout from "@/components/Layout";
 import FlatpickrInput from "@/components/FlatpickrInput";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,8 +45,8 @@ export default function SignatureFormPage() {
   const [signatureDataUrl, setSignatureDataUrl] = useState<string>("");
   const [signatureSaved, setSignatureSaved] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const navigate = useNavigate();
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sigPadRef = useRef<SignaturePad | null>(null);
@@ -117,7 +119,6 @@ export default function SignatureFormPage() {
     e.preventDefault();
     setSubmitError("");
     if (!validate()) {
-      // Scroll to first error
       setTimeout(() => {
         const el = document.querySelector("[data-error]");
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -127,7 +128,6 @@ export default function SignatureFormPage() {
 
     setLoading(true);
     try {
-      // Get IP
       let ip = "";
       try {
         const r = await fetch("https://api.ipify.org?format=json");
@@ -157,10 +157,55 @@ export default function SignatureFormPage() {
 
       if (error) throw error;
 
-      setSuccess(true);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // Show Swal success alert then redirect
+      await Swal.fire({
+        title: "✈️ Submitted Successfully!",
+        html: `
+          <p style="color:#555;font-size:15px;margin:0">
+            Your booking authorization has been submitted with your digital signature.<br/>
+            <strong style="color:#1e3a8a">Team Vayubooking</strong> will get back to you shortly.
+          </p>
+        `,
+        icon: "success",
+        confirmButtonText: "View Confirmation →",
+        confirmButtonColor: "#1e73d2",
+        allowOutsideClick: false,
+        showClass: { popup: "animate__animated animate__fadeInDown" },
+        hideClass: { popup: "animate__animated animate__fadeOutUp" },
+        customClass: {
+          popup: "rounded-2xl shadow-2xl",
+          title: "text-xl font-bold",
+          confirmButton: "rounded-xl px-8 py-3 font-semibold text-sm",
+        },
+      });
+
+      // Store submission data in sessionStorage so success page can read it
+      sessionStorage.setItem("sig_submission", JSON.stringify({
+        name: form.name,
+        email: form.email,
+        phone: form.phone,
+        nationality: form.nationality,
+        travel_type: form.travel_type,
+        origin: form.origin,
+        destination: form.destination,
+        departure_date: form.departure_date,
+        return_date: form.return_date,
+        num_travelers: form.num_travelers,
+        signature_image: signatureDataUrl,
+        submitted_at: new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" }),
+      }));
+
+      navigate("/signature/success");
     } catch (err: any) {
       setSubmitError(err?.message || "Submission failed. Please try again.");
+      Swal.fire({
+        title: "Submission Failed",
+        text: err?.message || "Something went wrong. Please try again.",
+        icon: "error",
+        confirmButtonColor: "#1e73d2",
+        confirmButtonText: "Try Again",
+        customClass: { popup: "rounded-2xl", confirmButton: "rounded-xl px-6 py-2.5 font-semibold text-sm" },
+      });
     } finally {
       setLoading(false);
     }
@@ -170,37 +215,6 @@ export default function SignatureFormPage() {
     ? (() => { const d = new Date(form.departure_date); d.setDate(d.getDate() + 1); return d; })()
     : "today";
 
-  if (success) {
-    return (
-      <Layout title="Booking Authorization Form | Vayu Travels" description="Digital consent and booking authorization form">
-        <section className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 px-4 pt-24 pb-16">
-          <div className="max-w-lg w-full text-center">
-            <div className="w-24 h-24 rounded-full bg-secondary/20 flex items-center justify-center mx-auto mb-6">
-              <CheckCircle className="w-12 h-12 text-secondary" />
-            </div>
-            <h1 className="font-display text-3xl font-bold text-foreground mb-3">Successfully Submitted!</h1>
-            <p className="text-muted-foreground text-lg mb-2">Your form has been submitted successfully with signature.</p>
-            <p className="text-muted-foreground text-sm mb-8">Our team will review your booking authorization and contact you within 24 hours.</p>
-            <div className="bg-card rounded-2xl border border-border p-5 mb-8 text-left">
-              <h3 className="font-semibold text-foreground mb-3 text-sm uppercase tracking-wide">Submission Summary</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-muted-foreground">Name</span><span className="font-medium">{form.name}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Travel Type</span><span className="font-medium capitalize">{form.travel_type}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Route</span><span className="font-medium">{form.origin} → {form.destination}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Departure</span><span className="font-medium">{form.departure_date}</span></div>
-              </div>
-            </div>
-            <button
-              onClick={() => { setForm(INITIAL); setSignatureDataUrl(""); setSignatureSaved(false); setSuccess(false); sigPadRef.current?.clear(); }}
-              className="px-8 py-3.5 rounded-xl font-semibold bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-transform"
-            >
-              Submit Another Form
-            </button>
-          </div>
-        </section>
-      </Layout>
-    );
-  }
 
   return (
     <Layout
