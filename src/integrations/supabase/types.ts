@@ -109,8 +109,8 @@ export type Database = {
           address: string
           alternate_phone: string | null
           created_at: string
-          departure_date: string
-          destination: string
+          departure_date: string | null
+          destination: string | null
           email: string
           id: string
           ip_address: string | null
@@ -118,7 +118,7 @@ export type Database = {
           nationality: string
           notes: string | null
           num_travelers: number
-          origin: string
+          origin: string | null
           phone: string
           return_date: string | null
           signature_image: string
@@ -131,8 +131,8 @@ export type Database = {
           address: string
           alternate_phone?: string | null
           created_at?: string
-          departure_date: string
-          destination: string
+          departure_date?: string | null
+          destination?: string | null
           email: string
           id?: string
           ip_address?: string | null
@@ -140,7 +140,7 @@ export type Database = {
           nationality: string
           notes?: string | null
           num_travelers?: number
-          origin: string
+          origin?: string | null
           phone: string
           return_date?: string | null
           signature_image: string
@@ -153,8 +153,8 @@ export type Database = {
           address?: string
           alternate_phone?: string | null
           created_at?: string
-          departure_date?: string
-          destination?: string
+          departure_date?: string | null
+          destination?: string | null
           email?: string
           id?: string
           ip_address?: string | null
@@ -162,7 +162,7 @@ export type Database = {
           nationality?: string
           notes?: string | null
           num_travelers?: number
-          origin?: string
+          origin?: string | null
           phone?: string
           return_date?: string | null
           signature_image?: string

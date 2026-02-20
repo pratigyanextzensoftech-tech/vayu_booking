@@ -289,8 +289,7 @@ const YEARS = Array.from({ length: 15 }, (_, i) => String(new Date().getFullYear
 type FormState = {
   name: string; email: string; phone: string; alternate_phone: string;
   nationality: string; address: string; city: string; state: string; zip: string;
-  travel_type: string; origin: string; destination: string;
-  departure_date: string; return_date: string; num_travelers: string;
+  travel_type: string;
   notes: string; currency: string; reservation_number: string;
   card_type: string; card_number: string; cvv: string;
   exp_month: string; exp_year: string; total_amount: string;
@@ -300,8 +299,7 @@ type FormState = {
 const INITIAL: FormState = {
   name: "", email: "", phone: "", alternate_phone: "",
   nationality: "", address: "", city: "", state: "", zip: "",
-  travel_type: "", origin: "", destination: "",
-  departure_date: "", return_date: "", num_travelers: "1",
+  travel_type: "",
   notes: "", currency: "", reservation_number: "",
   card_type: "", card_number: "", cvv: "",
   exp_month: "", exp_year: "", total_amount: "",
@@ -400,9 +398,6 @@ export default function SignatureFormPage() {
     if (!form.nationality) e.nationality = "Nationality is required";
     if (!form.address.trim()) e.address = "Address is required";
     if (!form.travel_type) e.travel_type = "Please select travel type";
-    if (!form.origin.trim()) e.origin = "Origin is required";
-    if (!form.destination.trim()) e.destination = "Destination is required";
-    if (!form.departure_date) e.departure_date = "Departure date is required";
     if (!form.terms_agreed) e.terms_agreed = "You must agree to the terms";
     if (!signatureSaved || !signatureDataUrl) e.signature = "Signature is required before submission";
     setErrors(e);
@@ -437,11 +432,6 @@ export default function SignatureFormPage() {
         nationality: form.nationality,
         address: `${form.address}${form.city ? ", " + form.city : ""}${form.state ? ", " + form.state : ""}${form.zip ? " - " + form.zip : ""}`,
         travel_type: form.travel_type,
-        origin: form.origin,
-        destination: form.destination,
-        departure_date: form.departure_date,
-        return_date: form.return_date || null,
-        num_travelers: parseInt(form.num_travelers),
         notes: form.notes || null,
         terms_agreed: form.terms_agreed,
         signature_image: signatureDataUrl,
@@ -468,9 +458,7 @@ export default function SignatureFormPage() {
       sessionStorage.setItem("sig_submission", JSON.stringify({
         name: form.name, email: form.email, phone: form.phone,
         nationality: form.nationality, travel_type: form.travel_type,
-        origin: form.origin, destination: form.destination,
-        departure_date: form.departure_date, return_date: form.return_date,
-        num_travelers: form.num_travelers, signature_image: signatureDataUrl,
+        signature_image: signatureDataUrl,
         submitted_at: new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" }),
       }));
 
@@ -490,9 +478,7 @@ export default function SignatureFormPage() {
     }
   };
 
-  const returnMinDate = form.departure_date
-    ? (() => { const d = new Date(form.departure_date); d.setDate(d.getDate() + 1); return d; })()
-    : "today";
+
 
   return (
     <Layout
@@ -674,64 +660,8 @@ export default function SignatureFormPage() {
                   </div>
                 </div>
 
-                {/* Travel: Origin | Destination | Travelers */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div data-error={errors.origin ? true : undefined}>
-                    <FieldLabel>Origin / From :</FieldLabel>
-                    <FormInput
-                      type="text"
-                      placeholder="e.g. Delhi, India"
-                      value={form.origin}
-                      onChange={e => set("origin", e.target.value)}
-                      hasError={!!errors.origin}
-                    />
-                    <FieldError msg={errors.origin} />
-                  </div>
-                  <div data-error={errors.destination ? true : undefined}>
-                    <FieldLabel>Destination / To :</FieldLabel>
-                    <FormInput
-                      type="text"
-                      placeholder="e.g. Dubai, UAE"
-                      value={form.destination}
-                      onChange={e => set("destination", e.target.value)}
-                      hasError={!!errors.destination}
-                    />
-                    <FieldError msg={errors.destination} />
-                  </div>
-                  <div>
-                    <FieldLabel>No. of Travelers :</FieldLabel>
-                    <FormSelect value={form.num_travelers} onChange={e => set("num_travelers", e.target.value)}>
-                      {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n} {n === 1 ? "Traveler" : "Travelers"}</option>)}
-                    </FormSelect>
-                  </div>
-                </div>
 
-                {/* Departure | Return */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div data-error={errors.departure_date ? true : undefined}>
-                    <FieldLabel>Departure Date :</FieldLabel>
-                    <FlatpickrInput
-                      value={form.departure_date}
-                      onChange={(val) => { set("departure_date", val); if (form.return_date && form.return_date <= val) set("return_date", ""); }}
-                      minDate="today"
-                      placeholder="MM/DD/YYYY"
-                      hasError={!!errors.departure_date}
-                    />
-                    <FieldError msg={errors.departure_date} />
-                  </div>
-                  <div>
-                    <FieldLabel>Return Date :</FieldLabel>
-                    <FlatpickrInput
-                      key={form.departure_date}
-                      value={form.return_date}
-                      onChange={(val) => set("return_date", val)}
-                      minDate={returnMinDate}
-                      placeholder="MM/DD/YYYY"
-                    />
-                  </div>
-                </div>
 
-                {/* Notes */}
                 <div>
                   <FieldLabel>Special Requests / Notes :</FieldLabel>
                   <textarea
