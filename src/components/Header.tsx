@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, ChevronDown } from "lucide-react";
+import { Menu, X, Phone } from "lucide-react";
+import logoImg from "@/assets/logo.png";
 
 const navLinks = [
   { label: "Flights", href: "/flights" },
@@ -26,30 +27,23 @@ export default function Header() {
   }, [location]);
 
   const isHome = location.pathname === "/";
+  const solidBg = isScrolled || !isHome || mobileOpen;
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled || !isHome || mobileOpen
-          ? "bg-primary shadow-md"
-          : "bg-transparent"
+        solidBg ? "bg-white shadow-md" : "bg-transparent"
       }`}
     >
       <div className="container-site">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-cta-gradient flex items-center justify-center shadow-cta">
-              <span className="font-display font-bold text-primary text-base">V</span>
-            </div>
-            <div>
-              <span className="font-display font-bold text-xl text-primary-foreground leading-none">
-                Vayu
-              </span>
-              <span className="font-display font-bold text-xl text-cta leading-none ml-0.5">
-                Travels
-              </span>
-            </div>
+          <Link to="/" className="flex items-center">
+            <img
+              src={logoImg}
+              alt="Vayubooking - we for vayu!"
+              className="h-10 md:h-12 w-auto object-contain"
+            />
           </Link>
 
           {/* Desktop Nav */}
@@ -58,9 +52,15 @@ export default function Header() {
               <Link
                 key={link.href}
                 to={link.href}
-                className={`nav-link text-primary-foreground/90 hover:text-cta ${
-                  location.pathname === link.href ? "text-cta active" : ""
-                }`}
+                className={`nav-link text-sm font-semibold transition-colors duration-200 ${
+                  solidBg
+                    ? location.pathname === link.href
+                      ? "text-primary"
+                      : "text-foreground hover:text-primary"
+                    : location.pathname === link.href
+                    ? "text-white"
+                    : "text-white/90 hover:text-white"
+                } ${location.pathname === link.href ? "active" : ""}`}
               >
                 {link.label}
               </Link>
@@ -71,7 +71,9 @@ export default function Header() {
           <div className="hidden md:flex items-center gap-3">
             <a
               href="tel:+911234567890"
-              className="flex items-center gap-2 text-primary-foreground/80 hover:text-cta text-sm font-medium transition-colors"
+              className={`flex items-center gap-2 text-sm font-medium transition-colors ${
+                solidBg ? "text-foreground/70 hover:text-primary" : "text-white/80 hover:text-white"
+              }`}
             >
               <Phone className="w-4 h-4" />
               +91 12345 67890
@@ -86,7 +88,9 @@ export default function Header() {
 
           {/* Mobile toggle */}
           <button
-            className="md:hidden p-2 rounded-lg text-primary-foreground hover:bg-primary-light/30 transition-colors"
+            className={`md:hidden p-2 rounded-lg transition-colors ${
+              solidBg ? "text-foreground hover:bg-muted" : "text-white hover:bg-white/10"
+            }`}
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -97,25 +101,25 @@ export default function Header() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="md:hidden bg-primary border-t border-primary-light/20">
+        <div className="md:hidden bg-white border-t border-border shadow-lg">
           <div className="container-site py-4 flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 to={link.href}
-                className={`px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
                   location.pathname === link.href
-                    ? "bg-primary-light/30 text-cta"
-                    : "text-primary-foreground/90 hover:bg-primary-light/20 hover:text-cta"
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground hover:bg-muted hover:text-primary"
                 }`}
               >
                 {link.label}
               </Link>
             ))}
-            <div className="mt-3 pt-3 border-t border-primary-light/20 flex flex-col gap-2">
+            <div className="mt-3 pt-3 border-t border-border flex flex-col gap-2">
               <a
                 href="tel:+911234567890"
-                className="flex items-center gap-2 px-4 py-2 text-sm text-primary-foreground/80"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-foreground/70"
               >
                 <Phone className="w-4 h-4" />
                 +91 12345 67890
