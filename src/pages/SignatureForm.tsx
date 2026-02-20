@@ -157,11 +157,6 @@ export default function SignatureFormPage() {
 
       if (error) throw error;
 
-      // Trigger email notification (non-blocking)
-      supabase.functions.invoke("notify-signature-form", {
-        body: { name: form.name, email: form.email, travel_type: form.travel_type, signature: signatureDataUrl },
-      }).catch(() => {});
-
       setSuccess(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err: any) {
