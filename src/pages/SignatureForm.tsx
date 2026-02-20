@@ -5,8 +5,274 @@ import Swal from "sweetalert2";
 import Layout from "@/components/Layout";
 import FlatpickrInput from "@/components/FlatpickrInput";
 import { supabase } from "@/integrations/supabase/client";
-import { AlertCircle, CheckCircle, RotateCcw, Send } from "lucide-react";
+import { AlertCircle, CheckCircle, RotateCcw, Send, CreditCard, Wifi } from "lucide-react";
 import logoImg from "@/assets/logo.png";
+
+/* ── Card brand configs ──────────────────────────────────── */
+const CARD_BRAND_CONFIG: Record<string, {
+  gradient: string; logo: string; chipColor: string; textColor: string;
+}> = {
+  "Visa": {
+    gradient: "linear-gradient(135deg, #1a1f71 0%, #1565c0 50%, #0d47a1 100%)",
+    logo: "VISA",
+    chipColor: "#FFD700",
+    textColor: "#fff",
+  },
+  "Mastercard": {
+    gradient: "linear-gradient(135deg, #1b1b2f 0%, #e53935 50%, #b71c1c 100%)",
+    logo: "MC",
+    chipColor: "#FFD700",
+    textColor: "#fff",
+  },
+  "American Express": {
+    gradient: "linear-gradient(135deg, #006fcf 0%, #00a0dc 60%, #0078d4 100%)",
+    logo: "AMEX",
+    chipColor: "#C0C0C0",
+    textColor: "#fff",
+  },
+  "Discover": {
+    gradient: "linear-gradient(135deg, #ff6600 0%, #ff8c00 60%, #e65100 100%)",
+    logo: "DISC",
+    chipColor: "#FFD700",
+    textColor: "#fff",
+  },
+  "Diners Club": {
+    gradient: "linear-gradient(135deg, #263238 0%, #455a64 60%, #37474f 100%)",
+    logo: "DC",
+    chipColor: "#C0C0C0",
+    textColor: "#fff",
+  },
+  "JCB": {
+    gradient: "linear-gradient(135deg, #1a237e 0%, #43a047 50%, #e53935 100%)",
+    logo: "JCB",
+    chipColor: "#FFD700",
+    textColor: "#fff",
+  },
+  "UnionPay": {
+    gradient: "linear-gradient(135deg, #c62828 0%, #b71c1c 50%, #7f0000 100%)",
+    logo: "UP",
+    chipColor: "#FFD700",
+    textColor: "#fff",
+  },
+};
+
+const DEFAULT_CARD = {
+  gradient: "linear-gradient(135deg, hsl(213,70%,28%) 0%, hsl(213,70%,44%) 60%, hsl(213,88%,52%) 100%)",
+  logo: "CARD",
+  chipColor: "#FFD700",
+  textColor: "#fff",
+};
+
+function formatCardNumber(n: string) {
+  const clean = n.replace(/\D/g, "").padEnd(16, "•");
+  return [clean.slice(0,4), clean.slice(4,8), clean.slice(8,12), clean.slice(12,16)].join("  ");
+}
+
+/* ── Realistic 3D Card Preview ───────────────────────────── */
+function CardPreview({ form }: { form: FormState }) {
+  const [flipped, setFlipped] = useState(false);
+  const brand = CARD_BRAND_CONFIG[form.card_type] ?? DEFAULT_CARD;
+  const displayNumber = formatCardNumber(form.card_number);
+  const holderName = form.name.trim() || "CARD HOLDER NAME";
+  const expiry = `${form.exp_month || "MM"}/${form.exp_year ? form.exp_year.slice(-2) : "YY"}`;
+  const cvvDisplay = form.cvv ? "•".repeat(form.cvv.length) : "•••";
+
+  // Flip to back when CVV field is focused — handled by parent via prop
+  return (
+    <div className="flex flex-col items-center gap-3 py-2 select-none">
+      {/* Card 3D flip container */}
+      <div
+        className="relative cursor-pointer"
+        style={{ width: "360px", height: "220px", perspective: "1200px" }}
+        onClick={() => setFlipped(f => !f)}
+        title="Click to flip"
+      >
+        <div
+          style={{
+            width: "100%", height: "100%",
+            position: "relative",
+            transformStyle: "preserve-3d",
+            transition: "transform 0.65s cubic-bezier(0.23, 1, 0.32, 1)",
+            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+          }}
+        >
+          {/* ── FRONT ── */}
+          <div
+            style={{
+              position: "absolute", inset: 0,
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              background: brand.gradient,
+              borderRadius: "16px",
+              boxShadow: "0 24px 60px -10px rgba(0,0,0,0.55), 0 4px 16px -4px rgba(0,0,0,0.3)",
+              overflow: "hidden",
+              color: brand.textColor,
+            }}
+          >
+            {/* Glossy overlay */}
+            <div style={{
+              position: "absolute", inset: 0,
+              background: "linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 60%)",
+              pointerEvents: "none",
+            }} />
+            {/* Circle decorations */}
+            <div style={{
+              position: "absolute", top: "-40px", right: "-40px",
+              width: "200px", height: "200px", borderRadius: "50%",
+              background: "rgba(255,255,255,0.07)",
+            }} />
+            <div style={{
+              position: "absolute", bottom: "-60px", left: "-30px",
+              width: "220px", height: "220px", borderRadius: "50%",
+              background: "rgba(255,255,255,0.05)",
+            }} />
+
+            <div style={{ padding: "24px 28px", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", position: "relative" }}>
+              {/* Top row: Wifi + Brand logo */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <Wifi size={18} style={{ opacity: 0.7, transform: "rotate(90deg)" }} />
+                </div>
+                <div style={{
+                  fontWeight: 900, fontSize: form.card_type === "American Express" ? "13px" : "22px",
+                  letterSpacing: form.card_type === "Visa" ? "6px" : "2px",
+                  fontStyle: form.card_type === "Visa" ? "italic" : "normal",
+                  textShadow: "0 2px 8px rgba(0,0,0,0.3)",
+                }}>
+                  {form.card_type === "Mastercard" ? (
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#eb001b", opacity: 0.9 }} />
+                      <div style={{ width: 28, height: 28, borderRadius: "50%", background: "#f79e1b", opacity: 0.9, marginLeft: -12 }} />
+                    </div>
+                  ) : brand.logo}
+                </div>
+              </div>
+
+              {/* Chip */}
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{
+                  width: 44, height: 34, borderRadius: 6,
+                  background: `linear-gradient(135deg, ${brand.chipColor} 0%, #c8a200 100%)`,
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.3)",
+                  position: "relative", overflow: "hidden",
+                }}>
+                  <div style={{ position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gridTemplateRows: "1fr 1fr", gap: 0 }}>
+                    {[0,1,2,3].map(i => (
+                      <div key={i} style={{ border: "0.5px solid rgba(0,0,0,0.15)" }} />
+                    ))}
+                  </div>
+                  <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: "1px", background: "rgba(0,0,0,0.15)", transform: "translateY(-50%)" }} />
+                </div>
+              </div>
+
+              {/* Card Number */}
+              <div style={{
+                fontSize: "18px", letterSpacing: "3px", fontFamily: "'Courier New', monospace",
+                fontWeight: 700, textShadow: "0 2px 6px rgba(0,0,0,0.4)",
+                wordBreak: "break-all",
+              }}>
+                {displayNumber}
+              </div>
+
+              {/* Bottom: Name + Expiry */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+                <div>
+                  <div style={{ fontSize: "9px", opacity: 0.65, letterSpacing: "1.5px", marginBottom: 2 }}>CARD HOLDER</div>
+                  <div style={{ fontSize: "13px", fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase", maxWidth: 180, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    {holderName}
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: "9px", opacity: 0.65, letterSpacing: "1.5px", marginBottom: 2 }}>EXPIRES</div>
+                  <div style={{ fontSize: "14px", fontWeight: 700, letterSpacing: "2px" }}>{expiry}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── BACK ── */}
+          <div
+            style={{
+              position: "absolute", inset: 0,
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(180deg)",
+              background: brand.gradient,
+              borderRadius: "16px",
+              boxShadow: "0 24px 60px -10px rgba(0,0,0,0.55), 0 4px 16px -4px rgba(0,0,0,0.3)",
+              overflow: "hidden",
+              color: brand.textColor,
+            }}
+          >
+            {/* Glossy overlay */}
+            <div style={{
+              position: "absolute", inset: 0,
+              background: "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%)",
+              pointerEvents: "none",
+            }} />
+
+            <div style={{ paddingTop: "24px" }}>
+              {/* Magnetic stripe */}
+              <div style={{ height: "44px", background: "linear-gradient(180deg, #1a1a1a 0%, #333 50%, #1a1a1a 100%)", marginBottom: "18px" }} />
+
+              <div style={{ padding: "0 24px" }}>
+                {/* Signature strip + CVV */}
+                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "18px" }}>
+                  <div style={{
+                    flex: 1, height: "40px", borderRadius: "4px",
+                    background: "repeating-linear-gradient(90deg, #fff 0px, #fff 4px, #e8e8e8 4px, #e8e8e8 8px)",
+                    display: "flex", alignItems: "center", padding: "0 12px",
+                    boxShadow: "inset 0 1px 3px rgba(0,0,0,0.2)",
+                  }}>
+                    <span style={{ fontFamily: "'Courier New', monospace", fontSize: "14px", color: "#333", fontStyle: "italic", letterSpacing: "2px" }}>
+                      {holderName.split(" ").map(w => w[0]).join("").toUpperCase().slice(0,4)}
+                    </span>
+                  </div>
+                  <div style={{
+                    minWidth: "60px", height: "40px", borderRadius: "4px",
+                    background: "#fff", display: "flex", flexDirection: "column",
+                    alignItems: "center", justifyContent: "center", gap: "2px",
+                    boxShadow: "inset 0 1px 3px rgba(0,0,0,0.2)",
+                  }}>
+                    <span style={{ fontSize: "8px", color: "#666", letterSpacing: "1px" }}>CVV</span>
+                    <span style={{ fontFamily: "'Courier New', monospace", fontSize: "15px", color: "#111", fontWeight: 700, letterSpacing: "3px" }}>
+                      {form.cvv || "•••"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Info text */}
+                <p style={{ fontSize: "9px", opacity: 0.65, lineHeight: 1.5, marginBottom: "14px" }}>
+                  This card is property of the issuing bank. If found, please return to the nearest bank branch.
+                  Use subject to conditions of agreement.
+                </p>
+
+                {/* Brand logo bottom right */}
+                <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                  <div style={{
+                    fontWeight: 900, fontSize: "16px", letterSpacing: "3px",
+                    fontStyle: form.card_type === "Visa" ? "italic" : "normal",
+                    opacity: 0.9,
+                  }}>
+                    {form.card_type === "Mastercard" ? (
+                      <div style={{ display: "flex" }}>
+                        <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#eb001b", opacity: 0.9 }} />
+                        <div style={{ width: 22, height: 22, borderRadius: "50%", background: "#f79e1b", opacity: 0.9, marginLeft: -10 }} />
+                      </div>
+                    ) : brand.logo}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style={{ fontSize: "11px", color: "hsl(var(--muted-foreground))", display: "flex", alignItems: "center", gap: 4 }}>
+        <CreditCard size={12} /> Click card to flip &amp; see CVV
+      </p>
+    </div>
+  );
+}
 
 const NATIONALITIES = [
   "Indian", "Pakistani", "Bangladeshi", "Nepali", "Sri Lankan",
@@ -260,6 +526,11 @@ export default function SignatureFormPage() {
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
+
+                {/* ── Live Card Preview ── */}
+                <div className="flex justify-center py-4 bg-muted/40 rounded-xl border border-border">
+                  <CardPreview form={form} />
+                </div>
 
                 {/* Row 1: Currency | Card Type | Total Amount */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
