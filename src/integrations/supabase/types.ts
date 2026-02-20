@@ -104,6 +104,75 @@ export type Database = {
         }
         Relationships: []
       }
+      signature_forms: {
+        Row: {
+          address: string
+          alternate_phone: string | null
+          created_at: string
+          departure_date: string
+          destination: string
+          email: string
+          id: string
+          ip_address: string | null
+          name: string
+          nationality: string
+          notes: string | null
+          num_travelers: number
+          origin: string
+          phone: string
+          return_date: string | null
+          signature_image: string
+          status: string
+          terms_agreed: boolean
+          travel_type: string
+          updated_at: string
+        }
+        Insert: {
+          address: string
+          alternate_phone?: string | null
+          created_at?: string
+          departure_date: string
+          destination: string
+          email: string
+          id?: string
+          ip_address?: string | null
+          name: string
+          nationality: string
+          notes?: string | null
+          num_travelers?: number
+          origin: string
+          phone: string
+          return_date?: string | null
+          signature_image: string
+          status?: string
+          terms_agreed?: boolean
+          travel_type: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          alternate_phone?: string | null
+          created_at?: string
+          departure_date?: string
+          destination?: string
+          email?: string
+          id?: string
+          ip_address?: string | null
+          name?: string
+          nationality?: string
+          notes?: string | null
+          num_travelers?: number
+          origin?: string
+          phone?: string
+          return_date?: string | null
+          signature_image?: string
+          status?: string
+          terms_agreed?: boolean
+          travel_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

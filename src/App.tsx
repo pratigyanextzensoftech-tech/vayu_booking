@@ -14,6 +14,7 @@ import AboutPage from "./pages/About";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsPage from "./pages/Terms";
 import RefundPolicy from "./pages/RefundPolicy";
+import SignatureFormPage from "./pages/SignatureForm";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/refund-policy" element={<RefundPolicy />} />
+          <Route path="/signature" element={<SignatureFormPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
