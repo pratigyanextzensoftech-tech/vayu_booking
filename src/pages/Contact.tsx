@@ -1,0 +1,98 @@
+import Layout from "@/components/Layout";
+import ContactForm from "@/components/ContactForm";
+import { Phone, Mail, MapPin, Clock } from "lucide-react";
+
+export default function ContactPage() {
+  return (
+    <Layout
+      title="Contact Us | Vayu Travels"
+      description="Get in touch with our travel experts. Call, email, or visit us. We're here to help plan your perfect trip."
+    >
+      {/* Hero */}
+      <section className="bg-brand-gradient pt-28 pb-16">
+        <div className="container-site text-center">
+          <h1 className="font-display text-3xl md:text-5xl font-bold text-white mb-3">
+            Get In <span className="text-cta">Touch</span>
+          </h1>
+          <p className="text-white/80 text-lg max-w-2xl mx-auto">
+            Our travel experts are ready to help you plan the perfect journey.
+          </p>
+        </div>
+      </section>
+
+      {/* Contact Info + Form */}
+      <section className="section-pad bg-background">
+        <div className="container-site">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            {/* Info */}
+            <div className="space-y-6">
+              <div>
+                <h2 className="font-display text-2xl font-bold text-foreground mb-6">Contact Information</h2>
+                <div className="space-y-5">
+                  {[
+                    {
+                      icon: MapPin,
+                      label: "Office Address",
+                      content: "123, Travel Tower, Connaught Place,\nNew Delhi - 110001, India",
+                    },
+                    {
+                      icon: Phone,
+                      label: "Phone",
+                      content: "+91 12345 67890\n+91 98765 43210",
+                    },
+                    {
+                      icon: Mail,
+                      label: "Email",
+                      content: "info@vayutravels.in\nsupport@vayutravels.in",
+                    },
+                    {
+                      icon: Clock,
+                      label: "Business Hours",
+                      content: "Mon–Sat: 9:00 AM – 7:00 PM\nSun: 10:00 AM – 4:00 PM",
+                    },
+                  ].map(({ icon: Icon, label, content }) => (
+                    <div key={label} className="flex gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-brand-gradient flex items-center justify-center flex-shrink-0">
+                        <Icon className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">{label}</p>
+                        <p className="text-sm text-foreground whitespace-pre-line">{content}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Form */}
+            <div className="lg:col-span-2">
+              <div className="bg-card rounded-2xl p-6 md:p-8 shadow-sm border border-border">
+                <h3 className="font-display text-xl font-bold text-foreground mb-6">Send Us a Message</h3>
+                <ContactForm />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Map */}
+      <section className="pb-16 bg-background">
+        <div className="container-site">
+          <div className="rounded-2xl overflow-hidden border border-border shadow-sm" style={{ height: 400 }}>
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3501.9084607438893!2d77.21667831508296!3d28.631959582411748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd5b347eb62d%3A0x37205b715389640!2sConnaught%20Place%2C%20New%20Delhi%2C%20Delhi%20110001!5e0!3m2!1sen!2sin!4v1623481234567!5m2!1sen!2sin"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Vayu Travels Location"
+            />
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
+}
