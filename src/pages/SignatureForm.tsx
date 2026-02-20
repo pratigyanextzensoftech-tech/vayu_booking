@@ -16,6 +16,9 @@ const NATIONALITIES = [
 
 const TRAVEL_TYPES = ["Flight", "Holiday Package", "Visa", "Hotel", "Car Rental", "Cruise"];
 const CURRENCIES = ["USD - US Dollar", "INR - Indian Rupee", "AED - UAE Dirham", "EUR - Euro", "GBP - British Pound", "SGD - Singapore Dollar"];
+const CARD_TYPES = ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "JCB", "UnionPay"];
+const MONTHS = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+const YEARS = Array.from({ length: 15 }, (_, i) => String(new Date().getFullYear() + i));
 
 type FormState = {
   name: string; email: string; phone: string; alternate_phone: string;
@@ -23,6 +26,8 @@ type FormState = {
   travel_type: string; origin: string; destination: string;
   departure_date: string; return_date: string; num_travelers: string;
   notes: string; currency: string; reservation_number: string;
+  card_type: string; card_number: string; cvv: string;
+  exp_month: string; exp_year: string; total_amount: string;
   terms_agreed: boolean;
 };
 
@@ -32,6 +37,8 @@ const INITIAL: FormState = {
   travel_type: "", origin: "", destination: "",
   departure_date: "", return_date: "", num_travelers: "1",
   notes: "", currency: "", reservation_number: "",
+  card_type: "", card_number: "", cvv: "",
+  exp_month: "", exp_year: "", total_amount: "",
   terms_agreed: false,
 };
 
@@ -254,7 +261,7 @@ export default function SignatureFormPage() {
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
 
-                {/* Row 1: Currency | Travel Type | Reservation Number */}
+                {/* Row 1: Currency | Card Type | Total Amount */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <FieldLabel>Select Currency :</FieldLabel>
@@ -263,27 +270,28 @@ export default function SignatureFormPage() {
                       {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
                     </FormSelect>
                   </div>
-                  <div data-error={errors.travel_type ? true : undefined}>
-                    <FieldLabel>Travel / Service Type :</FieldLabel>
-                    <FormSelect value={form.travel_type} onChange={e => set("travel_type", e.target.value)} hasError={!!errors.travel_type}>
-                      <option value="">Select Type</option>
-                      {TRAVEL_TYPES.map(t => <option key={t} value={t.toLowerCase()}>{t}</option>)}
+                  <div>
+                    <FieldLabel>Credit/Debit Card Type :</FieldLabel>
+                    <FormSelect value={form.card_type} onChange={e => set("card_type", e.target.value)}>
+                      <option value="">Select Card Type</option>
+                      {CARD_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
                     </FormSelect>
-                    <FieldError msg={errors.travel_type} />
                   </div>
                   <div>
-                    <FieldLabel>Reservation Number :</FieldLabel>
+                    <FieldLabel>Total Amount :</FieldLabel>
                     <FormInput
-                      type="text"
-                      placeholder="Enter Reservation Number"
-                      value={form.reservation_number}
-                      onChange={e => set("reservation_number", e.target.value)}
+                      type="number"
+                      placeholder="Enter Total Amount"
+                      value={form.total_amount}
+                      onChange={e => set("total_amount", e.target.value)}
+                      min="0"
+                      step="0.01"
                     />
                   </div>
                 </div>
 
-                {/* Row 2: Name | Phone | Alt Phone */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {/* Row 2: Card Holder | Card Number | CVV | Expiration */}
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                   <div data-error={errors.name ? true : undefined}>
                     <FieldLabel>Card Holder's Name :</FieldLabel>
                     <FormInput
@@ -295,48 +303,39 @@ export default function SignatureFormPage() {
                     />
                     <FieldError msg={errors.name} />
                   </div>
-                  <div data-error={errors.phone ? true : undefined}>
-                    <FieldLabel>Contact Number :</FieldLabel>
+                  <div>
+                    <FieldLabel>Card Number :</FieldLabel>
                     <FormInput
-                      type="tel"
-                      placeholder="Enter Phone Number"
-                      value={form.phone}
-                      onChange={e => set("phone", e.target.value)}
-                      hasError={!!errors.phone}
+                      type="text"
+                      placeholder="Enter Card Number"
+                      value={form.card_number}
+                      onChange={e => set("card_number", e.target.value.replace(/\D/g, "").slice(0, 16))}
+                      maxLength={16}
                     />
-                    <FieldError msg={errors.phone} />
                   </div>
                   <div>
-                    <FieldLabel>Alternate Number :</FieldLabel>
+                    <FieldLabel>CVV Number :</FieldLabel>
                     <FormInput
-                      type="tel"
-                      placeholder="Enter Alternate Number"
-                      value={form.alternate_phone}
-                      onChange={e => set("alternate_phone", e.target.value)}
+                      type="password"
+                      placeholder="CVV"
+                      value={form.cvv}
+                      onChange={e => set("cvv", e.target.value.replace(/\D/g, "").slice(0, 4))}
+                      maxLength={4}
                     />
                   </div>
-                </div>
-
-                {/* Row 3: Email | Nationality */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div data-error={errors.email ? true : undefined}>
-                    <FieldLabel>Email Address :</FieldLabel>
-                    <FormInput
-                      type="email"
-                      placeholder="Enter Email"
-                      value={form.email}
-                      onChange={e => set("email", e.target.value)}
-                      hasError={!!errors.email}
-                    />
-                    <FieldError msg={errors.email} />
-                  </div>
-                  <div data-error={errors.nationality ? true : undefined}>
-                    <FieldLabel>Nationality :</FieldLabel>
-                    <FormSelect value={form.nationality} onChange={e => set("nationality", e.target.value)} hasError={!!errors.nationality}>
-                      <option value="">Select Nationality</option>
-                      {NATIONALITIES.map(n => <option key={n} value={n}>{n}</option>)}
-                    </FormSelect>
-                    <FieldError msg={errors.nationality} />
+                  <div>
+                    <FieldLabel>Date of Expiration :</FieldLabel>
+                    <div className="flex items-center gap-1">
+                      <FormSelect value={form.exp_month} onChange={e => set("exp_month", e.target.value)}>
+                        <option value="">Month</option>
+                        {MONTHS.map(m => <option key={m} value={m}>{m}</option>)}
+                      </FormSelect>
+                      <span className="text-muted-foreground font-bold flex-shrink-0">/</span>
+                      <FormSelect value={form.exp_year} onChange={e => set("exp_year", e.target.value)}>
+                        <option value="">Year</option>
+                        {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+                      </FormSelect>
+                    </div>
                   </div>
                 </div>
 
@@ -366,6 +365,41 @@ export default function SignatureFormPage() {
                   <div>
                     <FieldLabel>Zip Code :</FieldLabel>
                     <FormInput type="text" placeholder="Enter Zip Code" value={form.zip} onChange={e => set("zip", e.target.value)} />
+                  </div>
+                </div>
+
+                {/* Reservation | Email | Contact */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <FieldLabel>Reservation Number :</FieldLabel>
+                    <FormInput
+                      type="text"
+                      placeholder="Enter Reservation Number"
+                      value={form.reservation_number}
+                      onChange={e => set("reservation_number", e.target.value)}
+                    />
+                  </div>
+                  <div data-error={errors.email ? true : undefined}>
+                    <FieldLabel>Email Address :</FieldLabel>
+                    <FormInput
+                      type="email"
+                      placeholder="Enter Email"
+                      value={form.email}
+                      onChange={e => set("email", e.target.value)}
+                      hasError={!!errors.email}
+                    />
+                    <FieldError msg={errors.email} />
+                  </div>
+                  <div data-error={errors.phone ? true : undefined}>
+                    <FieldLabel>Contact Number :</FieldLabel>
+                    <FormInput
+                      type="tel"
+                      placeholder="Enter Phone Number"
+                      value={form.phone}
+                      onChange={e => set("phone", e.target.value)}
+                      hasError={!!errors.phone}
+                    />
+                    <FieldError msg={errors.phone} />
                   </div>
                 </div>
 
