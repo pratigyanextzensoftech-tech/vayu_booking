@@ -5,10 +5,8 @@ import Swal from "sweetalert2";
 import Layout from "@/components/Layout";
 import FlatpickrInput from "@/components/FlatpickrInput";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  User, Mail, Phone, Globe, MapPin, Plane, Palmtree, Hotel, CreditCard,
-  Navigation, Send, RotateCcw, CheckCircle, AlertCircle, PenLine, FileText, Shield
-} from "lucide-react";
+import { AlertCircle, CheckCircle, RotateCcw, Send } from "lucide-react";
+import logoImg from "@/assets/logo.png";
 
 const NATIONALITIES = [
   "Indian", "Pakistani", "Bangladeshi", "Nepali", "Sri Lankan",
@@ -16,28 +14,55 @@ const NATIONALITIES = [
   "Emirati", "Singaporean", "Malaysian", "Other",
 ];
 
-const TRAVEL_TYPES = [
-  { value: "flight", label: "Flight", icon: Plane },
-  { value: "holiday", label: "Holiday Package", icon: Palmtree },
-  { value: "visa", label: "Visa", icon: CreditCard },
-  { value: "hotel", label: "Hotel", icon: Hotel },
-];
+const TRAVEL_TYPES = ["Flight", "Holiday Package", "Visa", "Hotel", "Car Rental", "Cruise"];
+const CURRENCIES = ["USD - US Dollar", "INR - Indian Rupee", "AED - UAE Dirham", "EUR - Euro", "GBP - British Pound", "SGD - Singapore Dollar"];
 
 type FormState = {
   name: string; email: string; phone: string; alternate_phone: string;
-  nationality: string; address: string;
+  nationality: string; address: string; city: string; state: string; zip: string;
   travel_type: string; origin: string; destination: string;
-  departure_date: string; return_date: string; num_travelers: string; notes: string;
+  departure_date: string; return_date: string; num_travelers: string;
+  notes: string; currency: string; reservation_number: string;
   terms_agreed: boolean;
 };
 
 const INITIAL: FormState = {
   name: "", email: "", phone: "", alternate_phone: "",
-  nationality: "", address: "",
+  nationality: "", address: "", city: "", state: "", zip: "",
   travel_type: "", origin: "", destination: "",
-  departure_date: "", return_date: "", num_travelers: "1", notes: "",
+  departure_date: "", return_date: "", num_travelers: "1",
+  notes: "", currency: "", reservation_number: "",
   terms_agreed: false,
 };
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return <label className="block text-xs font-bold text-foreground mb-1 uppercase tracking-wide">{children}</label>;
+}
+
+function FieldError({ msg }: { msg?: string }) {
+  if (!msg) return null;
+  return <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{msg}</p>;
+}
+
+function FormInput({ hasError, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }) {
+  return (
+    <input
+      {...props}
+      className={`w-full px-3 py-2.5 text-sm border rounded bg-[hsl(210_60%_93%)] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all ${hasError ? "border-destructive" : "border-[hsl(210_40%_80%)]"}`}
+    />
+  );
+}
+
+function FormSelect({ hasError, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement> & { hasError?: boolean }) {
+  return (
+    <select
+      {...props}
+      className={`w-full px-3 py-2.5 text-sm border rounded bg-[hsl(210_60%_93%)] text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all appearance-none ${hasError ? "border-destructive" : "border-[hsl(210_40%_80%)]"}`}
+    >
+      {children}
+    </select>
+  );
+}
 
 export default function SignatureFormPage() {
   const [form, setForm] = useState<FormState>(INITIAL);
@@ -51,11 +76,9 @@ export default function SignatureFormPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sigPadRef = useRef<SignaturePad | null>(null);
 
-  // Init SignaturePad
   useEffect(() => {
     if (!canvasRef.current) return;
     const canvas = canvasRef.current;
-
     const resizeCanvas = () => {
       const ratio = Math.max(window.devicePixelRatio || 1, 1);
       const rect = canvas.getBoundingClientRect();
@@ -65,14 +88,12 @@ export default function SignatureFormPage() {
       if (ctx) ctx.scale(ratio, ratio);
       sigPadRef.current?.clear();
     };
-
     sigPadRef.current = new SignaturePad(canvas, {
       backgroundColor: "rgba(255,255,255,0)",
       penColor: "#1e3a8a",
       minWidth: 1.5,
       maxWidth: 3,
     });
-
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
     return () => window.removeEventListener("resize", resizeCanvas);
@@ -141,7 +162,7 @@ export default function SignatureFormPage() {
         phone: form.phone,
         alternate_phone: form.alternate_phone || null,
         nationality: form.nationality,
-        address: form.address,
+        address: `${form.address}${form.city ? ", " + form.city : ""}${form.state ? ", " + form.state : ""}${form.zip ? " - " + form.zip : ""}`,
         travel_type: form.travel_type,
         origin: form.origin,
         destination: form.destination,
@@ -157,21 +178,13 @@ export default function SignatureFormPage() {
 
       if (error) throw error;
 
-      // Show Swal success alert then redirect
       await Swal.fire({
         title: "✈️ Submitted Successfully!",
-        html: `
-          <p style="color:#555;font-size:15px;margin:0">
-            Your booking authorization has been submitted with your digital signature.<br/>
-            <strong style="color:#1e3a8a">Team Vayubooking</strong> will get back to you shortly.
-          </p>
-        `,
+        html: `<p style="color:#555;font-size:15px;margin:0">Your booking authorization has been submitted with your digital signature.<br/><strong style="color:#1e3a8a">Team Vayubooking</strong> will get back to you shortly.</p>`,
         icon: "success",
         confirmButtonText: "View Confirmation →",
         confirmButtonColor: "#1e73d2",
         allowOutsideClick: false,
-        showClass: { popup: "animate__animated animate__fadeInDown" },
-        hideClass: { popup: "animate__animated animate__fadeOutUp" },
         customClass: {
           popup: "rounded-2xl shadow-2xl",
           title: "text-xl font-bold",
@@ -179,19 +192,12 @@ export default function SignatureFormPage() {
         },
       });
 
-      // Store submission data in sessionStorage so success page can read it
       sessionStorage.setItem("sig_submission", JSON.stringify({
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        nationality: form.nationality,
-        travel_type: form.travel_type,
-        origin: form.origin,
-        destination: form.destination,
-        departure_date: form.departure_date,
-        return_date: form.return_date,
-        num_travelers: form.num_travelers,
-        signature_image: signatureDataUrl,
+        name: form.name, email: form.email, phone: form.phone,
+        nationality: form.nationality, travel_type: form.travel_type,
+        origin: form.origin, destination: form.destination,
+        departure_date: form.departure_date, return_date: form.return_date,
+        num_travelers: form.num_travelers, signature_image: signatureDataUrl,
         submitted_at: new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" }),
       }));
 
@@ -215,233 +221,248 @@ export default function SignatureFormPage() {
     ? (() => { const d = new Date(form.departure_date); d.setDate(d.getDate() + 1); return d; })()
     : "today";
 
-
   return (
     <Layout
-      title="Booking Authorization Form | Vayu Travels"
-      description="Fill your travel details and provide a digital signature to authorize your booking with Vayu Travels."
+      title="Credit Card Authorization Form | Vayubooking"
+      description="Authorize your travel booking with Vayubooking by filling in your details and providing a digital signature."
     >
-      {/* Hero */}
-      <section className="bg-brand-gradient pt-28 pb-12">
-        <div className="container-site text-center">
-          <div className="badge-teal mx-auto mb-3 w-fit">
-            <PenLine className="w-3.5 h-3.5" />
-            Digital Authorization Form
-          </div>
-          <h1 className="font-display text-3xl md:text-5xl font-bold text-white mb-3">
-            Booking <span className="text-cta">Authorization</span>
-          </h1>
-          <p className="text-white/80 text-base md:text-lg max-w-2xl mx-auto">
-            Fill in your travel details and add your digital signature to authorize your booking.
-          </p>
-        </div>
-      </section>
+      {/* Page background */}
+      <div className="min-h-screen bg-muted/50 pt-24 pb-16 px-4">
+        <div className="max-w-3xl mx-auto">
 
-      <section className="section-pad bg-muted/40">
-        <div className="container-site max-w-4xl">
-          <form onSubmit={handleSubmit} noValidate className="space-y-8">
+          {/* Document card */}
+          <div className="bg-white border-2 border-primary/40 rounded-sm shadow-md">
+            <div className="p-8 md:p-12">
 
-            {/* ── SECTION 1: Personal Details ── */}
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-              <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-primary/5">
-                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">1</div>
-                <h2 className="font-display font-bold text-foreground text-lg">Personal Details</h2>
+              {/* Logo + title */}
+              <div className="text-center mb-8">
+                <img src={logoImg} alt="Vayubooking" className="h-16 w-auto mx-auto mb-5 object-contain" />
+                <h1 className="font-display text-2xl md:text-3xl font-extrabold text-foreground underline underline-offset-4 uppercase tracking-wide">
+                  Credit Card Authorization Form
+                </h1>
               </div>
-              <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {/* Full Name */}
-                <div data-error={errors.name ? true : undefined}>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
-                    <span className="flex items-center gap-1.5"><User className="w-3.5 h-3.5 text-primary" /> Full Name *</span>
-                  </label>
-                  <input type="text" placeholder="John Doe" value={form.name} onChange={(e) => set("name", e.target.value)}
-                    className={`form-input ${errors.name ? "border-destructive" : ""}`} />
-                  {errors.name && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.name}</p>}
-                </div>
 
-                {/* Email */}
-                <div data-error={errors.email ? true : undefined}>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
-                    <span className="flex items-center gap-1.5"><Mail className="w-3.5 h-3.5 text-primary" /> Email Address *</span>
-                  </label>
-                  <input type="email" placeholder="john@example.com" value={form.email} onChange={(e) => set("email", e.target.value)}
-                    className={`form-input ${errors.email ? "border-destructive" : ""}`} />
-                  {errors.email && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.email}</p>}
-                </div>
-
-                {/* Phone */}
-                <div data-error={errors.phone ? true : undefined}>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
-                    <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-primary" /> Mobile Number *</span>
-                  </label>
-                  <input type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={(e) => set("phone", e.target.value)}
-                    className={`form-input ${errors.phone ? "border-destructive" : ""}`} />
-                  {errors.phone && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.phone}</p>}
-                </div>
-
-                {/* Alternate Phone */}
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
-                    <span className="flex items-center gap-1.5"><Phone className="w-3.5 h-3.5 text-muted-foreground" /> Alternate Number <span className="text-muted-foreground text-xs">(optional)</span></span>
-                  </label>
-                  <input type="tel" placeholder="+91 98765 43210" value={form.alternate_phone} onChange={(e) => set("alternate_phone", e.target.value)}
-                    className="form-input" />
-                </div>
-
-                {/* Nationality */}
-                <div data-error={errors.nationality ? true : undefined}>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
-                    <span className="flex items-center gap-1.5"><Globe className="w-3.5 h-3.5 text-primary" /> Nationality *</span>
-                  </label>
-                  <select value={form.nationality} onChange={(e) => set("nationality", e.target.value)}
-                    className={`form-input appearance-none ${errors.nationality ? "border-destructive" : ""}`}>
-                    <option value="">Select nationality</option>
-                    {NATIONALITIES.map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                  {errors.nationality && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.nationality}</p>}
-                </div>
-
-                {/* Address */}
-                <div className="sm:col-span-2" data-error={errors.address ? true : undefined}>
-                  <label className="block text-sm font-medium text-foreground mb-1.5">
-                    <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5 text-primary" /> Address *</span>
-                  </label>
-                  <textarea rows={3} placeholder="House/Flat No., Street, City, State, PIN" value={form.address}
-                    onChange={(e) => set("address", e.target.value)}
-                    className={`form-input resize-none ${errors.address ? "border-destructive" : ""}`} />
-                  {errors.address && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.address}</p>}
-                </div>
+              {/* Intro text */}
+              <div className="mb-8">
+                <p className="font-bold text-foreground text-base leading-snug mb-2">
+                  In accordance with our shared commitment to security, this is the authorization to charge Credit/Debit card for your travel arrangements.
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Please Note: Multiple charges may apply; However, the total amount remains same. Charges may show in statement as airlines fees, ARC (Airlines Reporting Corporation) or Agent fee.
+                </p>
               </div>
-            </div>
 
-            {/* ── SECTION 2: Travel Details ── */}
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-              <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-primary/5">
-                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">2</div>
-                <h2 className="font-display font-bold text-foreground text-lg">Travel Details</h2>
-              </div>
-              <div className="p-6 space-y-5">
-                {/* Travel Type */}
-                <div data-error={errors.travel_type ? true : undefined}>
-                  <label className="block text-sm font-medium text-foreground mb-2">Travel Type *</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {TRAVEL_TYPES.map(({ value, label, icon: Icon }) => (
-                      <button
-                        key={value}
-                        type="button"
-                        onClick={() => set("travel_type", value)}
-                        className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
-                          form.travel_type === value
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border hover:border-primary/40 text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="w-5 h-5" />
-                        <span className="text-xs font-semibold">{label}</span>
-                      </button>
-                    ))}
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+
+                {/* Row 1: Currency | Travel Type | Reservation Number */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <FieldLabel>Select Currency :</FieldLabel>
+                    <FormSelect value={form.currency} onChange={e => set("currency", e.target.value)}>
+                      <option value="">Select Currency</option>
+                      {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+                    </FormSelect>
                   </div>
-                  {errors.travel_type && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.travel_type}</p>}
+                  <div data-error={errors.travel_type ? true : undefined}>
+                    <FieldLabel>Travel / Service Type :</FieldLabel>
+                    <FormSelect value={form.travel_type} onChange={e => set("travel_type", e.target.value)} hasError={!!errors.travel_type}>
+                      <option value="">Select Type</option>
+                      {TRAVEL_TYPES.map(t => <option key={t} value={t.toLowerCase()}>{t}</option>)}
+                    </FormSelect>
+                    <FieldError msg={errors.travel_type} />
+                  </div>
+                  <div>
+                    <FieldLabel>Reservation Number :</FieldLabel>
+                    <FormInput
+                      type="text"
+                      placeholder="Enter Reservation Number"
+                      value={form.reservation_number}
+                      onChange={e => set("reservation_number", e.target.value)}
+                    />
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {/* Origin */}
+                {/* Row 2: Name | Phone | Alt Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div data-error={errors.name ? true : undefined}>
+                    <FieldLabel>Card Holder's Name :</FieldLabel>
+                    <FormInput
+                      type="text"
+                      placeholder="Enter Card Holder's Name"
+                      value={form.name}
+                      onChange={e => set("name", e.target.value)}
+                      hasError={!!errors.name}
+                    />
+                    <FieldError msg={errors.name} />
+                  </div>
+                  <div data-error={errors.phone ? true : undefined}>
+                    <FieldLabel>Contact Number :</FieldLabel>
+                    <FormInput
+                      type="tel"
+                      placeholder="Enter Phone Number"
+                      value={form.phone}
+                      onChange={e => set("phone", e.target.value)}
+                      hasError={!!errors.phone}
+                    />
+                    <FieldError msg={errors.phone} />
+                  </div>
+                  <div>
+                    <FieldLabel>Alternate Number :</FieldLabel>
+                    <FormInput
+                      type="tel"
+                      placeholder="Enter Alternate Number"
+                      value={form.alternate_phone}
+                      onChange={e => set("alternate_phone", e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Row 3: Email | Nationality */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div data-error={errors.email ? true : undefined}>
+                    <FieldLabel>Email Address :</FieldLabel>
+                    <FormInput
+                      type="email"
+                      placeholder="Enter Email"
+                      value={form.email}
+                      onChange={e => set("email", e.target.value)}
+                      hasError={!!errors.email}
+                    />
+                    <FieldError msg={errors.email} />
+                  </div>
+                  <div data-error={errors.nationality ? true : undefined}>
+                    <FieldLabel>Nationality :</FieldLabel>
+                    <FormSelect value={form.nationality} onChange={e => set("nationality", e.target.value)} hasError={!!errors.nationality}>
+                      <option value="">Select Nationality</option>
+                      {NATIONALITIES.map(n => <option key={n} value={n}>{n}</option>)}
+                    </FormSelect>
+                    <FieldError msg={errors.nationality} />
+                  </div>
+                </div>
+
+                {/* Billing Address (full width) */}
+                <div data-error={errors.address ? true : undefined}>
+                  <FieldLabel>Billing Address :</FieldLabel>
+                  <FormInput
+                    type="text"
+                    placeholder="Enter Billing Address"
+                    value={form.address}
+                    onChange={e => set("address", e.target.value)}
+                    hasError={!!errors.address}
+                  />
+                  <FieldError msg={errors.address} />
+                </div>
+
+                {/* City | State | Zip */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <FieldLabel>City :</FieldLabel>
+                    <FormInput type="text" placeholder="Enter City" value={form.city} onChange={e => set("city", e.target.value)} />
+                  </div>
+                  <div>
+                    <FieldLabel>State :</FieldLabel>
+                    <FormInput type="text" placeholder="Enter State" value={form.state} onChange={e => set("state", e.target.value)} />
+                  </div>
+                  <div>
+                    <FieldLabel>Zip Code :</FieldLabel>
+                    <FormInput type="text" placeholder="Enter Zip Code" value={form.zip} onChange={e => set("zip", e.target.value)} />
+                  </div>
+                </div>
+
+                {/* Travel: Origin | Destination | Travelers */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div data-error={errors.origin ? true : undefined}>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">
-                      <span className="flex items-center gap-1.5"><Navigation className="w-3.5 h-3.5 text-primary" /> Origin / From *</span>
-                    </label>
-                    <input type="text" placeholder="e.g. Delhi, India" value={form.origin} onChange={(e) => set("origin", e.target.value)}
-                      className={`form-input ${errors.origin ? "border-destructive" : ""}`} />
-                    {errors.origin && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.origin}</p>}
+                    <FieldLabel>Origin / From :</FieldLabel>
+                    <FormInput
+                      type="text"
+                      placeholder="e.g. Delhi, India"
+                      value={form.origin}
+                      onChange={e => set("origin", e.target.value)}
+                      hasError={!!errors.origin}
+                    />
+                    <FieldError msg={errors.origin} />
                   </div>
-
-                  {/* Destination */}
                   <div data-error={errors.destination ? true : undefined}>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">
-                      <span className="flex items-center gap-1.5"><Navigation className="w-3.5 h-3.5 text-primary rotate-180" /> Destination / To *</span>
-                    </label>
-                    <input type="text" placeholder="e.g. Dubai, UAE" value={form.destination} onChange={(e) => set("destination", e.target.value)}
-                      className={`form-input ${errors.destination ? "border-destructive" : ""}`} />
-                    {errors.destination && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.destination}</p>}
+                    <FieldLabel>Destination / To :</FieldLabel>
+                    <FormInput
+                      type="text"
+                      placeholder="e.g. Dubai, UAE"
+                      value={form.destination}
+                      onChange={e => set("destination", e.target.value)}
+                      hasError={!!errors.destination}
+                    />
+                    <FieldError msg={errors.destination} />
                   </div>
+                  <div>
+                    <FieldLabel>No. of Travelers :</FieldLabel>
+                    <FormSelect value={form.num_travelers} onChange={e => set("num_travelers", e.target.value)}>
+                      {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n} {n === 1 ? "Traveler" : "Travelers"}</option>)}
+                    </FormSelect>
+                  </div>
+                </div>
 
-                  {/* Departure Date */}
+                {/* Departure | Return */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div data-error={errors.departure_date ? true : undefined}>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">Departure Date *</label>
+                    <FieldLabel>Departure Date :</FieldLabel>
                     <FlatpickrInput
                       value={form.departure_date}
                       onChange={(val) => { set("departure_date", val); if (form.return_date && form.return_date <= val) set("return_date", ""); }}
                       minDate="today"
-                      placeholder="Select departure date"
+                      placeholder="MM/DD/YYYY"
                       hasError={!!errors.departure_date}
                     />
-                    {errors.departure_date && <p className="text-destructive text-xs mt-1 flex items-center gap-1"><AlertCircle className="w-3 h-3" />{errors.departure_date}</p>}
+                    <FieldError msg={errors.departure_date} />
                   </div>
-
-                  {/* Return Date */}
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">Return Date <span className="text-muted-foreground text-xs">(optional)</span></label>
+                    <FieldLabel>Return Date :</FieldLabel>
                     <FlatpickrInput
                       key={form.departure_date}
                       value={form.return_date}
                       onChange={(val) => set("return_date", val)}
                       minDate={returnMinDate}
-                      placeholder="Select return date"
+                      placeholder="MM/DD/YYYY"
                     />
                   </div>
-
-                  {/* Number of Travelers */}
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">Number of Travelers *</label>
-                    <select value={form.num_travelers} onChange={(e) => set("num_travelers", e.target.value)} className="form-input appearance-none">
-                      {[1,2,3,4,5,6,7,8,9,10].map((n) => <option key={n} value={n}>{n} {n === 1 ? "Traveler" : "Travelers"}</option>)}
-                    </select>
-                  </div>
-
-                  {/* Notes */}
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5">Message / Notes <span className="text-muted-foreground text-xs">(optional)</span></label>
-                    <textarea rows={3} placeholder="Special requirements, preferences..." value={form.notes}
-                      onChange={(e) => set("notes", e.target.value)} className="form-input resize-none" />
-                  </div>
                 </div>
-              </div>
-            </div>
 
-            {/* ── SECTION 3: Declaration ── */}
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden">
-              <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-primary/5">
-                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">3</div>
-                <h2 className="font-display font-bold text-foreground text-lg">Declaration</h2>
-              </div>
-              <div className="p-6 space-y-4">
-                {/* Declaration text */}
-                  <div className="rounded-xl bg-primary/5 border border-primary/20 p-5">
-                  <div className="flex gap-3">
-                    <FileText className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-semibold text-foreground mb-2 text-sm">Declaration Statement</p>
-                      <p className="text-sm text-foreground/80 leading-relaxed">
-                        I hereby confirm that all the above information provided is true, correct, and complete to the best of my knowledge. I authorize Vayu Travels and its representatives to process my booking, visa application, or travel arrangement as requested. I understand that any false information may result in cancellation of my booking without refund.
-                      </p>
-                    </div>
-                  </div>
+                {/* Notes */}
+                <div>
+                  <FieldLabel>Special Requests / Notes :</FieldLabel>
+                  <textarea
+                    rows={3}
+                    placeholder="Special requirements, preferences..."
+                    value={form.notes}
+                    onChange={e => set("notes", e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm border border-[hsl(210_40%_80%)] rounded bg-[hsl(210_60%_93%)] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 resize-none"
+                  />
+                </div>
+
+                {/* Divider */}
+                <div className="border-t-2 border-foreground/10 my-4" />
+
+                {/* Declaration */}
+                <div className="space-y-3">
+                  <p className="font-bold text-foreground text-sm leading-snug">
+                    I hereby declare that I am authorizing Vayubooking LLC to charge my Credit/Debit card mentioned above.
+                    Further, I Understand that I authorize this transaction and will hold Vayubooking harmless with respect to these instructions.
+                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Vayubooking LLC will charge the card after reconfirmation of itinerary over the phone with voice recording. Also, there can be multiple charges against the said transaction equivalent to the authorized amount for the booking.
+                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Note: For documentation purpose, Airlines may require these documents from us. Failure to produce these documents may result in auto cancellation of the booking. Once the payment is received for any travel, there may be a charge for any change or cancellation.
+                  </p>
                 </div>
 
                 {/* Terms checkbox */}
                 <div data-error={errors.terms_agreed ? true : undefined}>
                   <label className="flex items-start gap-3 cursor-pointer group">
-                    <div className="relative mt-0.5">
-                      <input
-                        type="checkbox"
-                        checked={form.terms_agreed}
-                        onChange={(e) => set("terms_agreed", e.target.checked)}
-                        className="sr-only"
-                      />
+                    <div className="relative mt-0.5 flex-shrink-0">
+                      <input type="checkbox" checked={form.terms_agreed} onChange={e => set("terms_agreed", e.target.checked)} className="sr-only" />
                       <div
                         onClick={() => set("terms_agreed", !form.terms_agreed)}
-                        className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all duration-200 cursor-pointer ${
-                          form.terms_agreed ? "bg-primary border-primary" : "border-border group-hover:border-primary"
-                        } ${errors.terms_agreed ? "border-destructive" : ""}`}
+                        className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all duration-200 cursor-pointer ${form.terms_agreed ? "bg-primary border-primary" : "border-border group-hover:border-primary"} ${errors.terms_agreed ? "border-destructive" : ""}`}
                       >
                         {form.terms_agreed && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>}
                       </div>
@@ -451,125 +472,90 @@ export default function SignatureFormPage() {
                       <a href="/terms" target="_blank" className="text-primary underline font-medium">Terms & Conditions</a>
                       {" "}and{" "}
                       <a href="/privacy-policy" target="_blank" className="text-primary underline font-medium">Privacy Policy</a>
-                      {" "}of Vayu Travels. *
+                      {" "}of Vayubooking. *
                     </span>
                   </label>
-                  {errors.terms_agreed && <p className="text-destructive text-xs mt-1 flex items-center gap-1 ml-8"><AlertCircle className="w-3 h-3" />{errors.terms_agreed}</p>}
+                  <FieldError msg={errors.terms_agreed} />
                 </div>
-              </div>
-            </div>
 
-            {/* ── SECTION 4: Digital Signature ── */}
-            <div className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden" data-error={errors.signature ? true : undefined}>
-              <div className="flex items-center gap-3 px-6 py-4 border-b border-border bg-primary/5">
-                <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">4</div>
-                <h2 className="font-display font-bold text-foreground text-lg">Digital Signature</h2>
-                {signatureSaved && (
-                  <span className="ml-auto flex items-center gap-1.5 text-secondary text-xs font-semibold bg-secondary/10 px-3 py-1 rounded-full border border-secondary/30">
-                    <CheckCircle className="w-3.5 h-3.5" /> Signature Saved
-                  </span>
-                )}
-              </div>
-              <div className="p-6">
-                <p className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
-                  <PenLine className="w-4 h-4 text-primary" />
-                  Draw your signature below using mouse or touch. Click <strong>Save Signature</strong> when done.
-                </p>
+                {/* Divider */}
+                <div className="border-t-2 border-foreground/10 my-2" />
 
-                {/* Signature canvas area */}
-                <div className={`relative rounded-xl border-2 border-dashed transition-colors duration-200 overflow-hidden ${
-                  errors.signature ? "border-destructive bg-destructive/5" : signatureSaved ? "border-secondary/60 bg-secondary/5" : "border-border bg-card hover:border-primary/50"
-                }`}
-                  style={{ height: "220px" }}>
-                  <canvas
-                    ref={canvasRef}
-                    className="w-full h-full touch-none"
-                    style={{ cursor: "crosshair" }}
-                  />
-                  {!signatureSaved && (
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <p className="text-muted-foreground/40 text-sm select-none">Sign here →</p>
+                {/* Signature + Date row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {/* Signature box */}
+                  <div data-error={errors.signature ? true : undefined}>
+                    <FieldLabel>Signature :</FieldLabel>
+                    <div
+                      className={`relative border-2 rounded bg-white overflow-hidden ${errors.signature ? "border-destructive" : signatureSaved ? "border-primary/60" : "border-[hsl(210_40%_80%)]"}`}
+                      style={{ height: "120px" }}
+                    >
+                      <canvas ref={canvasRef} className="w-full h-full touch-none" style={{ cursor: "crosshair" }} />
+                      {!signatureSaved && (
+                        <div className="absolute inset-0 flex items-end justify-center pb-2 pointer-events-none">
+                          <p className="text-muted-foreground/40 text-xs select-none">Sign above</p>
+                        </div>
+                      )}
                     </div>
-                  )}
+                    <FieldError msg={errors.signature} />
+                    {signatureSaved && (
+                      <p className="text-xs text-emerald-600 mt-1 flex items-center gap-1 font-medium">
+                        <CheckCircle className="w-3 h-3" /> Signature saved
+                      </p>
+                    )}
+                    <div className="flex gap-2 mt-2">
+                      <button type="button" onClick={clearSignature}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-semibold border border-border text-muted-foreground hover:border-destructive hover:text-destructive transition-all">
+                        <RotateCcw className="w-3 h-3" /> Clear
+                      </button>
+                      <button type="button" onClick={saveSignature}
+                        className="flex items-center gap-1 px-3 py-1.5 rounded text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all">
+                        <CheckCircle className="w-3 h-3" /> Save Signature
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Date */}
+                  <div>
+                    <FieldLabel>Date :</FieldLabel>
+                    <div
+                      className="border border-[hsl(210_40%_80%)] rounded bg-[hsl(210_60%_93%)] flex items-center justify-center text-muted-foreground text-sm font-medium"
+                      style={{ height: "120px" }}
+                    >
+                      {new Date().toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric" })}
+                    </div>
+                  </div>
                 </div>
 
-                {errors.signature && (
-                  <p className="text-destructive text-xs mt-2 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />{errors.signature}
-                  </p>
-                )}
-
-                {/* Signature saved preview */}
-                {signatureSaved && signatureDataUrl && (
-                  <div className="mt-3 p-3 bg-secondary/10 rounded-xl border border-secondary/30">
-                    <p className="text-xs text-secondary font-medium mb-2 flex items-center gap-1">
-                      <CheckCircle className="w-3.5 h-3.5" /> Signature captured — this will be submitted with your form
-                    </p>
-                    <img src={signatureDataUrl} alt="Your signature" className="h-12 object-contain" />
+                {/* Submit error */}
+                {submitError && (
+                  <div className="flex items-center gap-3 p-4 rounded bg-destructive/10 border border-destructive/30">
+                    <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
+                    <p className="text-sm text-destructive">{submitError}</p>
                   </div>
                 )}
 
-                {/* Controls */}
-                <div className="flex gap-3 mt-4">
+                {/* Submit button */}
+                <div className="text-center pt-2">
                   <button
-                    type="button"
-                    onClick={clearSignature}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl border-2 border-border text-muted-foreground hover:border-destructive hover:text-destructive transition-all duration-200 text-sm font-semibold"
+                    type="submit"
+                    disabled={loading || !signatureSaved}
+                    className="px-12 py-3 rounded font-bold text-sm bg-cta-gradient text-cta-foreground hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
                   >
-                    <RotateCcw className="w-4 h-4" />
-                    Clear Signature
+                    <Send className="w-4 h-4" />
+                    {loading ? "Submitting..." : "Submit"}
                   </button>
-                  <button
-                    type="button"
-                    onClick={saveSignature}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 text-sm font-semibold shadow-sm hover:shadow-md"
-                  >
-                    <CheckCircle className="w-4 h-4" />
-                    Save Signature
-                  </button>
+                  {!signatureSaved && (
+                    <p className="text-xs text-muted-foreground mt-2">Please draw and save your signature to enable submission.</p>
+                  )}
                 </div>
-              </div>
+
+              </form>
             </div>
+          </div>
 
-            {/* ── Security note ── */}
-            <div className="flex items-center gap-3 p-4 rounded-xl bg-primary/5 border border-primary/20">
-              <Shield className="w-5 h-5 text-primary flex-shrink-0" />
-              <p className="text-sm text-foreground/70">
-                Your data is encrypted and securely transmitted. Signature is stored as a secure image and cannot be altered.
-              </p>
-            </div>
-
-            {/* ── Submit Error ── */}
-            {submitError && (
-              <div className="flex items-center gap-3 p-4 rounded-xl bg-destructive/10 border border-destructive/30">
-                <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
-                <p className="text-sm text-destructive">{submitError}</p>
-              </div>
-            )}
-
-            {/* ── Submit Button ── */}
-            <button
-              type="submit"
-              disabled={loading || !signatureSaved}
-              className={`w-full py-4 rounded-xl font-display font-bold text-base flex items-center justify-center gap-3 transition-all duration-200 ${
-                signatureSaved
-                  ? "bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-[1.01]"
-                  : "bg-muted text-muted-foreground cursor-not-allowed"
-              } disabled:opacity-70`}
-            >
-              <Send className="w-5 h-5" />
-              {loading ? "Submitting..." : signatureSaved ? "Submit Authorization Form" : "Save Signature to Enable Submission"}
-            </button>
-
-            {!signatureSaved && (
-              <p className="text-center text-sm text-muted-foreground">
-                ↑ Please draw and save your signature above to enable form submission.
-              </p>
-            )}
-
-          </form>
         </div>
-      </section>
+      </div>
     </Layout>
   );
 }
