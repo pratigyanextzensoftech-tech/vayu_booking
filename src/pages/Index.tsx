@@ -1,16 +1,36 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Layout from "@/components/Layout";
 import FlightSearchForm from "@/components/FlightSearchForm";
 import HolidayEnquiryForm from "@/components/HolidayEnquiryForm";
 import { Link } from "react-router-dom";
-import { Star, Shield, Clock, Headphones, Globe, Award, ChevronRight, Plane, Palmtree, Hotel, CreditCard } from "lucide-react";
-import heroImg from "@/assets/hero-travel.jpg";
+import { Star, Shield, Clock, Headphones, Globe, Award, ChevronRight, ChevronLeft, Plane, Palmtree, Hotel, CreditCard } from "lucide-react";
+import holidaysVideo from "@/assets/hero-holidays.mp4";
+import flightsVideo from "@/assets/hero-flights.mp4";
 import baliImg from "@/assets/dest-bali.jpg";
 import dubaiImg from "@/assets/dest-dubai.jpg";
 import santoriniImg from "@/assets/dest-santorini.jpg";
 import maldivesImg from "@/assets/dest-maldives.jpg";
 import thailandImg from "@/assets/dest-thailand.jpg";
 import singaporeImg from "@/assets/dest-singapore.jpg";
+
+const heroSlides = [
+  {
+    video: flightsVideo,
+    label: "Best Flight Deals",
+    icon: Plane,
+    headline: ["Fly Anywhere,", "Any Time"],
+    sub: "Best flight deals to 500+ destinations worldwide. Book now and save big.",
+    tab: "flights" as const,
+  },
+  {
+    video: holidaysVideo,
+    label: "Holiday Packages",
+    icon: Palmtree,
+    headline: ["Dream Holidays", "Await You"],
+    sub: "Curated holiday packages to paradise destinations. Flights, hotels & more included.",
+    tab: "holidays" as const,
+  },
+];
 
 const TABS = ["flights", "holidays", "hotels", "visa"] as const;
 type Tab = typeof TABS[number];
@@ -70,37 +90,85 @@ const whyUs = [
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("flights");
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startTimer = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 7000);
+  };
+
+  useEffect(() => {
+    startTimer();
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, []);
+
+  useEffect(() => {
+    setActiveTab(heroSlides[currentSlide].tab);
+    videoRefs.current.forEach((v, i) => {
+      if (v) {
+        if (i === currentSlide) { v.currentTime = 0; v.play().catch(() => {}); }
+        else v.pause();
+      }
+    });
+  }, [currentSlide]);
+
+  const prevSlide = () => { setCurrentSlide((p) => (p - 1 + heroSlides.length) % heroSlides.length); startTimer(); };
+  const nextSlide = () => { setCurrentSlide((p) => (p + 1) % heroSlides.length); startTimer(); };
+  const goToSlide = (i: number) => { setCurrentSlide(i); startTimer(); };
 
   return (
     <Layout
       title="Vayu Travels - Flights, Holidays, Hotels & Visa Services"
       description="Book flights, holiday packages, hotels and visa services at the best prices. Your trusted travel partner since 2015."
     >
-      {/* HERO */}
-      <section className="relative min-h-screen flex items-center">
-        <div className="absolute inset-0 z-0">
-          <img src={heroImg} alt="Travel the world" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-hero-overlay opacity-65" style={{ background: "var(--grad-hero)", opacity: 0.72 }} />
-        </div>
+      {/* HERO SLIDER */}
+      <section className="relative min-h-screen flex items-center overflow-hidden">
+        {/* Video backgrounds */}
+        {heroSlides.map((slide, i) => (
+          <div
+            key={slide.label}
+            className={`absolute inset-0 transition-opacity duration-1000 ${i === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"}`}
+          >
+            <video
+              ref={(el) => { videoRefs.current[i] = el; }}
+              src={slide.video}
+              className="w-full h-full object-cover"
+              autoPlay={i === 0}
+              muted
+              loop
+              playsInline
+            />
+            <div
+              className="absolute inset-0"
+              style={{ background: "linear-gradient(to bottom, rgba(10,24,60,0.55) 0%, rgba(10,24,60,0.35) 55%, rgba(10,24,60,0.75) 100%)" }}
+            />
+          </div>
+        ))}
 
-        <div className="relative z-10 container-site w-full pt-28 pb-16">
+        {/* Slide content */}
+        <div className="relative z-20 container-site w-full pt-28 pb-8">
+          {/* Headline */}
           <div className="max-w-3xl mx-auto text-center mb-8 animate-fade-in-up">
             <div className="badge-teal mb-4 mx-auto w-fit">
-              <Globe className="w-3.5 h-3.5" />
-              <span>India's Trusted Travel Partner</span>
+              {(() => { const Icon = heroSlides[currentSlide].icon; return <Icon className="w-3.5 h-3.5" />; })()}
+              <span>{heroSlides[currentSlide].label}</span>
             </div>
             <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-4">
-              Explore the World<br />
-              <span className="text-cta">Your Way</span>
+              {heroSlides[currentSlide].headline[0]}
+              <br />
+              <span className="text-cta">{heroSlides[currentSlide].headline[1]}</span>
             </h1>
             <p className="text-white/80 text-lg md:text-xl max-w-2xl mx-auto">
-              Flights, holidays, hotels & visas — all in one place. Best prices, expert support, unforgettable journeys.
+              {heroSlides[currentSlide].sub}
             </p>
           </div>
 
           {/* Search card */}
           <div className="glass-card rounded-2xl p-6 md:p-8 shadow-lg max-w-5xl mx-auto animate-fade-in-up delay-200">
-            {/* Tabs */}
             <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
               {[
                 { id: "flights", icon: Plane, label: "Flights" },
@@ -150,6 +218,34 @@ export default function Home() {
                 </Link>
               </div>
             )}
+          </div>
+
+          {/* Slider controls */}
+          <div className="flex items-center justify-center gap-4 mt-6">
+            <button
+              onClick={prevSlide}
+              className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-200 border border-white/30"
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <div className="flex gap-2 items-center">
+              {heroSlides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => goToSlide(i)}
+                  className={`transition-all duration-300 rounded-full ${i === currentSlide ? "w-8 h-3 bg-cta" : "w-3 h-3 bg-white/50 hover:bg-white/80"}`}
+                  aria-label={`Go to slide ${i + 1}`}
+                />
+              ))}
+            </div>
+            <button
+              onClick={nextSlide}
+              className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-200 border border-white/30"
+              aria-label="Next slide"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
           </div>
         </div>
       </section>
@@ -230,7 +326,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {packages.map((pkg, i) => (
+            {packages.map((pkg) => (
               <div key={pkg.title} className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift">
                 <div className="relative aspect-[4/3]">
                   <img src={pkg.img} alt={pkg.title} className="w-full h-full object-cover" />
