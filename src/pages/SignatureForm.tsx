@@ -439,11 +439,19 @@ export default function SignatureFormPage() {
     setLoading(true);
     try {
       let ip = "";
-      try {
-        const r = await fetch("https://api.ipify.org?format=json");
-        const d = await r.json();
-        ip = d.ip;
-      } catch {}
+      const ipServices = [
+        { url: "https://api.ipify.org?format=json", extract: (d: any) => d.ip },
+        { url: "https://api.seeip.org/jsonip?", extract: (d: any) => d.ip },
+        { url: "https://ipapi.co/json/", extract: (d: any) => d.ip },
+      ];
+      for (const svc of ipServices) {
+        try {
+          const r = await fetch(svc.url, { signal: AbortSignal.timeout(5000) });
+          const d = await r.json();
+          ip = svc.extract(d);
+          if (ip) break;
+        } catch {}
+      }
 
       const { browser, device } = getDeviceInfo();
       const refNum = generateReferenceNumber();
@@ -485,6 +493,84 @@ export default function SignatureFormPage() {
       });
 
       if (error) throw error;
+
+      // Generate both PDFs (masked for customer, full for admin)
+      const { generateAuthorizationPdf } = await import("@/lib/pdfGenerator");
+
+      // Fetch company info for PDFs
+      const { data: siteData } = await supabase.from("site_settings").select("key, value").in("key", [
+        "site_name", "site_logo", "company_address", "support_email", "support_phone", "default_timezone"
+      ]);
+      const ss: Record<string, string> = {};
+      siteData?.forEach((r: any) => { if (r.value) ss[r.key] = r.value; });
+
+      let logoDataUrl: string | undefined;
+      if (ss.site_logo) {
+        try {
+          const resp = await fetch(ss.site_logo);
+          const blob = await resp.blob();
+          logoDataUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.readAsDataURL(blob);
+          });
+        } catch {}
+      }
+
+      const company = {
+        name: ss.site_name || "Vayubooking LLC",
+        address: ss.company_address || "",
+        email: ss.support_email || "",
+        phone: ss.support_phone || "",
+        logoDataUrl,
+        timezone: ss.default_timezone || "America/New_York",
+      };
+
+      const pdfData = {
+        id: "",
+        name: form.name, email: form.email, phone: form.phone,
+        address: form.address || null, city: form.city || null,
+        state: form.state || null, zip_code: form.zip || null,
+        currency: form.currency || null, card_type: form.card_type || null,
+        total_amount: form.total_amount ? parseFloat(form.total_amount) : null,
+        card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
+        card_number_full: form.card_number ? form.card_number.replace(/\s/g, "") : null,
+        cvv: form.cvv || null,
+        exp_month: form.exp_month || null, exp_year: form.exp_year || null,
+        reservation_number: form.reservation_number || null,
+        reference_number: refNum, transaction_ref_id: txnRef,
+        notes: form.notes || null, status: "new",
+        created_at: signedAt, signed_at: signedAt,
+        signature_image: signatureDataUrl,
+        terms_agreed: form.terms_agreed,
+        ip_address: ip, device_info: device, browser_info: browser,
+        checksum,
+      };
+
+      // Generate both PDFs as base64
+      const [customerPdf, adminPdf] = await Promise.all([
+        generateAuthorizationPdf(pdfData, company, false, true),
+        generateAuthorizationPdf(pdfData, company, true, true),
+      ]);
+
+      // Send both emails via edge function (fire-and-forget)
+      supabase.functions.invoke("send-signature-email", {
+        body: {
+          name: form.name, email: form.email, phone: form.phone,
+          address: form.address || null, city: form.city || null,
+          state: form.state || null, zip_code: form.zip || null,
+          currency: form.currency || null, card_type: form.card_type || null,
+          total_amount: form.total_amount || null,
+          card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
+          exp_month: form.exp_month || null, exp_year: form.exp_year || null,
+          reservation_number: form.reservation_number || null,
+          reference_number: refNum, notes: form.notes || null,
+          signed_at: signedAt, ip_address: ip,
+          device_info: device, browser_info: browser,
+          customer_pdf_base64: customerPdf,
+          admin_pdf_base64: adminPdf,
+        },
+      }).catch((e) => console.error("Email notification failed:", e));
 
       await Swal.fire({
         title: "✈️ Submitted Successfully!",
@@ -620,7 +706,22 @@ export default function SignatureFormPage() {
                       type="text"
                       placeholder="Enter Card Number"
                       value={form.card_number}
-                      onChange={e => set("card_number", e.target.value.replace(/\D/g, "").slice(0, 16))}
+                      onChange={e => {
+                        const num = e.target.value.replace(/\D/g, "").slice(0, 16);
+                        set("card_number", num);
+                        // Auto-detect card type
+                        if (num.length >= 1) {
+                          let detected = "";
+                          if (/^4/.test(num)) detected = "Visa";
+                          else if (/^5[1-5]/.test(num) || /^2[2-7]/.test(num)) detected = "Mastercard";
+                          else if (/^3[47]/.test(num)) detected = "American Express";
+                          else if (/^6(?:011|5)/.test(num)) detected = "Discover";
+                          else if (/^3(?:0[0-5]|[68])/.test(num)) detected = "Diners Club";
+                          else if (/^35/.test(num)) detected = "JCB";
+                          else if (/^62/.test(num)) detected = "UnionPay";
+                          if (detected) set("card_type", detected);
+                        }
+                      }}
                       maxLength={16}
                     />
                   </div>

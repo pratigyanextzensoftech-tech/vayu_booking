@@ -115,7 +115,7 @@ export default function SignatureForms() {
   const handleDownloadPdf = async (d: SignatureForm) => {
     const { generateAuthorizationPdf } = await import("@/lib/pdfGenerator");
     const company = await getCompanyInfo();
-    await generateAuthorizationPdf(d, company);
+    await generateAuthorizationPdf(d, company, true);
   };
 
   const downloadSignature = (form: SignatureForm) => {
