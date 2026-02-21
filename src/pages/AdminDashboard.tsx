@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -42,10 +42,11 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.E
 export default function AdminDashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [forms, setForms] = useState<SignatureForm[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStatus, setFilterStatus] = useState(searchParams.get("status") || "all");
   const [selectedForm, setSelectedForm] = useState<SignatureForm | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -189,7 +190,17 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3">
             <img src={logoImg} alt="Vayubooking" className="h-8 w-auto object-contain" />
             <div className="h-5 w-px bg-border" />
-            <span className="font-display font-bold text-foreground text-sm hidden sm:block">Admin Dashboard</span>
+            <nav className="flex items-center gap-1">
+              <button
+                onClick={() => navigate("/admin/dashboard")}
+                className="px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              >
+                Dashboard
+              </button>
+              <span className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-primary/10 text-primary">
+                Submissions
+              </span>
+            </nav>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground hidden md:block">{user?.email}</span>
