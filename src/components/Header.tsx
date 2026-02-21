@@ -71,7 +71,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-stretch self-stretch">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map(({ label, href, icon: Icon, children }) => {
               const active = isActive(href);
               return (
@@ -79,12 +79,12 @@ export default function Header() {
                   <Link
                     to={href}
                     className={`
-                      relative flex flex-col items-center justify-center gap-1
-                      px-5 xl:px-7 min-w-[80px] text-center
-                      transition-all duration-200
+                      flex flex-col items-center justify-center gap-1
+                      px-5 xl:px-6 py-2 min-w-[72px] text-center
+                      rounded-lg transition-all duration-200
                       ${active
-                        ? solidBg ? "text-primary-foreground border-t-[3px] border-primary bg-primary" : "text-white border-t-[3px] border-white bg-white/20"
-                        : solidBg ? "text-foreground/70 border-t-[3px] border-transparent hover:text-primary-foreground hover:bg-primary hover:border-primary" : "text-white/80 border-t-[3px] border-transparent hover:text-white hover:bg-white/15 hover:border-white"
+                        ? solidBg ? "text-primary" : "text-white"
+                        : solidBg ? "text-foreground/60 hover:text-primary" : "text-white/70 hover:text-white"
                       }
                     `}
                   >
