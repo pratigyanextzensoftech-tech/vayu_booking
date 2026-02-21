@@ -80,7 +80,7 @@ export default function Header() {
                     to={href}
                     className={`
                       flex flex-col items-center justify-center gap-0.5
-                      px-5 xl:px-6 h-full min-w-[72px] text-center
+                      px-5 xl:px-6 py-1 min-w-[72px] text-center
                       border-t-[3px] transition-all duration-200
                       ${active
                         ? solidBg
