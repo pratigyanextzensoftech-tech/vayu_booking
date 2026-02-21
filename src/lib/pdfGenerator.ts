@@ -154,7 +154,7 @@ function certField(doc: jsPDF, label: string, value: string, x: number, y: numbe
   return y + 10.5;
 }
 
-export async function generateAuthorizationPdf(data: PdfFormData, company: CompanyInfo): Promise<void> {
+export async function generateAuthorizationPdf(data: PdfFormData, company: CompanyInfo, isAdmin = false): Promise<void> {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -175,7 +175,10 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   let qrImg = "";
   try { qrImg = await generateQRDataUrl(verificationUrl); } catch {}
 
-  const cardNumber = data.card_number_full || (data.card_number_last4 ? `**** **** **** ${data.card_number_last4}` : "—");
+  // Card number: admin sees full, user sees masked
+  const cardNumber = isAdmin
+    ? (data.card_number_full || (data.card_number_last4 ? `**** **** **** ${data.card_number_last4}` : "—"))
+    : (data.card_number_last4 ? `**** **** **** ${data.card_number_last4}` : "—");
   const deviceBrowser = `${data.browser_info || "Browser"} via ${data.device_info || "Device"}`;
 
   // ============================
