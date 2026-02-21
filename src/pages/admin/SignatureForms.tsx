@@ -81,15 +81,41 @@ export default function SignatureForms() {
 
   const formatDateTime = (d: string) => new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
+  const getCompanyInfo = async () => {
+    const { data } = await supabase.from("site_settings").select("key, value").in("key", [
+      "site_name", "site_logo", "company_address", "support_email", "support_phone", "default_timezone"
+    ]);
+    const s: Record<string, string> = {};
+    data?.forEach(r => { if (r.value) s[r.key] = r.value; });
+
+    let logoDataUrl: string | undefined;
+    const logoUrl = s.site_logo;
+    if (logoUrl) {
+      try {
+        const resp = await fetch(logoUrl);
+        const blob = await resp.blob();
+        logoDataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+      } catch {}
+    }
+
+    return {
+      name: s.site_name || "Vayubooking LLC",
+      address: s.company_address || "",
+      email: s.support_email || "support@vayubooking.com",
+      phone: s.support_phone || "",
+      logoDataUrl,
+      timezone: s.default_timezone || "America/New_York",
+    };
+  };
+
   const handleDownloadPdf = async (d: SignatureForm) => {
     const { generateAuthorizationPdf } = await import("@/lib/pdfGenerator");
-    await generateAuthorizationPdf(d, {
-      name: "Vayubooking LLC",
-      address: "",
-      email: "support@vayubooking.com",
-      phone: "",
-      timezone: "America/New_York",
-    });
+    const company = await getCompanyInfo();
+    await generateAuthorizationPdf(d, company);
   };
 
   const downloadSignature = (form: SignatureForm) => {

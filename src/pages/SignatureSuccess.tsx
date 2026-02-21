@@ -46,6 +46,26 @@ export default function SignatureSuccess() {
     const d = dataRef.current;
     if (!d) return;
 
+    const { supabase } = await import("@/integrations/supabase/client");
+    const { data: settingsData } = await supabase.from("site_settings").select("key, value").in("key", [
+      "site_name", "site_logo", "company_address", "support_email", "support_phone", "default_timezone"
+    ]);
+    const s: Record<string, string> = {};
+    settingsData?.forEach(r => { if (r.value) s[r.key] = r.value; });
+
+    let logoDataUrl: string | undefined;
+    if (s.site_logo) {
+      try {
+        const resp = await fetch(s.site_logo);
+        const blob = await resp.blob();
+        logoDataUrl = await new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(blob);
+        });
+      } catch {}
+    }
+
     const pdfData: PdfFormData = {
       id: d.reference_number,
       name: d.name,
@@ -77,11 +97,12 @@ export default function SignatureSuccess() {
     };
 
     await generateAuthorizationPdf(pdfData, {
-      name: "Vayubooking LLC",
-      address: "",
-      email: "support@vayubooking.com",
-      phone: "",
-      timezone: "America/New_York",
+      name: s.site_name || "Vayubooking LLC",
+      address: s.company_address || "",
+      email: s.support_email || "support@vayubooking.com",
+      phone: s.support_phone || "",
+      logoDataUrl,
+      timezone: s.default_timezone || "America/New_York",
     });
   };
 
