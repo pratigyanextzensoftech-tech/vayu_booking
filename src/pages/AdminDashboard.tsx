@@ -116,7 +116,7 @@ export default function AdminDashboard() {
       email: "support@vayubooking.com",
       phone: "",
       timezone: "America/New_York",
-    });
+    }, true);
   };
 
   return (
