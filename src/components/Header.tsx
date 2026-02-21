@@ -80,11 +80,11 @@ export default function Header() {
                     to={href}
                     className={`
                       flex flex-col items-center justify-center gap-1
-                      px-5 xl:px-6 py-3 min-w-[72px] text-center
-                      border border-transparent rounded-sm transition-all duration-200
+                      px-5 xl:px-6 py-2 min-w-[72px] text-center
+                      rounded-lg transition-all duration-200
                       ${active
-                        ? solidBg ? "text-primary border-border bg-background shadow-sm" : "text-white border-white/30 bg-white/10"
-                        : solidBg ? "text-foreground/60 hover:text-primary hover:border-border hover:bg-background hover:shadow-sm" : "text-white/70 hover:text-white hover:border-white/30 hover:bg-white/10"
+                        ? solidBg ? "text-primary" : "text-white"
+                        : solidBg ? "text-foreground/60 hover:text-primary" : "text-white/70 hover:text-white"
                       }
                     `}
                   >
