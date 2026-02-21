@@ -42,86 +42,116 @@ interface CompanyInfo {
   timezone: string;
 }
 
-const BLACK: [number, number, number] = [0, 0, 0];
-const GRAY: [number, number, number] = [100, 100, 100];
-const LIGHT_GRAY: [number, number, number] = [180, 180, 180];
+// Brand palette
+const BRAND: [number, number, number] = [22, 100, 195];
+const BRAND_LIGHT: [number, number, number] = [235, 244, 255];
+const BLACK: [number, number, number] = [30, 30, 30];
+const DARK: [number, number, number] = [50, 50, 50];
+const GRAY: [number, number, number] = [110, 110, 110];
+const LIGHT_LINE: [number, number, number] = [200, 210, 225];
+const WHITE: [number, number, number] = [255, 255, 255];
 
 async function generateQRDataUrl(text: string): Promise<string> {
   return await QRCode.toDataURL(text, { width: 200, margin: 1 });
 }
 
-function drawUnderline(doc: jsPDF, x: number, y: number, w: number) {
-  doc.setDrawColor(...LIGHT_GRAY);
-  doc.setLineWidth(0.3);
-  doc.line(x, y + 1, x + w, y + 1);
+function topBar(doc: jsPDF, W: number) {
+  doc.setFillColor(...BRAND);
+  doc.rect(0, 0, W, 3, "F");
 }
 
-/** Full-width field row with label bold + value + underline */
-function fieldRow(doc: jsPDF, label: string, value: string, y: number, W: number): number {
-  const leftM = 20;
-  const rightM = 20;
-  const usable = W - leftM - rightM;
+function footerBar(doc: jsPDF, W: number, H: number, companyName: string) {
+  doc.setFillColor(...BRAND);
+  doc.rect(0, H - 10, W, 10, "F");
+  doc.setTextColor(...WHITE);
+  doc.setFontSize(7);
+  doc.setFont("helvetica", "normal");
+  doc.text(`${companyName}  •  Confidential Document`, W / 2, H - 3.5, { align: "center" });
+}
 
-  doc.setFontSize(10);
+function drawFieldLine(doc: jsPDF, x: number, y: number, w: number) {
+  doc.setDrawColor(...LIGHT_LINE);
+  doc.setLineWidth(0.25);
+  doc.line(x, y + 1.2, x + w, y + 1.2);
+}
+
+/** Full-width field row */
+function fieldRow(doc: jsPDF, label: string, value: string, y: number, W: number): number {
+  const lm = 22;
+  const usable = W - lm - 22;
+
+  doc.setFontSize(9.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BLACK);
-  doc.text(label, leftM, y);
+  doc.text(label, lm, y);
 
-  const labelW = doc.getTextWidth(label) + 2;
+  const lw = doc.getTextWidth(label) + 3;
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  doc.text(value || "—", leftM + labelW, y);
-
-  drawUnderline(doc, leftM + labelW, y, usable - labelW);
-  return y + 7;
+  doc.setTextColor(...DARK);
+  doc.text(value || "—", lm + lw, y);
+  drawFieldLine(doc, lm + lw, y, usable - lw);
+  return y + 7.5;
 }
 
 /** Two-column field row */
 function fieldRow2Col(
-  doc: jsPDF, 
-  label1: string, value1: string, 
-  label2: string, value2: string, 
+  doc: jsPDF,
+  l1: string, v1: string,
+  l2: string, v2: string,
   y: number, W: number
 ): number {
-  const leftM = 20;
-  const rightM = 20;
-  const colW = (W - leftM - rightM - 10) / 2;
+  const lm = 22;
+  const colW = (W - lm - 22 - 12) / 2;
 
-  // Left column
-  doc.setFontSize(10);
+  doc.setFontSize(9.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BLACK);
-  doc.text(label1, leftM, y);
-  const lw1 = doc.getTextWidth(label1) + 2;
+  doc.text(l1, lm, y);
+  let lw = doc.getTextWidth(l1) + 3;
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  doc.text(value1 || "—", leftM + lw1, y);
-  drawUnderline(doc, leftM + lw1, y, colW - lw1);
+  doc.setTextColor(...DARK);
+  doc.text(v1 || "—", lm + lw, y);
+  drawFieldLine(doc, lm + lw, y, colW - lw);
 
-  // Right column
-  const col2X = leftM + colW + 10;
+  const c2 = lm + colW + 12;
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BLACK);
-  doc.text(label2, col2X, y);
-  const lw2 = doc.getTextWidth(label2) + 2;
+  doc.text(l2, c2, y);
+  lw = doc.getTextWidth(l2) + 3;
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  doc.text(value2 || "—", col2X + lw2, y);
-  drawUnderline(doc, col2X + lw2, y, colW - lw2);
+  doc.setTextColor(...DARK);
+  doc.text(v2 || "—", c2 + lw, y);
+  drawFieldLine(doc, c2 + lw, y, colW - lw);
 
-  return y + 7;
+  return y + 7.5;
 }
 
-/** Page 2: label on one line, value below */
-function certField(doc: jsPDF, label: string, value: string, x: number, y: number): number {
-  doc.setFontSize(9);
+/** Section heading with light background strip */
+function sectionTitle(doc: jsPDF, title: string, x: number, y: number, w: number): number {
+  doc.setFillColor(...BRAND_LIGHT);
+  doc.roundedRect(x, y - 4.5, w, 7.5, 1, 1, "F");
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...BRAND);
+  doc.text(title, x + 3, y);
+  return y + 6;
+}
+
+/** Certificate detail field (label above, value below) */
+function certField(doc: jsPDF, label: string, value: string, x: number, y: number, maxW?: number): number {
+  doc.setFontSize(8.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BLACK);
   doc.text(label, x, y);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  doc.text(value || "—", x, y + 4.5);
-  return y + 11;
+  doc.setTextColor(...DARK);
+  if (maxW) {
+    const lines = doc.splitTextToSize(value || "—", maxW);
+    doc.text(lines, x, y + 4);
+    return y + 4 + lines.length * 3.5 + 3;
+  }
+  doc.text(value || "—", x, y + 4);
+  return y + 10.5;
 }
 
 export async function generateAuthorizationPdf(data: PdfFormData, company: CompanyInfo): Promise<void> {
@@ -132,16 +162,14 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   const signedDate = data.signed_at ? new Date(data.signed_at) : new Date(data.created_at);
   const tz = company.timezone || "UTC";
   const formattedDate = signedDate.toLocaleDateString("en-GB", {
-    day: "2-digit", month: "2-digit", year: "numeric",
-    timeZone: tz,
+    day: "2-digit", month: "2-digit", year: "numeric", timeZone: tz,
   });
   const formattedDateTime = signedDate.toLocaleString("en-GB", {
     day: "2-digit", month: "2-digit", year: "numeric",
-    hour: "2-digit", minute: "2-digit",
-    timeZone: tz,
+    hour: "2-digit", minute: "2-digit", timeZone: tz,
   });
   const tzAbbr = tz.includes("/") ? tz.split("/").pop()?.replace(/_/g, " ") || tz : tz;
-  const formattedDateTimeTz = `${formattedDateTime} ${tzAbbr}`;
+  const fdt = `${formattedDateTime} ${tzAbbr}`;
 
   const verificationUrl = `${window.location.origin}/verify/${refNum}`;
   let qrImg = "";
@@ -151,55 +179,53 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   const deviceBrowser = `${data.browser_info || "Browser"} via ${data.device_info || "Device"}`;
 
   // ============================
-  // PAGE 1 — CREDIT CARD AUTHORIZATION FORM
+  // PAGE 1
   // ============================
-  let y = 16;
+  topBar(doc, W);
+  let y = 12;
 
   // Logo centered
   if (company.logoDataUrl) {
     try {
-      doc.addImage(company.logoDataUrl, "PNG", W / 2 - 20, y, 40, 16);
+      doc.addImage(company.logoDataUrl, "PNG", W / 2 - 22, y, 44, 17);
       y += 22;
     } catch { y += 4; }
   } else {
-    doc.setFontSize(16);
+    doc.setFontSize(18);
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(...BLACK);
-    doc.text(company.name, W / 2, y + 6, { align: "center" });
-    y += 14;
+    doc.setTextColor(...BRAND);
+    doc.text(company.name, W / 2, y + 8, { align: "center" });
+    y += 16;
   }
 
-  // Title
-  y += 4;
-  doc.setFontSize(18);
+  // Title with brand bar behind
+  y += 2;
+  doc.setFillColor(...BRAND);
+  doc.roundedRect(22, y - 5.5, W - 44, 11, 1.5, 1.5, "F");
+  doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("CREDIT CARD AUTHORIZATION FORM", W / 2, y, { align: "center" });
-  // Underline title
-  const titleW = doc.getTextWidth("CREDIT CARD AUTHORIZATION FORM");
-  doc.setDrawColor(...BLACK);
-  doc.setLineWidth(0.5);
-  doc.line(W / 2 - titleW / 2, y + 1.5, W / 2 + titleW / 2, y + 1.5);
-  y += 10;
+  doc.setTextColor(...WHITE);
+  doc.text("CREDIT CARD AUTHORIZATION FORM", W / 2, y + 1, { align: "center" });
+  y += 12;
 
-  // Intro text - bold heading style
-  doc.setFontSize(11);
+  // Intro
+  doc.setFontSize(10);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BLACK);
   const intro1 = "In accordance with our shared commitment to security, this is the authorization to charge Credit/Debit card for your travel arrangements.";
-  const intro1Lines = doc.splitTextToSize(intro1, W - 40);
-  doc.text(intro1Lines, 20, y);
-  y += intro1Lines.length * 5.5 + 3;
+  const i1 = doc.splitTextToSize(intro1, W - 44);
+  doc.text(i1, 22, y);
+  y += i1.length * 4.8 + 2;
 
-  doc.setFontSize(10);
+  doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
+  doc.setTextColor(...GRAY);
   const intro2 = "Please Note: Multiple charges may apply; However, the total amount remains same. Charges may show in statement as airlines fees, ARC( Airlines Reporting Corporation) or Agent fee";
-  const intro2Lines = doc.splitTextToSize(intro2, W - 40);
-  doc.text(intro2Lines, 20, y);
-  y += intro2Lines.length * 4.5 + 6;
+  const i2 = doc.splitTextToSize(intro2, W - 44);
+  doc.text(i2, 22, y);
+  y += i2.length * 4 + 5;
 
-  // Form fields - matching sample order exactly
+  // Fields
   y = fieldRow(doc, "Currency:", data.currency || "—", y, W);
   y = fieldRow(doc, "Credit/Debit Card Type:", data.card_type || "—", y, W);
   y = fieldRow(doc, "Total Amount:", data.total_amount ? String(data.total_amount) : "—", y, W);
@@ -208,251 +234,225 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   y = fieldRow(doc, "Card Holder's Name:", data.name, y, W);
   y = fieldRow(doc, "Date of Expiration:", data.exp_month && data.exp_year ? `${data.exp_month} / ${data.exp_year}` : "—", y, W);
   y = fieldRow(doc, "Billing Address:", data.address || "—", y, W);
-
-  // Two-column rows
   y = fieldRow2Col(doc, "State:", data.state || "—", "City:", data.city || "—", y, W);
   y = fieldRow2Col(doc, "Zip Code:", data.zip_code || "—", "Reservation_Number:", data.reservation_number || "—", y, W);
   y = fieldRow2Col(doc, "Email ID:", data.email, "Mobile Number:", data.phone, y, W);
 
-  y += 4;
+  y += 3;
 
-  // Declaration - bold
-  doc.setFontSize(10);
+  // Declaration
+  doc.setFontSize(9.5);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BLACK);
-  const decl1 = `I hereby declare that I am authorizing ${company.name} to charge my Credit/Debit card mentioned above. Further, I Understand that I authorize this transaction and will hold ${company.name.split(" ")[0]} harmless with respect to these instructions.`;
-  const decl1Lines = doc.splitTextToSize(decl1, W - 40);
-  doc.text(decl1Lines, 20, y);
-  y += decl1Lines.length * 4.5 + 4;
+  const d1 = `I hereby declare that I am authorizing ${company.name} to charge my Credit/Debit card mentioned above. Further, I Understand that I authorize this transaction and will hold ${company.name.split(" ")[0]} harmless with respect to these instructions.`;
+  const d1L = doc.splitTextToSize(d1, W - 44);
+  doc.text(d1L, 22, y);
+  y += d1L.length * 4.2 + 3;
 
-  // Second paragraph - normal
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  const decl2 = `${company.name} will charge the card after reconfirmation of itinerary over the phone with voice recording. Also, there can be multiple charges against the said transaction equivalent to the authorized amount for the booking.`;
-  const decl2Lines = doc.splitTextToSize(decl2, W - 40);
-  doc.text(decl2Lines, 20, y);
-  y += decl2Lines.length * 4.5 + 4;
+  doc.setTextColor(...DARK);
+  const d2 = `${company.name} will charge the card after reconfirmation of itinerary over the phone with voice recording. Also, there can be multiple charges against the said transaction equivalent to the authorized amount for the booking.`;
+  const d2L = doc.splitTextToSize(d2, W - 44);
+  doc.text(d2L, 22, y);
+  y += d2L.length * 4 + 3;
 
-  // Note paragraph
-  const note = "Note: For documentation purpose, Airlines may require these documents from us. Failure to produce these documents may result in auto cancellation of the booking. Once the payment is received for any travel, there may be a charge for any change or cancellation.";
-  const noteLines = doc.splitTextToSize(note, W - 40);
-  doc.text(noteLines, 20, y);
-  y += noteLines.length * 4.5 + 8;
+  doc.setTextColor(...GRAY);
+  const nt = "Note: For documentation purpose, Airlines may require these documents from us. Failure to produce these documents may result in auto cancellation of the booking. Once the payment is received for any travel, there may be a charge for any change or cancellation.";
+  const ntL = doc.splitTextToSize(nt, W - 44);
+  doc.text(ntL, 22, y);
+  y += ntL.length * 4 + 6;
 
-  // Signature + Date side by side
+  // Signature + Date
   if (data.signature_image) {
-    try { doc.addImage(data.signature_image, "PNG", 30, y - 2, 50, 18); } catch {}
+    try { doc.addImage(data.signature_image, "PNG", 32, y - 2, 50, 18); } catch {}
   }
-  doc.setFontSize(12);
+  doc.setFontSize(11);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(...BLACK);
-  doc.text(formattedDate, W / 2 + 20, y + 10);
+  doc.text(formattedDate, W / 2 + 25, y + 10);
+
+  footerBar(doc, W, H, company.name);
 
   // ============================
   // PAGE 2 — SIGNATURE CERTIFICATE
   // ============================
   doc.addPage();
-  y = 20;
+  topBar(doc, W);
+  y = 14;
 
-  const leftCol = 20;
-  const rightCol = W / 2 + 10;
+  const lm = 22;
+  const rc = W / 2 + 8;
 
-  // Title row: SIGNATURE CERTIFICATE on left, QR + reference on right
-  doc.setFontSize(16);
+  // Header row
+  doc.setFontSize(15);
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("SIGNATURE CERTIFICATE", leftCol, y + 8);
+  doc.setTextColor(...BRAND);
+  doc.text("SIGNATURE CERTIFICATE", lm, y + 8);
 
-  // QR code on right with reference
+  // QR + reference badge
   if (qrImg) {
-    try {
-      doc.addImage(qrImg, "PNG", W - 65, y - 4, 25, 25);
-    } catch {}
+    try { doc.addImage(qrImg, "PNG", W - 68, y - 2, 24, 24); } catch {}
   }
-  doc.setFontSize(9);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(...GRAY);
-  doc.text("REFERENCE NUMBER", W - 38, y + 2);
+  doc.setFillColor(...BRAND_LIGHT);
+  doc.roundedRect(W - 42, y - 2, 40, 24, 2, 2, "F");
   doc.setFontSize(7);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...BRAND);
+  doc.text("REFERENCE NUMBER", W - 40, y + 5);
+  doc.setFontSize(6.5);
   doc.setFont("helvetica", "normal");
-  doc.text(refNum, W - 38, y + 7);
+  doc.setTextColor(...DARK);
+  const refLines = doc.splitTextToSize(refNum, 36);
+  doc.text(refLines, W - 40, y + 10);
 
-  y += 24;
+  y += 28;
 
   // Checksum
   if (data.checksum) {
-    doc.setFontSize(7);
+    doc.setFontSize(6.5);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(...GRAY);
-    doc.text(data.checksum, leftCol, y);
-    y += 6;
+    doc.text(data.checksum, lm, y);
+    y += 5;
   }
 
   // Divider
-  doc.setDrawColor(200, 200, 200);
-  doc.setLineWidth(0.3);
-  doc.line(leftCol, y, W - 20, y);
-  y += 6;
+  doc.setDrawColor(...LIGHT_LINE);
+  doc.setLineWidth(0.4);
+  doc.line(lm, y, W - 22, y);
+  y += 5;
 
-  // Two columns: Transaction Details (left) | Document Details (right)
-  const col2StartY = y;
+  // Two-column: Transaction Details | Document Details
+  const cy = y;
 
-  // Left: Transaction Details
-  doc.setFontSize(12);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("Transaction Details", leftCol, y);
-  let yL = y + 7;
+  y = sectionTitle(doc, "Transaction Details", lm, y, (W - lm - 22 - 8) / 2);
+  let yL = y + 2;
+  yL = certField(doc, "Reference Number:", refNum, lm, yL);
+  yL = certField(doc, "Transaction Type:", "Template Signer Link", lm, yL);
+  yL = certField(doc, "Sent At:", fdt, lm, yL);
+  yL = certField(doc, "Executed At:", fdt, lm, yL);
+  yL = certField(doc, "Identity Method:", "email", lm, yL);
+  yL = certField(doc, "Distribution Method:", "manual", lm, yL);
+  yL = certField(doc, "Signed Checksum:", data.checksum || "—", lm, yL);
 
-  yL = certField(doc, "Reference Number:", refNum, leftCol, yL);
-  yL = certField(doc, "Transaction Type:", "Template Signer Link", leftCol, yL);
-  yL = certField(doc, "Sent At:", formattedDateTimeTz, leftCol, yL);
-  yL = certField(doc, "Executed At:", formattedDateTimeTz, leftCol, yL);
-  yL = certField(doc, "Identity Method:", "email", leftCol, yL);
-  yL = certField(doc, "Distribution Method:", "manual", leftCol, yL);
-  yL = certField(doc, "Signed Checksum:", data.checksum || "—", leftCol, yL);
-
-  // Right: Document Details
-  doc.setFontSize(12);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("Document Details", rightCol, col2StartY);
-  let yR = col2StartY + 7;
-
+  const rColW = (W - lm - 22 - 8) / 2;
+  sectionTitle(doc, "Document Details", rc, cy, rColW);
+  let yR = cy + 6 + 2;
   const fileName = `${company.name.replace(/\s+/g, "_")}_Payment_Form.pdf`;
-  yR = certField(doc, "Document Name:", "Credit Card Authorization", rightCol, yR);
-  yR = certField(doc, "Filename:", fileName, rightCol, yR);
-  yR = certField(doc, "Pages:", "3 pages", rightCol, yR);
-  yR = certField(doc, "Content Type:", "application/pdf", rightCol, yR);
-  yR = certField(doc, "Original Checksum:", data.checksum || "—", rightCol, yR);
+  yR = certField(doc, "Document Name:", "Credit Card Authorization", rc, yR);
+  yR = certField(doc, "Filename:", fileName, rc, yR, rColW - 4);
+  yR = certField(doc, "Pages:", "3 pages", rc, yR);
+  yR = certField(doc, "Content Type:", "application/pdf", rc, yR);
+  yR = certField(doc, "Original Checksum:", data.checksum || "—", rc, yR, rColW - 4);
 
-  y = Math.max(yL, yR) + 4;
-
-  // Divider
-  doc.line(leftCol, y, W - 20, y);
-  y += 8;
-
-  // SIGNER section - 3-column table header
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("SIGNER", leftCol, y);
-  y += 8;
-
-  // Table header
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "bold");
-  doc.text("SIGNER", leftCol, y);
-  doc.text("E-SIGNATURE", leftCol + 50, y);
-  doc.text("EVENTS", W - 60, y);
-
-  // Divider under header
-  y += 2;
-  doc.setDrawColor(0, 0, 0);
-  doc.setLineWidth(0.5);
-  doc.line(leftCol, y, W - 20, y);
+  y = Math.max(yL, yR) + 2;
+  doc.setDrawColor(...LIGHT_LINE);
+  doc.line(lm, y, W - 22, y);
   y += 6;
 
-  // Signer column
-  const signerX = leftCol;
-  const esigX = leftCol + 50;
-  const eventsX = W - 60;
-  const startSY = y;
+  // SIGNER section
+  y = sectionTitle(doc, "SIGNER", lm, y, W - lm - 22);
+  y += 3;
 
-  // Col 1: Signer info
-  let ys = startSY;
-  ys = certField(doc, "Name:", data.name, signerX, ys);
-  ys = certField(doc, "Email:", data.email, signerX, ys);
-  ys = certField(doc, "Components:", "17", signerX, ys);
-
-  // Col 2: E-Signature info
-  let ye = startSY;
-  ye = certField(doc, "Status:", "signed", esigX, ye);
-  ye = certField(doc, "Multi-factor Digital Fingerprint Checksum:", "", esigX, ye);
-  doc.setFontSize(7);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(60, 60, 60);
-  doc.text(data.checksum || "—", esigX, ye - 5);
-  ye = certField(doc, "IP Address:", data.ip_address || "—", esigX, ye);
-  ye = certField(doc, "Device:", deviceBrowser, esigX, ye);
-
-  // Drawn Signature
+  // 3-column table header
   doc.setFontSize(9);
   doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("Drawn Signature:", esigX, ye);
-  ye += 3;
-  if (data.signature_image) {
-    try { doc.addImage(data.signature_image, "PNG", esigX, ye, 40, 14); } catch {}
-    ye += 16;
-  }
-
-  ye = certField(doc, "Signature Reference ID:", refNum, esigX, ye);
-  ye = certField(doc, "Signature Biometric Count:", "1", esigX, ye);
-
-  // Col 3: Events
-  let yv = startSY;
-  yv = certField(doc, "Viewed At:", formattedDateTimeTz, eventsX, yv);
-  yv = certField(doc, "Identity Authenticated At:", formattedDateTimeTz, eventsX, yv);
-  yv = certField(doc, "Signed At:", formattedDateTimeTz, eventsX, yv);
-
-  y = Math.max(ys, ye, yv) + 6;
-
-  // Divider
-  doc.setDrawColor(200, 200, 200);
-  doc.setLineWidth(0.3);
-  doc.line(leftCol, y, W - 20, y);
-  y += 8;
-
-  // AUDITS header
-  doc.setFontSize(14);
-  doc.setFont("helvetica", "bold");
-  doc.setTextColor(...BLACK);
-  doc.text("AUDITS", leftCol, y);
-  y += 8;
-
-  // Table header
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "bold");
-  doc.text("TIMESTAMP", leftCol, y);
-  doc.text("AUDIT", leftCol + 55, y);
+  doc.setTextColor(...BRAND);
+  doc.text("SIGNER", lm, y);
+  doc.text("E-SIGNATURE", lm + 48, y);
+  doc.text("EVENTS", W - 58, y);
   y += 2;
-  doc.setDrawColor(0, 0, 0);
-  doc.setLineWidth(0.5);
-  doc.line(leftCol, y, W - 20, y);
+  doc.setDrawColor(...BRAND);
+  doc.setLineWidth(0.4);
+  doc.line(lm, y, W - 22, y);
+  y += 5;
+
+  const sx = lm;
+  const ex = lm + 48;
+  const vx = W - 58;
+  const sy0 = y;
+
+  let ys = sy0;
+  ys = certField(doc, "Name:", data.name, sx, ys);
+  ys = certField(doc, "Email:", data.email, sx, ys);
+  ys = certField(doc, "Components:", "17", sx, ys);
+
+  let ye = sy0;
+  ye = certField(doc, "Status:", "signed", ex, ye);
+  ye = certField(doc, "Fingerprint Checksum:", data.checksum || "—", ex, ye, 45);
+  ye = certField(doc, "IP Address:", data.ip_address || "—", ex, ye);
+  ye = certField(doc, "Device:", deviceBrowser, ex, ye, 45);
+
+  doc.setFontSize(8.5);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...BLACK);
+  doc.text("Drawn Signature:", ex, ye);
+  ye += 2;
+  if (data.signature_image) {
+    try { doc.addImage(data.signature_image, "PNG", ex, ye, 38, 13); } catch {}
+    ye += 15;
+  }
+  ye = certField(doc, "Signature Reference ID:", refNum, ex, ye);
+  ye = certField(doc, "Biometric Count:", "1", ex, ye);
+
+  let yv = sy0;
+  yv = certField(doc, "Viewed At:", fdt, vx, yv);
+  yv = certField(doc, "Authenticated At:", fdt, vx, yv);
+  yv = certField(doc, "Signed At:", fdt, vx, yv);
+
+  y = Math.max(ys, ye, yv) + 4;
+  doc.setDrawColor(...LIGHT_LINE);
+  doc.setLineWidth(0.3);
+  doc.line(lm, y, W - 22, y);
   y += 6;
 
-  // Check if audit entries fit on this page, if not go to page 3
+  // AUDITS header on page 2
+  y = sectionTitle(doc, "AUDITS", lm, y, W - lm - 22);
+  y += 3;
+
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...BRAND);
+  doc.text("TIMESTAMP", lm, y);
+  doc.text("AUDIT", lm + 55, y);
+  y += 2;
+  doc.setDrawColor(...BRAND);
+  doc.setLineWidth(0.4);
+  doc.line(lm, y, W - 22, y);
+  y += 5;
+
   const auditEntries = [
-    { time: formattedDateTimeTz, activity: `Signer viewed the document on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
-    { time: formattedDateTimeTz, activity: `${data.name} ( ${data.email} ) signed the document on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
-    { time: formattedDateTimeTz, activity: `${data.name} ( ${data.email} ) authenticated via email on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
+    { time: fdt, activity: `Signer viewed the document on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
+    { time: fdt, activity: `${data.name} ( ${data.email} ) signed the document on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
+    { time: fdt, activity: `${data.name} ( ${data.email} ) authenticated via email on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
   ];
 
-  // If not enough space, move to new page
-  if (y + auditEntries.length * 14 > H - 20) {
+  // Overflow to page 3 if needed
+  if (y + auditEntries.length * 14 > H - 16) {
+    footerBar(doc, W, H, company.name);
     doc.addPage();
-    y = 20;
+    topBar(doc, W);
+    y = 16;
   }
 
-  // Audit entries
-  doc.setFontSize(9);
+  doc.setFontSize(8.5);
   for (const entry of auditEntries) {
-    doc.setFont("helvetica", "normal");
+    doc.setFont("helvetica", "bold");
     doc.setTextColor(...BLACK);
-    doc.text(entry.time, leftCol, y);
+    doc.text(entry.time, lm, y);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...DARK);
+    const al = doc.splitTextToSize(entry.activity, W - lm - 77);
+    doc.text(al, lm + 55, y);
+    y += al.length * 4 + 5;
 
-    doc.setTextColor(60, 60, 60);
-    const activityLines = doc.splitTextToSize(entry.activity, W - leftCol - 75);
-    doc.text(activityLines, leftCol + 55, y);
-    y += activityLines.length * 4.5 + 5;
+    // Subtle separator
+    doc.setDrawColor(230, 235, 245);
+    doc.setLineWidth(0.2);
+    doc.line(lm, y - 3, W - 22, y - 3);
   }
 
-  // If audits were on page 2, we're done with 2 pages. If overflow, we have 3.
-  // But sample always shows 3 pages (page 3 is the audit log continuation)
-  // Let's check if we already added page 3, if not and audits fit on page 2, add empty page 3
-  // Actually the sample has audits spanning from bottom of page 2 header into page 3
-  // Our implementation handles overflow naturally.
+  footerBar(doc, W, H, company.name);
 
   // Save
   doc.save(`${company.name.replace(/\s+/g, "_")}_${refNum}.pdf`);
