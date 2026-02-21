@@ -2,29 +2,37 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Search, Eye, CheckCircle, Clock, FileCheck,
-  ChevronDown, X, Download, FileSignature
+  ChevronDown, X, Download, FileSignature, CreditCard
 } from "lucide-react";
-import { jsPDF } from "jspdf";
 
 type SignatureForm = {
   id: string;
   name: string;
   email: string;
   phone: string;
-  alternate_phone: string | null;
-  nationality: string | null;
-  address: string;
-  travel_type: string | null;
-  origin: string | null;
-  destination: string | null;
-  departure_date: string | null;
-  return_date: string | null;
-  num_travelers: number;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  zip_code: string | null;
+  currency: string | null;
+  card_type: string | null;
+  total_amount: number | null;
+  card_number_last4: string | null;
+  exp_month: string | null;
+  exp_year: string | null;
+  reservation_number: string | null;
+  reference_number: string | null;
+  transaction_ref_id: string | null;
   notes: string | null;
   status: string;
   created_at: string;
+  signed_at: string | null;
   signature_image: string;
   terms_agreed: boolean;
+  ip_address: string | null;
+  device_info: string | null;
+  browser_info: string | null;
+  checksum: string | null;
 };
 
 const STATUS_OPTIONS = ["new", "reviewed", "approved"];
@@ -65,75 +73,23 @@ export default function SignatureForms() {
   const filtered = forms.filter(f => {
     const matchSearch = f.name.toLowerCase().includes(search.toLowerCase()) ||
       f.email.toLowerCase().includes(search.toLowerCase()) ||
+      (f.reference_number || "").toLowerCase().includes(search.toLowerCase()) ||
       f.phone.includes(search);
     const matchStatus = filterStatus === "all" || f.status === filterStatus;
     return matchSearch && matchStatus;
   });
 
-  const formatDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   const formatDateTime = (d: string) => new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-  const handleDownloadPdf = (d: SignatureForm) => {
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const W = doc.internal.pageSize.getWidth();
-
-    doc.setFillColor(30, 115, 210);
-    doc.rect(0, 0, W, 30, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(18);
-    doc.setFont("helvetica", "bold");
-    doc.text("Booking Authorization Form", W / 2, 13, { align: "center" });
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.text("Vayubooking — we for vayu!", W / 2, 21, { align: "center" });
-
-    doc.setTextColor(30, 30, 30);
-    let y = 42;
-
-    const section = (title: string) => {
-      doc.setFillColor(240, 246, 255);
-      doc.rect(14, y - 5, W - 28, 9, "F");
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(30, 115, 210);
-      doc.text(title, 16, y);
-      doc.setTextColor(30, 30, 30);
-      y += 7;
-    };
-
-    const row = (label: string, value: string) => {
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(label + ":", 16, y);
-      doc.setFont("helvetica", "normal");
-      doc.text(value || "—", 70, y);
-      y += 7;
-    };
-
-    section("Personal Details");
-    row("Full Name", d.name);
-    row("Email", d.email);
-    row("Phone", d.phone);
-    row("Nationality", d.nationality ?? "—");
-    y += 3;
-
-    section("Travel Details");
-    row("Travel Type", d.travel_type?.toUpperCase() ?? "—");
-    row("From", d.origin ?? "—");
-    row("To", d.destination ?? "—");
-    if (d.departure_date) row("Departure", formatDate(d.departure_date));
-    if (d.return_date) row("Return", formatDate(d.return_date));
-    row("Travelers", d.num_travelers + " Traveler(s)");
-    y += 3;
-
-    section("Digital Signature");
-    if (d.signature_image) {
-      try { doc.addImage(d.signature_image, "PNG", 16, y, 80, 30); y += 35; } catch {}
-    }
-    doc.setFontSize(9);
-    doc.text("Submitted: " + formatDateTime(d.created_at), 16, y);
-
-    doc.save(`VayuBooking_Authorization_${d.name.replace(/\s+/g, "_")}.pdf`);
+  const handleDownloadPdf = async (d: SignatureForm) => {
+    const { generateAuthorizationPdf } = await import("@/lib/pdfGenerator");
+    await generateAuthorizationPdf(d, {
+      name: "Vayubooking LLC",
+      address: "",
+      email: "support@vayubooking.com",
+      phone: "",
+      timezone: "America/New_York",
+    });
   };
 
   const downloadSignature = (form: SignatureForm) => {
@@ -180,8 +136,9 @@ export default function SignatureForms() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40">
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Name</th>
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Email</th>
+                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Card Holder</th>
+                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Card / Amount</th>
+                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Reference</th>
                   <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Date</th>
                   <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
                   <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
@@ -194,9 +151,16 @@ export default function SignatureForms() {
                     <tr key={form.id} className="hover:bg-muted/30 transition-colors">
                       <td className="px-5 py-4">
                         <p className="font-semibold text-foreground">{form.name}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{form.phone}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{form.email}</p>
                       </td>
-                      <td className="px-5 py-4 text-muted-foreground hidden md:table-cell">{form.email}</td>
+                      <td className="px-5 py-4 hidden md:table-cell">
+                        <div className="flex items-center gap-1.5 text-foreground/80">
+                          <CreditCard className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                          <span className="text-xs">{form.card_type || "—"} {form.card_number_last4 ? `****${form.card_number_last4}` : ""}</span>
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">{form.currency || ""} {form.total_amount || "—"}</div>
+                      </td>
+                      <td className="px-5 py-4 text-xs text-foreground/80 hidden lg:table-cell">{form.reference_number || "—"}</td>
                       <td className="px-5 py-4 text-xs text-muted-foreground hidden lg:table-cell">{formatDateTime(form.created_at)}</td>
                       <td className="px-5 py-4">
                         <div className="relative">
@@ -238,7 +202,7 @@ export default function SignatureForms() {
             <div className="bg-brand-gradient px-6 py-5 flex items-center justify-between rounded-t-2xl">
               <div>
                 <h2 className="font-display text-lg font-bold text-white">{selectedForm.name}</h2>
-                <p className="text-white/70 text-sm">Submission Details</p>
+                <p className="text-white/70 text-sm">{selectedForm.reference_number || "Submission Details"}</p>
               </div>
               <button onClick={() => setSelectedForm(null)} className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10">
                 <X className="w-5 h-5" />
@@ -247,16 +211,17 @@ export default function SignatureForms() {
             <div className="p-6 space-y-4 text-sm">
               <DetailRow label="Email" value={selectedForm.email} />
               <DetailRow label="Phone" value={selectedForm.phone} />
-              <DetailRow label="Alt Phone" value={selectedForm.alternate_phone} />
-              <DetailRow label="Nationality" value={selectedForm.nationality} />
-              <DetailRow label="Address" value={selectedForm.address} />
-              <DetailRow label="Travel Type" value={selectedForm.travel_type} />
-              <DetailRow label="Origin" value={selectedForm.origin} />
-              <DetailRow label="Destination" value={selectedForm.destination} />
-              {selectedForm.departure_date && <DetailRow label="Departure" value={formatDate(selectedForm.departure_date)} />}
-              {selectedForm.return_date && <DetailRow label="Return" value={formatDate(selectedForm.return_date)} />}
-              <DetailRow label="Travelers" value={String(selectedForm.num_travelers)} />
+              <DetailRow label="Address" value={[selectedForm.address, selectedForm.city, selectedForm.state, selectedForm.zip_code].filter(Boolean).join(", ")} />
+              <DetailRow label="Card Type" value={selectedForm.card_type} />
+              <DetailRow label="Card Number" value={selectedForm.card_number_last4 ? `**** **** **** ${selectedForm.card_number_last4}` : null} />
+              <DetailRow label="Amount" value={selectedForm.total_amount ? `${selectedForm.currency || ""} ${selectedForm.total_amount}` : null} />
+              <DetailRow label="Expiry" value={selectedForm.exp_month && selectedForm.exp_year ? `${selectedForm.exp_month}/${selectedForm.exp_year}` : null} />
+              <DetailRow label="Reservation" value={selectedForm.reservation_number} />
+              <DetailRow label="Reference" value={selectedForm.reference_number} />
               <DetailRow label="Notes" value={selectedForm.notes} />
+              <DetailRow label="IP Address" value={selectedForm.ip_address} />
+              <DetailRow label="Device" value={selectedForm.device_info} />
+              <DetailRow label="Browser" value={selectedForm.browser_info} />
               <DetailRow label="Submitted" value={formatDateTime(selectedForm.created_at)} />
 
               {selectedForm.signature_image && (
@@ -270,6 +235,13 @@ export default function SignatureForms() {
                   </button>
                 </div>
               )}
+
+              <button
+                onClick={() => handleDownloadPdf(selectedForm)}
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-cta-gradient text-cta-foreground font-semibold text-sm hover:shadow-lg transition-all"
+              >
+                <Download className="w-4 h-4" /> Download PDF
+              </button>
             </div>
           </div>
         </div>

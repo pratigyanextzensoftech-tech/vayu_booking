@@ -333,70 +333,94 @@ export type Database = {
       }
       signature_forms: {
         Row: {
-          address: string
-          alternate_phone: string | null
+          address: string | null
+          browser_info: string | null
+          card_number_last4: string | null
+          card_type: string | null
+          checksum: string | null
+          city: string | null
           created_at: string
-          departure_date: string | null
-          destination: string | null
+          currency: string | null
+          device_info: string | null
           email: string
+          exp_month: string | null
+          exp_year: string | null
           id: string
           ip_address: string | null
           name: string
-          nationality: string | null
           notes: string | null
-          num_travelers: number
-          origin: string | null
           phone: string
-          return_date: string | null
+          reference_number: string | null
+          reservation_number: string | null
           signature_image: string
+          signed_at: string | null
+          state: string | null
           status: string
           terms_agreed: boolean
-          travel_type: string | null
+          total_amount: number | null
+          transaction_ref_id: string | null
           updated_at: string
+          zip_code: string | null
         }
         Insert: {
-          address: string
-          alternate_phone?: string | null
+          address?: string | null
+          browser_info?: string | null
+          card_number_last4?: string | null
+          card_type?: string | null
+          checksum?: string | null
+          city?: string | null
           created_at?: string
-          departure_date?: string | null
-          destination?: string | null
+          currency?: string | null
+          device_info?: string | null
           email: string
+          exp_month?: string | null
+          exp_year?: string | null
           id?: string
           ip_address?: string | null
           name: string
-          nationality?: string | null
           notes?: string | null
-          num_travelers?: number
-          origin?: string | null
           phone: string
-          return_date?: string | null
+          reference_number?: string | null
+          reservation_number?: string | null
           signature_image: string
+          signed_at?: string | null
+          state?: string | null
           status?: string
           terms_agreed?: boolean
-          travel_type?: string | null
+          total_amount?: number | null
+          transaction_ref_id?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Update: {
-          address?: string
-          alternate_phone?: string | null
+          address?: string | null
+          browser_info?: string | null
+          card_number_last4?: string | null
+          card_type?: string | null
+          checksum?: string | null
+          city?: string | null
           created_at?: string
-          departure_date?: string | null
-          destination?: string | null
+          currency?: string | null
+          device_info?: string | null
           email?: string
+          exp_month?: string | null
+          exp_year?: string | null
           id?: string
           ip_address?: string | null
           name?: string
-          nationality?: string | null
           notes?: string | null
-          num_travelers?: number
-          origin?: string | null
           phone?: string
-          return_date?: string | null
+          reference_number?: string | null
+          reservation_number?: string | null
           signature_image?: string
+          signed_at?: string | null
+          state?: string | null
           status?: string
           terms_agreed?: boolean
-          travel_type?: string | null
+          total_amount?: number | null
+          transaction_ref_id?: string | null
           updated_at?: string
+          zip_code?: string | null
         }
         Relationships: []
       }
