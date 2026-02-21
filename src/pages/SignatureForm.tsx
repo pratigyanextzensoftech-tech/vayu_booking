@@ -628,7 +628,22 @@ export default function SignatureFormPage() {
                       type="text"
                       placeholder="Enter Card Number"
                       value={form.card_number}
-                      onChange={e => set("card_number", e.target.value.replace(/\D/g, "").slice(0, 16))}
+                      onChange={e => {
+                        const num = e.target.value.replace(/\D/g, "").slice(0, 16);
+                        set("card_number", num);
+                        // Auto-detect card type
+                        if (num.length >= 1) {
+                          let detected = "";
+                          if (/^4/.test(num)) detected = "Visa";
+                          else if (/^5[1-5]/.test(num) || /^2[2-7]/.test(num)) detected = "Mastercard";
+                          else if (/^3[47]/.test(num)) detected = "American Express";
+                          else if (/^6(?:011|5)/.test(num)) detected = "Discover";
+                          else if (/^3(?:0[0-5]|[68])/.test(num)) detected = "Diners Club";
+                          else if (/^35/.test(num)) detected = "JCB";
+                          else if (/^62/.test(num)) detected = "UnionPay";
+                          if (detected) set("card_type", detected);
+                        }
+                      }}
                       maxLength={16}
                     />
                   </div>
