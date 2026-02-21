@@ -80,11 +80,15 @@ export default function Header() {
                     to={href}
                     className={`
                       flex flex-col items-center justify-center gap-1
-                      px-5 xl:px-6 py-2 min-w-[72px] text-center
-                      rounded-lg transition-all duration-200
+                      px-5 xl:px-6 py-2.5 min-w-[72px] text-center
+                      border-t-[3px] transition-all duration-200
                       ${active
-                        ? solidBg ? "text-primary" : "text-white"
-                        : solidBg ? "text-foreground/60 hover:text-primary" : "text-white/70 hover:text-white"
+                        ? solidBg
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-white bg-white/15 text-white"
+                        : solidBg
+                          ? "border-transparent text-foreground/60 hover:border-primary hover:bg-primary/10 hover:text-primary"
+                          : "border-transparent text-white/70 hover:border-white hover:bg-white/15 hover:text-white"
                       }
                     `}
                   >
@@ -127,10 +131,10 @@ export default function Header() {
                 <Link
                   key={href + label}
                   to={href}
-                  className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-center transition-all duration-200 min-w-[56px] ${
+                  className={`flex flex-col items-center gap-0.5 px-3 py-2 border-t-[3px] text-center transition-all duration-200 min-w-[56px] ${
                     active
-                      ? solidBg ? "text-primary bg-primary/10" : "text-white bg-white/15"
-                      : solidBg ? "text-foreground/70 hover:text-primary hover:bg-primary/5" : "text-white/80 hover:text-white hover:bg-white/10"
+                      ? solidBg ? "border-primary text-primary bg-primary/10" : "border-white text-white bg-white/15"
+                      : solidBg ? "border-transparent text-foreground/70 hover:border-primary hover:text-primary hover:bg-primary/10" : "border-transparent text-white/80 hover:border-white hover:text-white hover:bg-white/10"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -184,7 +188,7 @@ export default function Header() {
                 <Link
                   to={href}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
-                    isActive(href) ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted hover:text-primary"
+                    isActive(href) ? "bg-primary/10 text-primary border-l-[3px] border-primary" : "text-foreground hover:bg-muted hover:text-primary border-l-[3px] border-transparent"
                   }`}
                 >
                   <Icon className="w-5 h-5" />

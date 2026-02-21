@@ -65,10 +65,10 @@ export default function AdminLayout() {
             <button
               key={path}
               onClick={() => navigate(path)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium border-l-[3px] transition-all duration-200 ${
                 isActive(path)
-                  ? "bg-white/20 text-white shadow-sm"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
+                  ? "border-white bg-white/20 text-white shadow-sm"
+                  : "border-transparent text-white/70 hover:border-white hover:bg-white/10 hover:text-white"
               }`}
               title={collapsed ? label : undefined}
             >
