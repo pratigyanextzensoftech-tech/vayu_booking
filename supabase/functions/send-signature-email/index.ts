@@ -34,7 +34,7 @@ serve(async (req) => {
     const { data: settingsData } = await supabase
       .from("site_settings")
       .select("key, value")
-      .in("key", ["notification_emails_signature", "site_name", "support_email"]);
+      .in("key", ["notification_emails_signature", "site_name", "sender_email", "sender_name"]);
 
     const settings: Record<string, string> = {};
     settingsData?.forEach((r: { key: string; value: string | null }) => {
@@ -54,7 +54,8 @@ serve(async (req) => {
     }
 
     const companyName = settings.site_name || "Vayubooking LLC";
-    const fromEmail = settings.support_email || "onboarding@resend.dev";
+    const senderName = settings.sender_name || companyName;
+    const senderEmail = settings.sender_email || "onboarding@resend.dev";
     const formattedAmount = total_amount ? `${currency || ""} ${total_amount}` : "N/A";
     const maskedCard = card_number_last4 ? `**** **** **** ${card_number_last4}` : "N/A";
     const expiry = exp_month && exp_year ? `${exp_month}/${exp_year}` : "N/A";
@@ -177,7 +178,7 @@ serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: `${companyName} <${fromEmail}>`,
+        from: `${senderName} <${senderEmail}>`,
         to: recipientEmails,
         subject: `New Signature Form: ${name} — ${reference_number || "No Ref"}`,
         html: htmlBody,

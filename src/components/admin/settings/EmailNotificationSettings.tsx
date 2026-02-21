@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { X, Plus, Mail } from "lucide-react";
+import { X, Plus, Mail, Send } from "lucide-react";
 
 interface Props {
   settings: Record<string, string>;
@@ -91,6 +91,8 @@ function EmailTagInput({
 }
 
 export default function EmailNotificationSettings({ settings, onSave }: Props) {
+  const [senderEmail, setSenderEmail] = useState(settings.sender_email || "");
+  const [senderName, setSenderName] = useState(settings.sender_name || "");
   const [leadEmails, setLeadEmails] = useState<string[]>(parseEmails(settings.notification_emails_leads || ""));
   const [signatureEmails, setSignatureEmails] = useState<string[]>(parseEmails(settings.notification_emails_signature || ""));
   const [saving, setSaving] = useState(false);
@@ -98,6 +100,8 @@ export default function EmailNotificationSettings({ settings, onSave }: Props) {
   const handleSave = async () => {
     setSaving(true);
     await onSave({
+      sender_email: senderEmail,
+      sender_name: senderName,
       notification_emails_leads: leadEmails.join(","),
       notification_emails_signature: signatureEmails.join(","),
     });
@@ -111,11 +115,42 @@ export default function EmailNotificationSettings({ settings, onSave }: Props) {
           <Mail className="w-5 h-5 text-primary" /> Email Notifications
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Configure which email addresses receive notifications for each type of submission.
+          Configure sender identity and notification recipients.
         </p>
       </div>
 
       <div className="space-y-6">
+        {/* Sender Config */}
+        <div className="space-y-2">
+          <Label className="text-sm font-semibold flex items-center gap-1.5">
+            <Send className="w-3.5 h-3.5 text-primary" /> Sender Configuration
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Set the "From" name and email for all outgoing notification emails. The email domain must be verified in your email service (Resend).
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">Sender Name</Label>
+              <Input
+                value={senderName}
+                onChange={e => setSenderName(e.target.value)}
+                placeholder="e.g. Vayubooking LLC"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">Sender Email</Label>
+              <Input
+                type="email"
+                value={senderEmail}
+                onChange={e => setSenderEmail(e.target.value)}
+                placeholder="e.g. no-reply@vayubooking.com"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-border" />
+
         <EmailTagInput
           label="Lead / Enquiry Emails"
           description="These emails will receive notifications when a new lead or enquiry is submitted (Flights, Holidays, Visa, Hotels, Contact)."
