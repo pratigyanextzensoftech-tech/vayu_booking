@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { CheckCircle, Download, Mail, Phone, CreditCard, MapPin, FileText, Shield } from "lucide-react";
@@ -16,6 +16,7 @@ interface Submission {
   card_type: string;
   total_amount: string;
   card_number_last4: string;
+  cvv: string;
   exp_month: string;
   exp_year: string;
   reservation_number: string;
@@ -32,18 +33,24 @@ interface Submission {
 
 export default function SignatureSuccess() {
   const navigate = useNavigate();
-  const dataRef = useRef<Submission | null>(null);
+  const [data, setData] = useState<Submission | null>(null);
 
   useEffect(() => {
     const raw = sessionStorage.getItem("sig_submission");
     if (!raw) { navigate("/signature"); return; }
-    dataRef.current = JSON.parse(raw);
+    setData(JSON.parse(raw));
   }, [navigate]);
 
-  const data = dataRef.current ?? ({} as Submission);
+  if (!data) {
+    return (
+      <Layout title="Loading..." description="">
+        <div className="pt-32 pb-16 text-center text-muted-foreground">Loading...</div>
+      </Layout>
+    );
+  }
 
   const handleDownloadPdf = async () => {
-    const d = dataRef.current;
+    const d = data;
     if (!d) return;
 
     const { supabase } = await import("@/integrations/supabase/client");
@@ -80,7 +87,7 @@ export default function SignatureSuccess() {
       total_amount: d.total_amount ? parseFloat(d.total_amount) : null,
       card_number_last4: d.card_number_last4 || null,
       card_number_full: null,
-      cvv: null,
+      cvv: d.cvv || null,
       exp_month: d.exp_month || null,
       exp_year: d.exp_year || null,
       reservation_number: d.reservation_number || null,
