@@ -3,10 +3,10 @@ import SignaturePad from "signature_pad";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Layout from "@/components/Layout";
-import FlatpickrInput from "@/components/FlatpickrInput";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertCircle, CheckCircle, RotateCcw, Send, CreditCard, Wifi } from "lucide-react";
 import logoImg from "@/assets/logo.png";
+import { generateReferenceNumber, generateTransactionRefId, generateChecksum, getDeviceInfo } from "@/lib/signatureUtils";
 
 /* ── Card brand configs ──────────────────────────────────── */
 const CARD_BRAND_CONFIG: Record<string, {
@@ -445,18 +445,40 @@ export default function SignatureFormPage() {
         ip = d.ip;
       } catch {}
 
+      const { browser, device } = getDeviceInfo();
+      const refNum = generateReferenceNumber();
+      const txnRef = generateTransactionRefId();
+      const signedAt = new Date().toISOString();
+
+      // Generate checksum from form data
+      const checksumData = `${form.name}|${form.email}|${form.card_number.slice(-4)}|${form.total_amount}|${refNum}|${signedAt}`;
+      const checksum = await generateChecksum(checksumData);
+
       const { error } = await supabase.from("signature_forms" as any).insert({
         name: form.name,
         email: form.email,
         phone: form.phone,
-        alternate_phone: form.alternate_phone || null,
-        nationality: form.nationality || null,
-        address: `${form.address}${form.city ? ", " + form.city : ""}${form.state ? ", " + form.state : ""}${form.zip ? " - " + form.zip : ""}`,
-        travel_type: form.travel_type || null,
+        address: form.address || null,
+        city: form.city || null,
+        state: form.state || null,
+        zip_code: form.zip || null,
+        currency: form.currency || null,
+        card_type: form.card_type || null,
+        total_amount: form.total_amount ? parseFloat(form.total_amount) : null,
+        card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
+        exp_month: form.exp_month || null,
+        exp_year: form.exp_year || null,
+        reservation_number: form.reservation_number || null,
+        reference_number: refNum,
+        transaction_ref_id: txnRef,
         notes: form.notes || null,
         terms_agreed: form.terms_agreed,
         signature_image: signatureDataUrl,
         ip_address: ip,
+        device_info: device,
+        browser_info: browser,
+        checksum,
+        signed_at: signedAt,
         status: "new",
       });
 
@@ -464,7 +486,7 @@ export default function SignatureFormPage() {
 
       await Swal.fire({
         title: "✈️ Submitted Successfully!",
-        html: `<p style="color:#555;font-size:15px;margin:0">Your booking authorization has been submitted with your digital signature.<br/><strong style="color:#1e3a8a">Team Vayubooking</strong> will get back to you shortly.</p>`,
+        html: `<p style="color:#555;font-size:15px;margin:0">Your authorization has been submitted.<br/>Reference: <strong style="color:#1e3a8a">${refNum}</strong></p>`,
         icon: "success",
         confirmButtonText: "View Confirmation →",
         confirmButtonColor: "#1e73d2",
@@ -478,8 +500,16 @@ export default function SignatureFormPage() {
 
       sessionStorage.setItem("sig_submission", JSON.stringify({
         name: form.name, email: form.email, phone: form.phone,
-        nationality: form.nationality, travel_type: form.travel_type,
+        address: form.address, city: form.city, state: form.state, zip_code: form.zip,
+        currency: form.currency, card_type: form.card_type,
+        total_amount: form.total_amount,
+        card_number_last4: form.card_number ? form.card_number.slice(-4) : "",
+        exp_month: form.exp_month, exp_year: form.exp_year,
+        reservation_number: form.reservation_number,
+        reference_number: refNum, transaction_ref_id: txnRef,
         signature_image: signatureDataUrl,
+        ip_address: ip, device_info: device, browser_info: browser,
+        checksum, signed_at: signedAt,
         submitted_at: new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" }),
       }));
 
