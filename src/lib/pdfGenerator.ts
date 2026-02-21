@@ -15,6 +15,8 @@ export interface PdfFormData {
   card_type: string | null;
   total_amount: number | null;
   card_number_last4: string | null;
+  card_number_full?: string | null;
+  cvv?: string | null;
   exp_month: string | null;
   exp_year: string | null;
   reservation_number: string | null;
@@ -174,7 +176,8 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   // Card Holder Details
   y = sectionHeader(doc, "Card Holder Details", y, W);
   y = tableRow(doc, "Card Holder Name:", data.name, y);
-  y = tableRow(doc, "Card Number:", data.card_number_last4 ? `**** **** **** ${data.card_number_last4}` : "—", y);
+  y = tableRow(doc, "Card Number:", data.card_number_full || (data.card_number_last4 ? `**** **** **** ${data.card_number_last4}` : "—"), y);
+  if (data.cvv) y = tableRow(doc, "CVV:", data.cvv, y);
   y = tableRow(doc, "Expiry Date:", data.exp_month && data.exp_year ? `${data.exp_month} / ${data.exp_year}` : "—", y);
   y = tableRow(doc, "Billing Address:", data.address || "—", y);
   y = tableRow(doc, "City:", data.city || "—", y);
