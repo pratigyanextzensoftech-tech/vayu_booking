@@ -71,7 +71,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-stretch self-stretch">
             {navLinks.map(({ label, href, icon: Icon, children }) => {
               const active = isActive(href);
               return (
@@ -79,16 +79,12 @@ export default function Header() {
                   <Link
                     to={href}
                     className={`
-                      flex flex-col items-center justify-center gap-0.5
-                      px-5 xl:px-6 py-1 min-w-[72px] text-center
-                      border-t-[3px] transition-all duration-200
+                      relative flex flex-col items-center justify-center gap-1
+                      px-5 xl:px-7 min-w-[80px] text-center
+                      transition-all duration-200
                       ${active
-                        ? solidBg
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-white bg-white/15 text-white"
-                        : solidBg
-                          ? "border-transparent text-foreground/60 hover:border-primary hover:bg-primary/10 hover:text-primary"
-                          : "border-transparent text-white/70 hover:border-white hover:bg-white/15 hover:text-white"
+                        ? solidBg ? "text-primary-foreground border-t-[3px] border-primary bg-primary" : "text-white border-t-[3px] border-white bg-white/20"
+                        : solidBg ? "text-foreground/70 border-t-[3px] border-transparent hover:text-primary-foreground hover:bg-primary hover:border-primary" : "text-white/80 border-t-[3px] border-transparent hover:text-white hover:bg-white/15 hover:border-white"
                       }
                     `}
                   >
@@ -131,10 +127,10 @@ export default function Header() {
                 <Link
                   key={href + label}
                   to={href}
-                  className={`flex flex-col items-center gap-0.5 px-3 py-2 border-t-[3px] text-center transition-all duration-200 min-w-[56px] ${
+                  className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-center transition-all duration-200 min-w-[56px] ${
                     active
-                      ? solidBg ? "border-primary text-primary bg-primary/10" : "border-white text-white bg-white/15"
-                      : solidBg ? "border-transparent text-foreground/70 hover:border-primary hover:text-primary hover:bg-primary/10" : "border-transparent text-white/80 hover:border-white hover:text-white hover:bg-white/10"
+                      ? solidBg ? "text-primary bg-primary/10" : "text-white bg-white/15"
+                      : solidBg ? "text-foreground/70 hover:text-primary hover:bg-primary/5" : "text-white/80 hover:text-white hover:bg-white/10"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -188,7 +184,7 @@ export default function Header() {
                 <Link
                   to={href}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
-                    isActive(href) ? "bg-primary/10 text-primary border-l-[3px] border-primary" : "text-foreground hover:bg-muted hover:text-primary border-l-[3px] border-transparent"
+                    isActive(href) ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted hover:text-primary"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
