@@ -29,7 +29,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
+         <BrowserRouter basename="/new">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/flights" element={<FlightsPage />} />
