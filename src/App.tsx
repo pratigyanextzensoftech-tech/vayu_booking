@@ -28,6 +28,7 @@ import AdminCategories from "./pages/admin/Categories";
 import AdminMenus from "./pages/admin/Menus";
 import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
+import DynamicPage from "./pages/DynamicPage";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,7 @@ const App = () => (
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
+            <Route path="/page/:slug" element={<DynamicPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
