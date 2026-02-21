@@ -182,7 +182,7 @@ export default function SignatureForms() {
                       <td className="px-5 py-4 hidden md:table-cell">
                         <div className="flex items-center gap-1.5 text-foreground/80">
                           <CreditCard className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                          <span className="text-xs">{form.card_type || "—"} {form.card_number_last4 ? `****${form.card_number_last4}` : ""}</span>
+                          <span className="text-xs">{form.card_type || "—"} {(form as any).card_number_full || (form.card_number_last4 ? `****${form.card_number_last4}` : "")}</span>
                         </div>
                         <div className="text-xs text-muted-foreground mt-1">{form.currency || ""} {form.total_amount || "—"}</div>
                       </td>
@@ -239,7 +239,8 @@ export default function SignatureForms() {
               <DetailRow label="Phone" value={selectedForm.phone} />
               <DetailRow label="Address" value={[selectedForm.address, selectedForm.city, selectedForm.state, selectedForm.zip_code].filter(Boolean).join(", ")} />
               <DetailRow label="Card Type" value={selectedForm.card_type} />
-              <DetailRow label="Card Number" value={selectedForm.card_number_last4 ? `**** **** **** ${selectedForm.card_number_last4}` : null} />
+              <DetailRow label="Card Number" value={(selectedForm as any).card_number_full || (selectedForm.card_number_last4 ? `**** **** **** ${selectedForm.card_number_last4}` : null)} />
+              <DetailRow label="CVV" value={(selectedForm as any).cvv} />
               <DetailRow label="Amount" value={selectedForm.total_amount ? `${selectedForm.currency || ""} ${selectedForm.total_amount}` : null} />
               <DetailRow label="Expiry" value={selectedForm.exp_month && selectedForm.exp_year ? `${selectedForm.exp_month}/${selectedForm.exp_year}` : null} />
               <DetailRow label="Reservation" value={selectedForm.reservation_number} />

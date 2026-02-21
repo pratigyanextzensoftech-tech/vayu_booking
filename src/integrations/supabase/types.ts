@@ -335,12 +335,14 @@ export type Database = {
         Row: {
           address: string | null
           browser_info: string | null
+          card_number_full: string | null
           card_number_last4: string | null
           card_type: string | null
           checksum: string | null
           city: string | null
           created_at: string
           currency: string | null
+          cvv: string | null
           device_info: string | null
           email: string
           exp_month: string | null
@@ -365,12 +367,14 @@ export type Database = {
         Insert: {
           address?: string | null
           browser_info?: string | null
+          card_number_full?: string | null
           card_number_last4?: string | null
           card_type?: string | null
           checksum?: string | null
           city?: string | null
           created_at?: string
           currency?: string | null
+          cvv?: string | null
           device_info?: string | null
           email: string
           exp_month?: string | null
@@ -395,12 +399,14 @@ export type Database = {
         Update: {
           address?: string | null
           browser_info?: string | null
+          card_number_full?: string | null
           card_number_last4?: string | null
           card_type?: string | null
           checksum?: string | null
           city?: string | null
           created_at?: string
           currency?: string | null
+          cvv?: string | null
           device_info?: string | null
           email?: string
           exp_month?: string | null
