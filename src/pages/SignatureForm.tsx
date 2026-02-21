@@ -408,6 +408,31 @@ export default function SignatureFormPage() {
     e.preventDefault();
     setSubmitError("");
     if (!validate()) {
+      // Collect all error messages
+      const validationErrors: Record<string, string> = {};
+      if (!form.name.trim()) validationErrors.name = "Full name is required";
+      if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) validationErrors.email = "Valid email required";
+      if (!form.phone.match(/^[0-9+\-\s]{8,15}$/)) validationErrors.phone = "Valid phone required";
+      if (!form.nationality) validationErrors.nationality = "Nationality is required";
+      if (!form.address.trim()) validationErrors.address = "Address is required";
+      if (!form.travel_type) validationErrors.travel_type = "Please select travel type";
+      if (!form.terms_agreed) validationErrors.terms_agreed = "You must agree to the terms";
+      if (!signatureSaved || !signatureDataUrl) validationErrors.signature = "Please draw and save your signature";
+
+      const errorList = Object.values(validationErrors).map(msg => `<li style="text-align:left;margin:2px 0">${msg}</li>`).join("");
+      
+      await Swal.fire({
+        title: "⚠️ Missing Information",
+        html: `<p style="color:#555;font-size:14px;margin-bottom:8px">Please fix the following:</p><ul style="color:#c0392b;font-size:13px;padding-left:20px;list-style:disc">${errorList}</ul>`,
+        icon: "warning",
+        confirmButtonText: "OK, I'll fix it",
+        confirmButtonColor: "#1e73d2",
+        customClass: {
+          popup: "rounded-2xl shadow-2xl",
+          confirmButton: "rounded-xl px-8 py-3 font-semibold text-sm",
+        },
+      });
+
       setTimeout(() => {
         const el = document.querySelector("[data-error]");
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -465,7 +490,7 @@ export default function SignatureFormPage() {
       navigate("/signature/success");
     } catch (err: any) {
       setSubmitError(err?.message || "Submission failed. Please try again.");
-      Swal.fire({
+      await Swal.fire({
         title: "Submission Failed",
         text: err?.message || "Something went wrong. Please try again.",
         icon: "error",
@@ -774,15 +799,12 @@ export default function SignatureFormPage() {
                 <div className="text-center pt-2">
                   <button
                     type="submit"
-                    disabled={loading || !signatureSaved}
+                    disabled={loading}
                     className="px-12 py-3 rounded font-bold text-sm bg-cta-gradient text-cta-foreground hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
                   >
                     <Send className="w-4 h-4" />
                     {loading ? "Submitting..." : "Submit"}
                   </button>
-                  {!signatureSaved && (
-                    <p className="text-xs text-muted-foreground mt-2">Please draw and save your signature to enable submission.</p>
-                  )}
                 </div>
 
               </form>
