@@ -16,6 +16,7 @@ import TermsPage from "./pages/Terms";
 import RefundPolicy from "./pages/RefundPolicy";
 import SignatureFormPage from "./pages/SignatureForm";
 import SignatureSuccess from "./pages/SignatureSuccess";
+import VerifySignature from "./pages/VerifySignature";
 import AdminLogin from "./pages/AdminLogin";
 import AdminRoute from "./components/AdminRoute";
 import AdminLayout from "./components/admin/AdminLayout";
@@ -66,6 +67,7 @@ const App = () => (
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
             </Route>
+            <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/page/:slug" element={<DynamicPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
