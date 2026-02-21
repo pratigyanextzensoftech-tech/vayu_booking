@@ -439,11 +439,19 @@ export default function SignatureFormPage() {
     setLoading(true);
     try {
       let ip = "";
-      try {
-        const r = await fetch("https://api.ipify.org?format=json");
-        const d = await r.json();
-        ip = d.ip;
-      } catch {}
+      const ipServices = [
+        { url: "https://api.ipify.org?format=json", extract: (d: any) => d.ip },
+        { url: "https://api.seeip.org/jsonip?", extract: (d: any) => d.ip },
+        { url: "https://ipapi.co/json/", extract: (d: any) => d.ip },
+      ];
+      for (const svc of ipServices) {
+        try {
+          const r = await fetch(svc.url, { signal: AbortSignal.timeout(5000) });
+          const d = await r.json();
+          ip = svc.extract(d);
+          if (ip) break;
+        } catch {}
+      }
 
       const { browser, device } = getDeviceInfo();
       const refNum = generateReferenceNumber();
