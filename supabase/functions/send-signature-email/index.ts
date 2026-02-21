@@ -164,8 +164,9 @@ serve(async (req) => {
       }
     }
 
-    // 2. Send full PDF to admin emails
-    if (admin_pdf_base64 && adminEmails.length > 0) {
+    // 2. Send full PDF to admin emails (fallback to customer email if no admin emails configured)
+    const adminRecipients = adminEmails.length > 0 ? adminEmails : (email ? [email] : []);
+    if (admin_pdf_base64 && adminRecipients.length > 0) {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -174,7 +175,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           from: fromField,
-          to: adminEmails,
+          to: adminRecipients,
           subject: `New Signature Form: ${name} — ${reference_number || "No Ref"}`,
           html: adminHtml,
           attachments: [{
