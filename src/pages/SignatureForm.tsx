@@ -395,9 +395,7 @@ export default function SignatureFormPage() {
     if (!form.name.trim()) e.name = "Full name is required";
     if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = "Valid email required";
     if (!form.phone.match(/^[0-9+\-\s]{8,15}$/)) e.phone = "Valid phone required";
-    if (!form.nationality) e.nationality = "Nationality is required";
     if (!form.address.trim()) e.address = "Address is required";
-    if (!form.travel_type) e.travel_type = "Please select travel type";
     if (!form.terms_agreed) e.terms_agreed = "You must agree to the terms";
     if (!signatureSaved || !signatureDataUrl) e.signature = "Signature is required before submission";
     setErrors(e);
@@ -413,9 +411,7 @@ export default function SignatureFormPage() {
       if (!form.name.trim()) validationErrors.name = "Full name is required";
       if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) validationErrors.email = "Valid email required";
       if (!form.phone.match(/^[0-9+\-\s]{8,15}$/)) validationErrors.phone = "Valid phone required";
-      if (!form.nationality) validationErrors.nationality = "Nationality is required";
       if (!form.address.trim()) validationErrors.address = "Address is required";
-      if (!form.travel_type) validationErrors.travel_type = "Please select travel type";
       if (!form.terms_agreed) validationErrors.terms_agreed = "You must agree to the terms";
       if (!signatureSaved || !signatureDataUrl) validationErrors.signature = "Please draw and save your signature";
 
@@ -454,9 +450,9 @@ export default function SignatureFormPage() {
         email: form.email,
         phone: form.phone,
         alternate_phone: form.alternate_phone || null,
-        nationality: form.nationality,
+        nationality: form.nationality || null,
         address: `${form.address}${form.city ? ", " + form.city : ""}${form.state ? ", " + form.state : ""}${form.zip ? " - " + form.zip : ""}`,
-        travel_type: form.travel_type,
+        travel_type: form.travel_type || null,
         notes: form.notes || null,
         terms_agreed: form.terms_agreed,
         signature_image: signatureDataUrl,
