@@ -81,10 +81,10 @@ export default function Header() {
                     className={`
                       relative flex flex-col items-center justify-center gap-1
                       px-5 xl:px-7 min-w-[80px] text-center
-                      transition-all duration-200
+                      transition-all duration-300 border-t-[3px]
                       ${active
-                        ? solidBg ? "text-primary-foreground border-t-[3px] border-primary bg-primary" : "text-white border-t-[3px] border-white bg-white/20"
-                        : solidBg ? "text-foreground/70 border-t-[3px] border-transparent hover:text-primary-foreground hover:bg-primary hover:border-primary" : "text-white/80 border-t-[3px] border-transparent hover:text-white hover:bg-white/15 hover:border-white"
+                        ? solidBg ? "text-primary border-primary bg-primary/10" : "text-white border-white bg-white/15"
+                        : solidBg ? "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/10 hover:border-primary" : "text-white/80 border-transparent hover:text-white hover:bg-white/10 hover:border-white"
                       }
                     `}
                   >
@@ -120,17 +120,17 @@ export default function Header() {
           </nav>
 
           {/* Tablet Nav */}
-          <nav className="hidden md:flex lg:hidden items-center gap-1">
+                  <nav className="hidden md:flex lg:hidden items-center gap-1">
             {navLinks.map(({ label, href, icon: Icon }) => {
               const active = isActive(href);
               return (
                 <Link
                   key={href + label}
                   to={href}
-                  className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-center transition-all duration-200 min-w-[56px] ${
+                  className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-center transition-all duration-300 min-w-[56px] border-t-2 ${
                     active
-                      ? solidBg ? "text-primary bg-primary/10" : "text-white bg-white/15"
-                      : solidBg ? "text-foreground/70 hover:text-primary hover:bg-primary/5" : "text-white/80 hover:text-white hover:bg-white/10"
+                      ? solidBg ? "text-primary bg-primary/10 border-primary" : "text-white bg-white/15 border-white"
+                      : solidBg ? "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/10 hover:border-primary" : "text-white/80 border-transparent hover:text-white hover:bg-white/10 hover:border-white"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -183,8 +183,8 @@ export default function Header() {
               <div key={href + label}>
                 <Link
                   to={href}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors ${
-                    isActive(href) ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted hover:text-primary"
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-300 border-l-[3px] ${
+                    isActive(href) ? "bg-primary/10 text-primary border-primary" : "text-foreground border-transparent hover:bg-primary/10 hover:text-primary hover:border-primary"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
