@@ -154,7 +154,7 @@ function certField(doc: jsPDF, label: string, value: string, x: number, y: numbe
   return y + 10.5;
 }
 
-export async function generateAuthorizationPdf(data: PdfFormData, company: CompanyInfo, isAdmin = false): Promise<void> {
+export async function generateAuthorizationPdf(data: PdfFormData, company: CompanyInfo, isAdmin = false, returnBase64 = false): Promise<string | void> {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const H = doc.internal.pageSize.getHeight();
@@ -459,6 +459,9 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
 
   footerBar(doc, W, H, company.name);
 
-  // Save
+  // Save or return base64
+  if (returnBase64) {
+    return doc.output("datauristring").split(",")[1];
+  }
   doc.save(`${company.name.replace(/\s+/g, "_")}_${refNum}.pdf`);
 }
