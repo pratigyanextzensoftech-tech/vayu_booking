@@ -17,9 +17,17 @@ import RefundPolicy from "./pages/RefundPolicy";
 import SignatureFormPage from "./pages/SignatureForm";
 import SignatureSuccess from "./pages/SignatureSuccess";
 import AdminLogin from "./pages/AdminLogin";
-import AdminHome from "./pages/AdminHome";
-import AdminDashboard from "./pages/AdminDashboard";
 import AdminRoute from "./components/AdminRoute";
+import AdminLayout from "./components/admin/AdminLayout";
+import Dashboard from "./pages/admin/Dashboard";
+import AdminLeads from "./pages/admin/Leads";
+import AdminSignatureForms from "./pages/admin/SignatureForms";
+import AdminPages from "./pages/admin/Pages";
+import AdminBlogs from "./pages/admin/Blogs";
+import AdminCategories from "./pages/admin/Categories";
+import AdminMenus from "./pages/admin/Menus";
+import AdminUsers from "./pages/admin/Users";
+import AdminSettings from "./pages/admin/Settings";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -45,9 +53,18 @@ const App = () => (
             <Route path="/signature" element={<SignatureFormPage />} />
             <Route path="/signature/success" element={<SignatureSuccess />} />
             <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
-            <Route path="/admin/dashboard" element={<AdminRoute><AdminHome /></AdminRoute>} />
-            <Route path="/admin/submissions" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+            <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
+              <Route index element={<Dashboard />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="pages" element={<AdminPages />} />
+              <Route path="blogs" element={<AdminBlogs />} />
+              <Route path="categories" element={<AdminCategories />} />
+              <Route path="menus" element={<AdminMenus />} />
+              <Route path="leads" element={<AdminLeads />} />
+              <Route path="signatures" element={<AdminSignatureForms />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
