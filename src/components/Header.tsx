@@ -1,25 +1,18 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail } from "lucide-react";
+import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
+import { getIconForUrl } from "@/lib/icons";
 
 // Fallback static links used when no "header" menu exists in DB
 const defaultNavLinks = [
-  { label: "Flights", href: "/flights", icon: Plane },
-  { label: "Holidays", href: "/holidays", icon: Palmtree },
-  { label: "Hotels", href: "/hotels", icon: Hotel },
-  { label: "Visa", href: "/visa", icon: CreditCard },
-  { label: "Contact", href: "/contact", icon: Mail },
+  { label: "Flights", href: "/flights", iconName: "plane" },
+  { label: "Holidays", href: "/holidays", iconName: "palmtree" },
+  { label: "Hotels", href: "/hotels", iconName: "hotel" },
+  { label: "Visa", href: "/visa", iconName: "credit-card" },
+  { label: "Contact", href: "/contact", iconName: "mail" },
 ];
-
-const iconMap: Record<string, any> = {
-  "/flights": Plane,
-  "/holidays": Palmtree,
-  "/hotels": Hotel,
-  "/visa": CreditCard,
-  "/contact": Mail,
-};
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -47,15 +40,22 @@ export default function Header() {
     ? getTopItems(headerMenu).map((item) => ({
         label: item.label,
         href: item.url,
-        icon: iconMap[item.url] || Plane,
+        icon: getIconForUrl(item.url, item.icon),
         target: item.target,
         children: getChildren(headerMenu, item.id).map((child) => ({
           label: child.label,
           href: child.url,
           target: child.target,
+          icon: getIconForUrl(child.url, child.icon),
         })),
       }))
-    : defaultNavLinks.map((l) => ({ ...l, target: "_self", children: [] as { label: string; href: string; target: string }[] }));
+    : defaultNavLinks.map((l) => ({
+        label: l.label,
+        href: l.href,
+        icon: getIconForUrl(l.href, l.iconName),
+        target: "_self",
+        children: [] as { label: string; href: string; target: string; icon: any }[],
+      }));
 
   return (
     <header
@@ -90,22 +90,27 @@ export default function Header() {
                   >
                     <Icon className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${active ? "scale-110" : ""}`} />
                     <span className="text-[11px] font-bold uppercase tracking-wide leading-none">{label}</span>
+                    {children.length > 0 && <ChevronDown className="w-3 h-3 absolute bottom-1 opacity-50" />}
                   </Link>
 
                   {/* Dropdown for children */}
                   {children.length > 0 && (
-                    <div className="absolute top-full left-0 mt-0 w-48 bg-card border border-border rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                    <div className="absolute top-full left-0 mt-0 w-52 bg-card border border-border rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                       <div className="py-2">
-                        {children.map((child) => (
-                          <Link
-                            key={child.href + child.label}
-                            to={child.href}
-                            target={child.target === "_blank" ? "_blank" : undefined}
-                            className="block px-4 py-2.5 text-sm text-foreground hover:bg-muted hover:text-primary transition-colors"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
+                        {children.map((child) => {
+                          const ChildIcon = child.icon;
+                          return (
+                            <Link
+                              key={child.href + child.label}
+                              to={child.href}
+                              target={child.target === "_blank" ? "_blank" : undefined}
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-foreground hover:bg-muted hover:text-primary transition-colors"
+                            >
+                              <ChildIcon className="w-4 h-4 text-muted-foreground" />
+                              {child.label}
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -185,15 +190,19 @@ export default function Header() {
                   <Icon className="w-5 h-5" />
                   {label}
                 </Link>
-                {children.map((child) => (
-                  <Link
-                    key={child.href + child.label}
-                    to={child.href}
-                    className="flex items-center gap-3 px-8 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
-                  >
-                    {child.label}
-                  </Link>
-                ))}
+                {children.map((child) => {
+                  const ChildIcon = child.icon;
+                  return (
+                    <Link
+                      key={child.href + child.label}
+                      to={child.href}
+                      className="flex items-center gap-3 px-8 py-2.5 rounded-lg text-sm text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                    >
+                      <ChildIcon className="w-4 h-4" />
+                      {child.label}
+                    </Link>
+                  );
+                })}
               </div>
             ))}
             <div className="mt-3 pt-3 border-t border-border flex flex-col gap-2">

@@ -181,31 +181,40 @@ export type Database = {
       menu_items: {
         Row: {
           created_at: string
+          icon: string | null
           id: string
           label: string
           menu_id: string
           parent_id: string | null
           sort_order: number
+          source_id: string | null
+          source_type: string | null
           target: string
           url: string
         }
         Insert: {
           created_at?: string
+          icon?: string | null
           id?: string
           label: string
           menu_id: string
           parent_id?: string | null
           sort_order?: number
+          source_id?: string | null
+          source_type?: string | null
           target?: string
           url?: string
         }
         Update: {
           created_at?: string
+          icon?: string | null
           id?: string
           label?: string
           menu_id?: string
           parent_id?: string | null
           sort_order?: number
+          source_id?: string | null
+          source_type?: string | null
           target?: string
           url?: string
         }
