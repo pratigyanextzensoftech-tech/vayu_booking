@@ -17,6 +17,7 @@ import RefundPolicy from "./pages/RefundPolicy";
 import SignatureFormPage from "./pages/SignatureForm";
 import SignatureSuccess from "./pages/SignatureSuccess";
 import AdminLogin from "./pages/AdminLogin";
+import AdminHome from "./pages/AdminHome";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminRoute from "./components/AdminRoute";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -44,7 +45,9 @@ const App = () => (
             <Route path="/signature" element={<SignatureFormPage />} />
             <Route path="/signature/success" element={<SignatureSuccess />} />
             <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+            <Route path="/admin" element={<AdminRoute><AdminHome /></AdminRoute>} />
+            <Route path="/admin/dashboard" element={<AdminRoute><AdminHome /></AdminRoute>} />
+            <Route path="/admin/submissions" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

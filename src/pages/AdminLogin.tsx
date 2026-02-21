@@ -22,7 +22,7 @@ export default function AdminLogin() {
     if (error) {
       setError("Invalid credentials. Please try again.");
     } else {
-      navigate("/admin");
+      navigate("/admin/dashboard");
     }
   };
 
