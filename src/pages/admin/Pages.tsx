@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Plus, Edit, Trash2, FileText, Search, Eye, Globe } from "lucide-react";
+import { Plus, Edit, Trash2, FileText, Search, Eye, Globe, ExternalLink } from "lucide-react";
 import Swal from "sweetalert2";
 
 type Page = {
@@ -280,6 +280,11 @@ export default function Pages() {
                     </td>
                     <td className="px-5 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        {page.status === "published" && (
+                          <a href={`/page/${page.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors" title="View on site">
+                            <ExternalLink className="w-4 h-4" />
+                          </a>
+                        )}
                         <button onClick={() => openEditor(page)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
                           <Edit className="w-4 h-4" />
                         </button>
