@@ -115,7 +115,7 @@ export type Database = {
           id: string
           ip_address: string | null
           name: string
-          nationality: string
+          nationality: string | null
           notes: string | null
           num_travelers: number
           origin: string | null
@@ -124,7 +124,7 @@ export type Database = {
           signature_image: string
           status: string
           terms_agreed: boolean
-          travel_type: string
+          travel_type: string | null
           updated_at: string
         }
         Insert: {
@@ -137,7 +137,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           name: string
-          nationality: string
+          nationality?: string | null
           notes?: string | null
           num_travelers?: number
           origin?: string | null
@@ -146,7 +146,7 @@ export type Database = {
           signature_image: string
           status?: string
           terms_agreed?: boolean
-          travel_type: string
+          travel_type?: string | null
           updated_at?: string
         }
         Update: {
@@ -159,7 +159,7 @@ export type Database = {
           id?: string
           ip_address?: string | null
           name?: string
-          nationality?: string
+          nationality?: string | null
           notes?: string | null
           num_travelers?: number
           origin?: string | null
@@ -168,7 +168,7 @@ export type Database = {
           signature_image?: string
           status?: string
           terms_agreed?: boolean
-          travel_type?: string
+          travel_type?: string | null
           updated_at?: string
         }
         Relationships: []
