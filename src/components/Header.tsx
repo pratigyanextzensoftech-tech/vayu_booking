@@ -83,8 +83,8 @@ export default function Header() {
                       px-5 xl:px-7 min-w-[80px] text-center
                       transition-all duration-200
                       ${active
-                        ? solidBg ? "text-primary border-t-[3px] border-primary bg-primary/5" : "text-white border-t-[3px] border-white bg-white/10"
-                        : solidBg ? "text-foreground/70 border-t-[3px] border-transparent hover:text-primary hover:bg-primary/5 hover:border-primary" : "text-white/80 border-t-[3px] border-transparent hover:text-white hover:bg-white/10 hover:border-white"
+                        ? solidBg ? "text-primary-foreground border-t-[3px] border-primary bg-primary" : "text-white border-t-[3px] border-white bg-white/20"
+                        : solidBg ? "text-foreground/70 border-t-[3px] border-transparent hover:text-primary-foreground hover:bg-primary hover:border-primary" : "text-white/80 border-t-[3px] border-transparent hover:text-white hover:bg-white/15 hover:border-white"
                       }
                     `}
                   >
