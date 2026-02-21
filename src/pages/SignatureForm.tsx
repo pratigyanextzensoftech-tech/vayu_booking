@@ -494,6 +494,23 @@ export default function SignatureFormPage() {
 
       if (error) throw error;
 
+      // Send email notification (fire-and-forget, don't block submission)
+      supabase.functions.invoke("send-signature-email", {
+        body: {
+          name: form.name, email: form.email, phone: form.phone,
+          address: form.address || null, city: form.city || null,
+          state: form.state || null, zip_code: form.zip || null,
+          currency: form.currency || null, card_type: form.card_type || null,
+          total_amount: form.total_amount || null,
+          card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
+          exp_month: form.exp_month || null, exp_year: form.exp_year || null,
+          reservation_number: form.reservation_number || null,
+          reference_number: refNum, notes: form.notes || null,
+          signed_at: signedAt, ip_address: ip,
+          device_info: device, browser_info: browser,
+        },
+      }).catch((e) => console.error("Email notification failed:", e));
+
       await Swal.fire({
         title: "✈️ Submitted Successfully!",
         html: `<p style="color:#555;font-size:15px;margin:0">Your authorization has been submitted.<br/>Reference: <strong style="color:#1e3a8a">${refNum}</strong></p>`,
