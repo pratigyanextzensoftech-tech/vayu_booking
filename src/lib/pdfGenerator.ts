@@ -406,10 +406,20 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   doc.line(lm, y, W - 22, y);
   y += 6;
 
-  // AUDITS header on page 2
-  y = sectionTitle(doc, "AUDITS", lm, y, W - lm - 22);
-  y += 3;
+  footerBar(doc, W, H, company.name);
 
+  // ============================
+  // PAGE 3 — AUDIT LOG
+  // ============================
+  doc.addPage();
+  topBar(doc, W);
+  y = 16;
+
+  // AUDITS heading
+  y = sectionTitle(doc, "AUDITS", lm, y, W - lm - 22);
+  y += 5;
+
+  // Table header
   doc.setFontSize(9);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...BRAND);
@@ -419,21 +429,13 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   doc.setDrawColor(...BRAND);
   doc.setLineWidth(0.4);
   doc.line(lm, y, W - 22, y);
-  y += 5;
+  y += 6;
 
   const auditEntries = [
     { time: fdt, activity: `Signer viewed the document on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
     { time: fdt, activity: `${data.name} ( ${data.email} ) signed the document on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
     { time: fdt, activity: `${data.name} ( ${data.email} ) authenticated via email on ${deviceBrowser} from ${data.ip_address || "unknown"}` },
   ];
-
-  // Overflow to page 3 if needed
-  if (y + auditEntries.length * 14 > H - 16) {
-    footerBar(doc, W, H, company.name);
-    doc.addPage();
-    topBar(doc, W);
-    y = 16;
-  }
 
   doc.setFontSize(8.5);
   for (const entry of auditEntries) {
