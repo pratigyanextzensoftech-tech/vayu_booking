@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   LogOut, Search, Eye, CheckCircle, Clock, FileCheck,
-  Users, Calendar, MapPin, Phone, Mail, Globe, Plane,
+  Users, MapPin, Phone, Mail, Globe, CreditCard,
   ChevronDown, X, Download
 } from "lucide-react";
-import { jsPDF } from "jspdf";
 import logoImg from "@/assets/logo.png";
 
 type SignatureForm = {
@@ -15,20 +14,29 @@ type SignatureForm = {
   name: string;
   email: string;
   phone: string;
-  alternate_phone: string | null;
-  nationality: string;
-  address: string;
-  travel_type: string;
-  origin: string;
-  destination: string;
-  departure_date: string;
-  return_date: string | null;
-  num_travelers: number;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  zip_code: string | null;
+  currency: string | null;
+  card_type: string | null;
+  total_amount: number | null;
+  card_number_last4: string | null;
+  exp_month: string | null;
+  exp_year: string | null;
+  reservation_number: string | null;
+  reference_number: string | null;
+  transaction_ref_id: string | null;
   notes: string | null;
   status: string;
   created_at: string;
+  signed_at: string | null;
   signature_image: string;
   terms_agreed: boolean;
+  ip_address: string | null;
+  device_info: string | null;
+  browser_info: string | null;
+  checksum: string | null;
 };
 
 const STATUS_OPTIONS = ["new", "reviewed", "approved"];
@@ -42,10 +50,11 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.E
 export default function AdminDashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [forms, setForms] = useState<SignatureForm[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStatus, setFilterStatus] = useState(searchParams.get("status") || "all");
   const [selectedForm, setSelectedForm] = useState<SignatureForm | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -83,7 +92,7 @@ export default function AdminDashboard() {
     const matchesSearch =
       f.name.toLowerCase().includes(search.toLowerCase()) ||
       f.email.toLowerCase().includes(search.toLowerCase()) ||
-      f.destination.toLowerCase().includes(search.toLowerCase()) ||
+      (f.reference_number || "").toLowerCase().includes(search.toLowerCase()) ||
       f.phone.includes(search);
     const matchesStatus = filterStatus === "all" || f.status === filterStatus;
     return matchesSearch && matchesStatus;
@@ -99,86 +108,15 @@ export default function AdminDashboard() {
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   const formatDateTime = (d: string) => new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-  const handleDownloadPdf = (d: SignatureForm) => {
-    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-    const W = doc.internal.pageSize.getWidth();
-
-    doc.setFillColor(30, 115, 210);
-    doc.rect(0, 0, W, 30, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(18);
-    doc.setFont("helvetica", "bold");
-    doc.text("Booking Authorization Form", W / 2, 13, { align: "center" });
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.text("Vayubooking — we for vayu!", W / 2, 21, { align: "center" });
-
-    doc.setTextColor(30, 30, 30);
-    let y = 42;
-
-    const section = (title: string) => {
-      doc.setFillColor(240, 246, 255);
-      doc.rect(14, y - 5, W - 28, 9, "F");
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "bold");
-      doc.setTextColor(30, 115, 210);
-      doc.text(title, 16, y);
-      doc.setTextColor(30, 30, 30);
-      y += 7;
-    };
-
-    const row = (label: string, value: string) => {
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "bold");
-      doc.text(label + ":", 16, y);
-      doc.setFont("helvetica", "normal");
-      doc.text(value || "—", 70, y);
-      y += 7;
-    };
-
-    section("Personal Details");
-    row("Full Name", d.name);
-    row("Email", d.email);
-    row("Phone", d.phone);
-    row("Nationality", d.nationality);
-    y += 3;
-
-    section("Travel Details");
-    row("Travel Type", d.travel_type?.toUpperCase());
-    row("From", d.origin);
-    row("To", d.destination);
-    row("Departure Date", formatDate(d.departure_date));
-    if (d.return_date) row("Return Date", formatDate(d.return_date));
-    row("No. of Travelers", d.num_travelers + " Traveler(s)");
-    y += 3;
-
-    section("Declaration");
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "italic");
-    doc.setTextColor(80, 80, 80);
-    const decl = "I confirm that the above information is correct and I authorize the booking and related processes.";
-    const lines = doc.splitTextToSize(decl, W - 32);
-    doc.text(lines, 16, y);
-    y += lines.length * 5 + 5;
-
-    doc.setTextColor(30, 30, 30);
-    section("Digital Signature");
-    if (d.signature_image) {
-      try { doc.addImage(d.signature_image, "PNG", 16, y, 80, 30); y += 35; } catch {}
-    }
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(120, 120, 120);
-    doc.text("Submitted on: " + formatDateTime(d.created_at), 16, y);
-
-    const pageH = doc.internal.pageSize.getHeight();
-    doc.setFillColor(30, 115, 210);
-    doc.rect(0, pageH - 15, W, 15, "F");
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(9);
-    doc.text("Vayubooking | we for vayu! | www.vayubooking.com", W / 2, pageH - 6, { align: "center" });
-
-    doc.save(`VayuBooking_Authorization_${d.name.replace(/\s+/g, "_")}.pdf`);
+  const handleDownloadPdf = async (d: SignatureForm) => {
+    const { generateAuthorizationPdf } = await import("@/lib/pdfGenerator");
+    await generateAuthorizationPdf(d, {
+      name: "Vayubooking LLC",
+      address: "",
+      email: "support@vayubooking.com",
+      phone: "",
+      timezone: "America/New_York",
+    });
   };
 
   return (
@@ -189,7 +127,17 @@ export default function AdminDashboard() {
           <div className="flex items-center gap-3">
             <img src={logoImg} alt="Vayubooking" className="h-8 w-auto object-contain" />
             <div className="h-5 w-px bg-border" />
-            <span className="font-display font-bold text-foreground text-sm hidden sm:block">Admin Dashboard</span>
+            <nav className="flex items-center gap-1">
+              <button
+                onClick={() => navigate("/admin/dashboard")}
+                className="px-3 py-1.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+              >
+                Dashboard
+              </button>
+              <span className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-primary/10 text-primary">
+                Submissions
+              </span>
+            </nav>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground hidden md:block">{user?.email}</span>
@@ -273,42 +221,40 @@ export default function AdminDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-muted/40">
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Traveller</th>
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Route</th>
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Departure</th>
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Submitted</th>
-                    <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
-                    <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {filteredForms.map((form) => {
-                    const sc = statusConfig[form.status] ?? statusConfig["new"];
-                    const StatusIcon = sc.icon;
-                    return (
-                      <tr key={form.id} className="hover:bg-muted/30 transition-colors">
-                        <td className="px-5 py-4">
-                          <p className="font-semibold text-foreground">{form.name}</p>
-                          <p className="text-xs text-muted-foreground mt-0.5">{form.email}</p>
-                          <p className="text-xs text-muted-foreground">{form.phone}</p>
-                        </td>
-                        <td className="px-5 py-4 hidden md:table-cell">
-                          <div className="flex items-center gap-1.5 text-foreground/80">
-                            <MapPin className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                            <span className="text-xs">{form.origin} → {form.destination}</span>
-                          </div>
-                          <div className="flex items-center gap-1 mt-1">
-                            <Plane className="w-3 h-3 text-muted-foreground" />
-                            <span className="text-xs text-muted-foreground capitalize">{form.travel_type} · {form.num_travelers} pax</span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-4 hidden lg:table-cell text-xs text-foreground/80">
-                          {formatDate(form.departure_date)}
-                          {form.return_date && <div className="text-muted-foreground mt-0.5">↩ {formatDate(form.return_date)}</div>}
-                        </td>
-                        <td className="px-5 py-4 hidden lg:table-cell text-xs text-muted-foreground">
-                          {formatDateTime(form.created_at)}
+                   <tr className="border-b border-border bg-muted/40">
+                     <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Card Holder</th>
+                     <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Card / Amount</th>
+                     <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Reference</th>
+                     <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Submitted</th>
+                     <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
+                     <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
+                   </tr>
+                 </thead>
+                 <tbody className="divide-y divide-border">
+                   {filteredForms.map((form) => {
+                     const sc = statusConfig[form.status] ?? statusConfig["new"];
+                     const StatusIcon = sc.icon;
+                     return (
+                       <tr key={form.id} className="hover:bg-muted/30 transition-colors">
+                         <td className="px-5 py-4">
+                           <p className="font-semibold text-foreground">{form.name}</p>
+                           <p className="text-xs text-muted-foreground mt-0.5">{form.email}</p>
+                           <p className="text-xs text-muted-foreground">{form.phone}</p>
+                         </td>
+                         <td className="px-5 py-4 hidden md:table-cell">
+                           <div className="flex items-center gap-1.5 text-foreground/80">
+                             <CreditCard className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                             <span className="text-xs">{form.card_type || "—"} {form.card_number_last4 ? `****${form.card_number_last4}` : ""}</span>
+                           </div>
+                           <div className="text-xs text-muted-foreground mt-1">
+                             {form.currency || ""} {form.total_amount || "—"}
+                           </div>
+                         </td>
+                         <td className="px-5 py-4 hidden lg:table-cell text-xs text-foreground/80">
+                           {form.reference_number || "—"}
+                         </td>
+                         <td className="px-5 py-4 hidden lg:table-cell text-xs text-muted-foreground">
+                           {formatDateTime(form.created_at)}
                         </td>
                         <td className="px-5 py-4">
                           <div className="relative">
@@ -399,9 +345,9 @@ export default function AdminDashboard() {
                   { icon: Users, label: "Full Name", value: selectedForm.name },
                   { icon: Mail, label: "Email", value: selectedForm.email },
                   { icon: Phone, label: "Phone", value: selectedForm.phone },
-                  { icon: Phone, label: "Alt. Phone", value: selectedForm.alternate_phone || "—" },
-                  { icon: Globe, label: "Nationality", value: selectedForm.nationality },
-                  { icon: MapPin, label: "Address", value: selectedForm.address },
+                  { icon: MapPin, label: "Address", value: [selectedForm.address, selectedForm.city, selectedForm.state, selectedForm.zip_code].filter(Boolean).join(", ") || "—" },
+                  { icon: CreditCard, label: "Card", value: `${selectedForm.card_type || "—"} ${selectedForm.card_number_last4 ? `****${selectedForm.card_number_last4}` : ""}` },
+                  { icon: Globe, label: "Amount", value: `${selectedForm.currency || ""} ${selectedForm.total_amount || "—"}` },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-start gap-3 p-3 rounded-xl bg-muted/50 border border-border">
                     <Icon className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
@@ -413,16 +359,14 @@ export default function AdminDashboard() {
                 ))}
               </div>
 
-              {/* Travel details */}
+              {/* Transaction details */}
               <div className="rounded-xl bg-primary/5 border border-primary/20 p-4">
-                <h3 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2"><Plane className="w-4 h-4" /> Travel Details</h3>
+                <h3 className="text-sm font-semibold text-primary mb-3 flex items-center gap-2"><CreditCard className="w-4 h-4" /> Transaction Details</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   {[
-                    ["Type", selectedForm.travel_type],
-                    ["Route", `${selectedForm.origin} → ${selectedForm.destination}`],
-                    ["Departure", formatDate(selectedForm.departure_date)],
-                    ["Return", selectedForm.return_date ? formatDate(selectedForm.return_date) : "One-way"],
-                    ["Travelers", `${selectedForm.num_travelers} pax`],
+                    ["Reference", selectedForm.reference_number || "—"],
+                    ["Reservation", selectedForm.reservation_number || "—"],
+                    ["Expiry", selectedForm.exp_month && selectedForm.exp_year ? `${selectedForm.exp_month}/${selectedForm.exp_year}` : "—"],
                     ["Terms Agreed", selectedForm.terms_agreed ? "Yes ✓" : "No"],
                   ].map(([k, v]) => (
                     <div key={k}>

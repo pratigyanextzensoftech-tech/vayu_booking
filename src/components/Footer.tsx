@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import logoImg from "@/assets/logo.png";
+import { useMenus } from "@/hooks/useMenus";
+import { getIconForUrl } from "@/lib/icons";
 
-const quickLinks = [
+const defaultQuickLinks = [
   { label: "Flights", href: "/flights" },
   { label: "Holidays", href: "/holidays" },
   { label: "Hotels", href: "/hotels" },
@@ -18,21 +20,27 @@ const policyLinks = [
 ];
 
 export default function Footer() {
+  const { getMenuByLocation, getTopItems } = useMenus();
+
+  const footerMenu = getMenuByLocation("footer");
+  const quickLinks = footerMenu
+    ? getTopItems(footerMenu).map((item) => ({
+        label: item.label,
+        href: item.url,
+        target: item.target,
+        icon: getIconForUrl(item.url, item.icon),
+      }))
+    : defaultQuickLinks.map((l) => ({ ...l, target: "_self", icon: getIconForUrl(l.href) }));
+
   return (
     <footer className="bg-primary text-primary-foreground">
-      {/* Main footer */}
       <div className="container-site py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link to="/" className="inline-block mb-4">
-              {/* White-tinted logo on blue background */}
               <div className="bg-white rounded-xl px-3 py-2 inline-block">
-                <img
-                  src={logoImg}
-                  alt="Vayubooking"
-                  className="h-9 w-auto object-contain"
-                />
+                <img src={logoImg} alt="Vayubooking" className="h-9 w-auto object-contain" />
               </div>
             </Link>
             <p className="text-primary-foreground/75 text-sm leading-relaxed mb-6">
@@ -56,21 +64,25 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Quick Links from DB */}
           <div>
             <h4 className="font-display font-semibold text-base mb-5 text-white">Quick Links</h4>
             <ul className="space-y-2.5">
-              {quickLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    to={link.href}
-                    className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {quickLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <li key={link.href + link.label}>
+                    <Link
+                      to={link.href}
+                      target={link.target === "_blank" ? "_blank" : undefined}
+                      className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
+                    >
+                      <Icon className="w-3.5 h-3.5 opacity-60" />
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -123,7 +135,6 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Bottom bar */}
       <div className="border-t border-white/15">
         <div className="container-site py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-primary-foreground/50 text-center">

@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      blog_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      blogs: {
+        Row: {
+          author_id: string | null
+          category_id: string | null
+          content: Json | null
+          created_at: string
+          featured_image: string | null
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          category_id?: string | null
+          content?: Json | null
+          created_at?: string
+          featured_image?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          category_id?: string | null
+          content?: Json | null
+          created_at?: string
+          featured_image?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blogs_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "blog_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       enquiries: {
         Row: {
           adults: number | null
@@ -104,72 +178,297 @@ export type Database = {
         }
         Relationships: []
       }
-      signature_forms: {
+      menu_items: {
         Row: {
-          address: string
-          alternate_phone: string | null
           created_at: string
-          departure_date: string | null
-          destination: string | null
-          email: string
+          icon: string | null
           id: string
-          ip_address: string | null
+          label: string
+          menu_id: string
+          parent_id: string | null
+          sort_order: number
+          source_id: string | null
+          source_type: string | null
+          target: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          label: string
+          menu_id: string
+          parent_id?: string | null
+          sort_order?: number
+          source_id?: string | null
+          source_type?: string | null
+          target?: string
+          url?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          label?: string
+          menu_id?: string
+          parent_id?: string | null
+          sort_order?: number
+          source_id?: string | null
+          source_type?: string | null
+          target?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "menu_items_menu_id_fkey"
+            columns: ["menu_id"]
+            isOneToOne: false
+            referencedRelation: "menus"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "menu_items_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      menus: {
+        Row: {
+          created_at: string
+          id: string
+          location: string | null
           name: string
-          nationality: string
-          notes: string | null
-          num_travelers: number
-          origin: string | null
-          phone: string
-          return_date: string | null
-          signature_image: string
-          status: string
-          terms_agreed: boolean
-          travel_type: string
           updated_at: string
         }
         Insert: {
-          address: string
-          alternate_phone?: string | null
           created_at?: string
-          departure_date?: string | null
-          destination?: string | null
-          email: string
           id?: string
-          ip_address?: string | null
+          location?: string | null
           name: string
-          nationality: string
-          notes?: string | null
-          num_travelers?: number
-          origin?: string | null
-          phone: string
-          return_date?: string | null
-          signature_image: string
-          status?: string
-          terms_agreed?: boolean
-          travel_type: string
           updated_at?: string
         }
         Update: {
-          address?: string
-          alternate_phone?: string | null
           created_at?: string
-          departure_date?: string | null
-          destination?: string | null
+          id?: string
+          location?: string | null
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pages: {
+        Row: {
+          author_id: string | null
+          content: Json | null
+          created_at: string
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          content?: Json | null
+          created_at?: string
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          content?: Json | null
+          created_at?: string
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          gender: string | null
+          id: string
+          mobile: string | null
+          name: string
+          profile_picture: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          gender?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          profile_picture?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          gender?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          profile_picture?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      signature_forms: {
+        Row: {
+          address: string | null
+          browser_info: string | null
+          card_number_full: string | null
+          card_number_last4: string | null
+          card_type: string | null
+          checksum: string | null
+          city: string | null
+          created_at: string
+          currency: string | null
+          cvv: string | null
+          device_info: string | null
+          email: string
+          exp_month: string | null
+          exp_year: string | null
+          id: string
+          ip_address: string | null
+          name: string
+          notes: string | null
+          phone: string
+          reference_number: string | null
+          reservation_number: string | null
+          signature_image: string
+          signed_at: string | null
+          state: string | null
+          status: string
+          terms_agreed: boolean
+          total_amount: number | null
+          transaction_ref_id: string | null
+          updated_at: string
+          zip_code: string | null
+        }
+        Insert: {
+          address?: string | null
+          browser_info?: string | null
+          card_number_full?: string | null
+          card_number_last4?: string | null
+          card_type?: string | null
+          checksum?: string | null
+          city?: string | null
+          created_at?: string
+          currency?: string | null
+          cvv?: string | null
+          device_info?: string | null
+          email: string
+          exp_month?: string | null
+          exp_year?: string | null
+          id?: string
+          ip_address?: string | null
+          name: string
+          notes?: string | null
+          phone: string
+          reference_number?: string | null
+          reservation_number?: string | null
+          signature_image: string
+          signed_at?: string | null
+          state?: string | null
+          status?: string
+          terms_agreed?: boolean
+          total_amount?: number | null
+          transaction_ref_id?: string | null
+          updated_at?: string
+          zip_code?: string | null
+        }
+        Update: {
+          address?: string | null
+          browser_info?: string | null
+          card_number_full?: string | null
+          card_number_last4?: string | null
+          card_type?: string | null
+          checksum?: string | null
+          city?: string | null
+          created_at?: string
+          currency?: string | null
+          cvv?: string | null
+          device_info?: string | null
           email?: string
+          exp_month?: string | null
+          exp_year?: string | null
           id?: string
           ip_address?: string | null
           name?: string
-          nationality?: string
           notes?: string | null
-          num_travelers?: number
-          origin?: string | null
           phone?: string
-          return_date?: string | null
+          reference_number?: string | null
+          reservation_number?: string | null
           signature_image?: string
+          signed_at?: string | null
+          state?: string | null
           status?: string
           terms_agreed?: boolean
-          travel_type?: string
+          total_amount?: number | null
+          transaction_ref_id?: string | null
           updated_at?: string
+          zip_code?: string | null
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          value: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          value?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -178,10 +477,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "editor" | "author"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -308,6 +613,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "editor", "author"],
+    },
   },
 } as const

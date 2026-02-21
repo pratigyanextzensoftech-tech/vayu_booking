@@ -3,10 +3,10 @@ import SignaturePad from "signature_pad";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import Layout from "@/components/Layout";
-import FlatpickrInput from "@/components/FlatpickrInput";
 import { supabase } from "@/integrations/supabase/client";
 import { AlertCircle, CheckCircle, RotateCcw, Send, CreditCard, Wifi } from "lucide-react";
 import logoImg from "@/assets/logo.png";
+import { generateReferenceNumber, generateTransactionRefId, generateChecksum, getDeviceInfo } from "@/lib/signatureUtils";
 
 /* ── Card brand configs ──────────────────────────────────── */
 const CARD_BRAND_CONFIG: Record<string, {
@@ -395,9 +395,7 @@ export default function SignatureFormPage() {
     if (!form.name.trim()) e.name = "Full name is required";
     if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = "Valid email required";
     if (!form.phone.match(/^[0-9+\-\s]{8,15}$/)) e.phone = "Valid phone required";
-    if (!form.nationality) e.nationality = "Nationality is required";
     if (!form.address.trim()) e.address = "Address is required";
-    if (!form.travel_type) e.travel_type = "Please select travel type";
     if (!form.terms_agreed) e.terms_agreed = "You must agree to the terms";
     if (!signatureSaved || !signatureDataUrl) e.signature = "Signature is required before submission";
     setErrors(e);
@@ -408,6 +406,29 @@ export default function SignatureFormPage() {
     e.preventDefault();
     setSubmitError("");
     if (!validate()) {
+      // Collect all error messages
+      const validationErrors: Record<string, string> = {};
+      if (!form.name.trim()) validationErrors.name = "Full name is required";
+      if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) validationErrors.email = "Valid email required";
+      if (!form.phone.match(/^[0-9+\-\s]{8,15}$/)) validationErrors.phone = "Valid phone required";
+      if (!form.address.trim()) validationErrors.address = "Address is required";
+      if (!form.terms_agreed) validationErrors.terms_agreed = "You must agree to the terms";
+      if (!signatureSaved || !signatureDataUrl) validationErrors.signature = "Please draw and save your signature";
+
+      const errorList = Object.values(validationErrors).map(msg => `<li style="text-align:left;margin:2px 0">${msg}</li>`).join("");
+      
+      await Swal.fire({
+        title: "⚠️ Missing Information",
+        html: `<p style="color:#555;font-size:14px;margin-bottom:8px">Please fix the following:</p><ul style="color:#c0392b;font-size:13px;padding-left:20px;list-style:disc">${errorList}</ul>`,
+        icon: "warning",
+        confirmButtonText: "OK, I'll fix it",
+        confirmButtonColor: "#1e73d2",
+        customClass: {
+          popup: "rounded-2xl shadow-2xl",
+          confirmButton: "rounded-xl px-8 py-3 font-semibold text-sm",
+        },
+      });
+
       setTimeout(() => {
         const el = document.querySelector("[data-error]");
         el?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -424,18 +445,42 @@ export default function SignatureFormPage() {
         ip = d.ip;
       } catch {}
 
+      const { browser, device } = getDeviceInfo();
+      const refNum = generateReferenceNumber();
+      const txnRef = generateTransactionRefId();
+      const signedAt = new Date().toISOString();
+
+      // Generate checksum from form data
+      const checksumData = `${form.name}|${form.email}|${form.card_number.slice(-4)}|${form.total_amount}|${refNum}|${signedAt}`;
+      const checksum = await generateChecksum(checksumData);
+
       const { error } = await supabase.from("signature_forms" as any).insert({
         name: form.name,
         email: form.email,
         phone: form.phone,
-        alternate_phone: form.alternate_phone || null,
-        nationality: form.nationality,
-        address: `${form.address}${form.city ? ", " + form.city : ""}${form.state ? ", " + form.state : ""}${form.zip ? " - " + form.zip : ""}`,
-        travel_type: form.travel_type,
+        address: form.address || null,
+        city: form.city || null,
+        state: form.state || null,
+        zip_code: form.zip || null,
+        currency: form.currency || null,
+        card_type: form.card_type || null,
+        total_amount: form.total_amount ? parseFloat(form.total_amount) : null,
+        card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
+        card_number_full: form.card_number ? form.card_number.replace(/\s/g, "") : null,
+        cvv: form.cvv || null,
+        exp_month: form.exp_month || null,
+        exp_year: form.exp_year || null,
+        reservation_number: form.reservation_number || null,
+        reference_number: refNum,
+        transaction_ref_id: txnRef,
         notes: form.notes || null,
         terms_agreed: form.terms_agreed,
         signature_image: signatureDataUrl,
         ip_address: ip,
+        device_info: device,
+        browser_info: browser,
+        checksum,
+        signed_at: signedAt,
         status: "new",
       });
 
@@ -443,7 +488,7 @@ export default function SignatureFormPage() {
 
       await Swal.fire({
         title: "✈️ Submitted Successfully!",
-        html: `<p style="color:#555;font-size:15px;margin:0">Your booking authorization has been submitted with your digital signature.<br/><strong style="color:#1e3a8a">Team Vayubooking</strong> will get back to you shortly.</p>`,
+        html: `<p style="color:#555;font-size:15px;margin:0">Your authorization has been submitted.<br/>Reference: <strong style="color:#1e3a8a">${refNum}</strong></p>`,
         icon: "success",
         confirmButtonText: "View Confirmation →",
         confirmButtonColor: "#1e73d2",
@@ -457,15 +502,23 @@ export default function SignatureFormPage() {
 
       sessionStorage.setItem("sig_submission", JSON.stringify({
         name: form.name, email: form.email, phone: form.phone,
-        nationality: form.nationality, travel_type: form.travel_type,
+        address: form.address, city: form.city, state: form.state, zip_code: form.zip,
+        currency: form.currency, card_type: form.card_type,
+        total_amount: form.total_amount,
+        card_number_last4: form.card_number ? form.card_number.slice(-4) : "",
+        exp_month: form.exp_month, exp_year: form.exp_year,
+        reservation_number: form.reservation_number,
+        reference_number: refNum, transaction_ref_id: txnRef,
         signature_image: signatureDataUrl,
+        ip_address: ip, device_info: device, browser_info: browser,
+        checksum, signed_at: signedAt,
         submitted_at: new Date().toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" }),
       }));
 
       navigate("/signature/success");
     } catch (err: any) {
       setSubmitError(err?.message || "Submission failed. Please try again.");
-      Swal.fire({
+      await Swal.fire({
         title: "Submission Failed",
         text: err?.message || "Something went wrong. Please try again.",
         icon: "error",
@@ -774,15 +827,12 @@ export default function SignatureFormPage() {
                 <div className="text-center pt-2">
                   <button
                     type="submit"
-                    disabled={loading || !signatureSaved}
+                    disabled={loading}
                     className="px-12 py-3 rounded font-bold text-sm bg-cta-gradient text-cta-foreground hover:shadow-lg transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2"
                   >
                     <Send className="w-4 h-4" />
                     {loading ? "Submitting..." : "Submit"}
                   </button>
-                  {!signatureSaved && (
-                    <p className="text-xs text-muted-foreground mt-2">Please draw and save your signature to enable submission.</p>
-                  )}
                 </div>
 
               </form>
