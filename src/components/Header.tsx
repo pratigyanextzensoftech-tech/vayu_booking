@@ -81,10 +81,10 @@ export default function Header() {
                     className={`
                       relative flex flex-col items-center justify-center gap-1
                       px-5 xl:px-7 min-w-[80px] text-center
-                      transition-all duration-300 border-t-[3px]
+                      transition-all duration-200 group border-t-[3px]
                       ${active
-                        ? solidBg ? "text-primary border-primary bg-primary/10" : "text-white border-white bg-white/15"
-                        : solidBg ? "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/10 hover:border-primary" : "text-white/80 border-transparent hover:text-white hover:bg-white/10 hover:border-white"
+                        ? solidBg ? "text-primary border-primary bg-primary/5" : "text-white border-white bg-white/15"
+                        : solidBg ? "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/5 hover:border-primary" : "text-white/80 border-transparent hover:text-white hover:bg-white/10 hover:border-white"
                       }
                     `}
                   >
