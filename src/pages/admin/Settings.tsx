@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Settings as SettingsIcon, Globe, Image, Share2, Layout, Search, Shield } from "lucide-react";
+import { Settings as SettingsIcon, Globe, Image, Share2, Layout, Search, Shield, Mail } from "lucide-react";
 import { useSettings } from "@/hooks/useSettings";
 import GeneralSettings from "@/components/admin/settings/GeneralSettings";
 import LogoBrandingSettings from "@/components/admin/settings/LogoBrandingSettings";
@@ -8,6 +8,7 @@ import SocialMediaSettings from "@/components/admin/settings/SocialMediaSettings
 import HeaderFooterSettings from "@/components/admin/settings/HeaderFooterSettings";
 import SeoSettings from "@/components/admin/settings/SeoSettings";
 import SecuritySettings from "@/components/admin/settings/SecuritySettings";
+import EmailNotificationSettings from "@/components/admin/settings/EmailNotificationSettings";
 
 export default function Settings() {
   const { settings, loading, saveMultiple, refetch } = useSettings();
@@ -33,6 +34,7 @@ export default function Settings() {
           <TabsTrigger value="social" className="gap-1.5 text-xs sm:text-sm"><Share2 className="w-4 h-4" /> Social Media</TabsTrigger>
           <TabsTrigger value="header-footer" className="gap-1.5 text-xs sm:text-sm"><Layout className="w-4 h-4" /> Header & Footer</TabsTrigger>
           <TabsTrigger value="seo" className="gap-1.5 text-xs sm:text-sm"><Search className="w-4 h-4" /> SEO</TabsTrigger>
+          <TabsTrigger value="email" className="gap-1.5 text-xs sm:text-sm"><Mail className="w-4 h-4" /> Email Notifications</TabsTrigger>
           <TabsTrigger value="security" className="gap-1.5 text-xs sm:text-sm"><Shield className="w-4 h-4" /> Security</TabsTrigger>
         </TabsList>
 
@@ -50,6 +52,9 @@ export default function Settings() {
         </TabsContent>
         <TabsContent value="seo">
           <SeoSettings settings={settings} onSave={saveMultiple} refetch={refetch} />
+        </TabsContent>
+        <TabsContent value="email">
+          <EmailNotificationSettings settings={settings} onSave={saveMultiple} />
         </TabsContent>
         <TabsContent value="security">
           <SecuritySettings />
