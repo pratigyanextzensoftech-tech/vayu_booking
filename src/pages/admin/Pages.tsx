@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Plus, Edit, Trash2, FileText, Search, Globe, ExternalLink, Upload, X } from "lucide-react";
@@ -22,6 +23,7 @@ type Page = {
 };
 
 export default function Pages() {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [pages, setPages] = useState<Page[]>([]);
   const [loading, setLoading] = useState(true);
@@ -250,8 +252,8 @@ export default function Pages() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <div><h1 className="font-display text-2xl font-bold text-foreground">Pages</h1><p className="text-sm text-muted-foreground mt-1">{pages.length} pages</p></div>
-        <button onClick={() => openEditor()} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"><Plus className="w-4 h-4" /> New Page</button>
+        <div><h1 className="font-display text-2xl font-bold text-foreground">All Page List</h1><p className="text-sm text-muted-foreground mt-1">{pages.length} pages</p></div>
+        <button onClick={() => navigate("/admin/pages/add")} className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"><Plus className="w-4 h-4" /> Add New Page</button>
       </div>
 
       <div className="relative mb-6"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" /><input type="text" placeholder="Search pages…" value={search} onChange={e => setSearch(e.target.value)} className="form-input pl-10" /></div>

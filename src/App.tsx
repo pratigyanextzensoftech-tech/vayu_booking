@@ -24,6 +24,7 @@ import Dashboard from "./pages/admin/Dashboard";
 import AdminLeads from "./pages/admin/Leads";
 import AdminSignatureForms from "./pages/admin/SignatureForms";
 import AdminPages from "./pages/admin/Pages";
+import AddPage from "./pages/admin/AddPage";
 import AdminBlogs from "./pages/admin/Blogs";
 import AddBlog from "./pages/admin/AddBlog";
 import BlogCategories from "./pages/admin/BlogCategories";
@@ -63,6 +64,7 @@ const App = () => (
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="pages" element={<AdminPages />} />
+              <Route path="pages/add" element={<AddPage />} />
               <Route path="blogs" element={<AdminBlogs />} />
               <Route path="blogs/add" element={<AddBlog />} />
               <Route path="blog-categories" element={<BlogCategories />} />
