@@ -446,8 +446,8 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             </div>
           )}
 
-          {/* Contact Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+          {/* Contact Fields + Search */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Full Name*</label>
               <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
@@ -468,13 +468,10 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
               </div>
             </div>
-          </div>
-
-          <div className="mt-4 flex justify-center">
             <button
               type="submit"
               disabled={loading}
-              className="px-10 py-3 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg"
+              className="h-[52px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Flights"}
@@ -603,8 +600,8 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
 
           </div>
 
-          {/* Contact Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+          {/* Contact Fields + Search */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Full Name*</label>
               <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
@@ -625,13 +622,10 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
               </div>
             </div>
-          </div>
-
-          <div className="mt-4 flex justify-center">
             <button
               type="submit"
               disabled={loading}
-              className="px-10 py-3 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg"
+              className="h-[52px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Hotels"}
