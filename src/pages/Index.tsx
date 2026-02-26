@@ -24,6 +24,13 @@ import {
   Zap,
   CreditCard,
 } from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+// @ts-ignore
+import "swiper/css";
+// @ts-ignore
+import "swiper/css/pagination";
+import { useIsMobile } from "@/hooks/use-mobile";
 import baliImg from "@/assets/dest-bali.jpg";
 import dubaiImg from "@/assets/dest-dubai.jpg";
 import santoriniImg from "@/assets/dest-santorini.jpg";
@@ -135,6 +142,18 @@ const trustStats = [
 ];
 
 export default function Home() {
+  const isMobile = useIsMobile();
+
+  const mobileSliderProps = {
+    modules: [Pagination, Autoplay],
+    pagination: { clickable: true },
+    autoplay: { delay: 3500, disableOnInteraction: false },
+    spaceBetween: 16,
+    slidesPerView: 1.15 as number,
+    centeredSlides: false,
+    className: "pb-10",
+  };
+
   return (
     <Layout
       title="Book Flights to USA & Canada | Cheap International Flight Deals — Vayubooking"
@@ -213,17 +232,33 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {whyUs.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="bg-card rounded-2xl p-6 border border-border card-lift text-center">
-                <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
-                  <Icon className="w-6 h-6 text-primary-foreground" />
+          {isMobile ? (
+            <Swiper {...mobileSliderProps}>
+              {whyUs.map(({ icon: Icon, title, desc }) => (
+                <SwiperSlide key={title}>
+                  <div className="bg-card rounded-2xl p-6 border border-border text-center h-full">
+                    <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
+                      <Icon className="w-6 h-6 text-primary-foreground" />
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {whyUs.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="bg-card rounded-2xl p-6 border border-border card-lift text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-6 h-6 text-primary-foreground" />
+                  </div>
+                  <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
                 </div>
-                <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -243,29 +278,54 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {popularRoutes.map((route) => (
-              <div
-                key={route.route}
-                className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift border border-border"
-              >
-                <div className="p-6">
-                  <span className="inline-block px-3 py-1 bg-cta/15 text-cta text-xs font-bold rounded-full mb-3">
-                    {route.tag}
-                  </span>
-                  <h3 className="font-display font-bold text-foreground text-lg mb-1">{route.route}</h3>
-                  <p className="font-display font-bold text-primary text-xl mb-3">{route.price}</p>
-                  <p className="text-muted-foreground text-sm leading-relaxed mb-4">{route.desc}</p>
-                  <Link
-                    to="/flights"
-                    className="block w-full py-2.5 rounded-xl bg-cta-gradient text-cta-foreground text-sm font-semibold text-center hover:shadow-cta transition-all duration-200"
-                  >
-                    Book Now
-                  </Link>
+          {isMobile ? (
+            <Swiper {...mobileSliderProps}>
+              {popularRoutes.map((route) => (
+                <SwiperSlide key={route.route}>
+                  <div className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border h-full">
+                    <div className="p-6">
+                      <span className="inline-block px-3 py-1 bg-cta/15 text-cta text-xs font-bold rounded-full mb-3">
+                        {route.tag}
+                      </span>
+                      <h3 className="font-display font-bold text-foreground text-lg mb-1">{route.route}</h3>
+                      <p className="font-display font-bold text-primary text-xl mb-3">{route.price}</p>
+                      <p className="text-muted-foreground text-sm leading-relaxed mb-4">{route.desc}</p>
+                      <Link
+                        to="/flights"
+                        className="block w-full py-2.5 rounded-xl bg-cta-gradient text-cta-foreground text-sm font-semibold text-center hover:shadow-cta transition-all duration-200"
+                      >
+                        Book Now
+                      </Link>
+                    </div>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {popularRoutes.map((route) => (
+                <div
+                  key={route.route}
+                  className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift border border-border"
+                >
+                  <div className="p-6">
+                    <span className="inline-block px-3 py-1 bg-cta/15 text-cta text-xs font-bold rounded-full mb-3">
+                      {route.tag}
+                    </span>
+                    <h3 className="font-display font-bold text-foreground text-lg mb-1">{route.route}</h3>
+                    <p className="font-display font-bold text-primary text-xl mb-3">{route.price}</p>
+                    <p className="text-muted-foreground text-sm leading-relaxed mb-4">{route.desc}</p>
+                    <Link
+                      to="/flights"
+                      className="block w-full py-2.5 rounded-xl bg-cta-gradient text-cta-foreground text-sm font-semibold text-center hover:shadow-cta transition-all duration-200"
+                    >
+                      Book Now
+                    </Link>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -283,27 +343,46 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {howItWorks.map(({ step, icon: Icon, title, desc }, i) => (
-              <div key={step} className="relative text-center">
-                {i < howItWorks.length - 1 && (
-                  <div className="hidden md:block absolute top-10 left-[60%] w-[80%] h-0.5 bg-border z-0">
-                    <ArrowRight className="absolute right-0 -top-2 w-4 h-4 text-muted-foreground" />
+          {isMobile ? (
+            <Swiper {...mobileSliderProps} slidesPerView={1.05}>
+              {howItWorks.map(({ step, icon: Icon, title, desc }) => (
+                <SwiperSlide key={step}>
+                  <div className="text-center">
+                    <div className="w-20 h-20 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-5 shadow-md">
+                      <Icon className="w-8 h-8 text-primary-foreground" />
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-cta text-cta-foreground flex items-center justify-center mx-auto -mt-9 mb-4 text-sm font-bold border-4 border-background relative z-20">
+                      {step}
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-lg mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">{desc}</p>
                   </div>
-                )}
-                <div className="relative z-10">
-                  <div className="w-20 h-20 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-5 shadow-md">
-                    <Icon className="w-8 h-8 text-primary-foreground" />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {howItWorks.map(({ step, icon: Icon, title, desc }, i) => (
+                <div key={step} className="relative text-center">
+                  {i < howItWorks.length - 1 && (
+                    <div className="hidden md:block absolute top-10 left-[60%] w-[80%] h-0.5 bg-border z-0">
+                      <ArrowRight className="absolute right-0 -top-2 w-4 h-4 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="relative z-10">
+                    <div className="w-20 h-20 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-5 shadow-md">
+                      <Icon className="w-8 h-8 text-primary-foreground" />
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-cta text-cta-foreground flex items-center justify-center mx-auto -mt-9 mb-4 text-sm font-bold border-4 border-background relative z-20">
+                      {step}
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-lg mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">{desc}</p>
                   </div>
-                  <div className="w-8 h-8 rounded-full bg-cta text-cta-foreground flex items-center justify-center mx-auto -mt-9 mb-4 text-sm font-bold border-4 border-background relative z-20">
-                    {step}
-                  </div>
-                  <h3 className="font-display font-bold text-foreground text-lg mb-2">{title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">{desc}</p>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -318,25 +397,49 @@ export default function Home() {
             <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">What Our Travelers Say</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {testimonials.map((t) => (
-              <div key={t.name} className="bg-card rounded-2xl p-6 border border-border card-lift">
-                <Quote className="w-8 h-8 text-primary/20 mb-3" />
-                <p className="text-foreground text-sm leading-relaxed mb-4">"{t.text}"</p>
-                <div className="flex items-center gap-1 mb-3">
-                  {Array.from({ length: t.rating }).map((_, i) => (
-                    <Star key={i} className="w-4 h-4 text-cta fill-cta" />
-                  ))}
+          {isMobile ? (
+            <Swiper {...mobileSliderProps}>
+              {testimonials.map((t) => (
+                <SwiperSlide key={t.name}>
+                  <div className="bg-card rounded-2xl p-6 border border-border h-full">
+                    <Quote className="w-8 h-8 text-primary/20 mb-3" />
+                    <p className="text-foreground text-sm leading-relaxed mb-4">"{t.text}"</p>
+                    <div className="flex items-center gap-1 mb-3">
+                      {Array.from({ length: t.rating }).map((_, i) => (
+                        <Star key={i} className="w-4 h-4 text-cta fill-cta" />
+                      ))}
+                    </div>
+                    <div>
+                      <p className="font-display font-bold text-foreground text-sm">{t.name}</p>
+                      <p className="text-muted-foreground text-xs flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {t.location}
+                      </p>
+                    </div>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {testimonials.map((t) => (
+                <div key={t.name} className="bg-card rounded-2xl p-6 border border-border card-lift">
+                  <Quote className="w-8 h-8 text-primary/20 mb-3" />
+                  <p className="text-foreground text-sm leading-relaxed mb-4">"{t.text}"</p>
+                  <div className="flex items-center gap-1 mb-3">
+                    {Array.from({ length: t.rating }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 text-cta fill-cta" />
+                    ))}
+                  </div>
+                  <div>
+                    <p className="font-display font-bold text-foreground text-sm">{t.name}</p>
+                    <p className="text-muted-foreground text-xs flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> {t.location}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-display font-bold text-foreground text-sm">{t.name}</p>
-                  <p className="text-muted-foreground text-xs flex items-center gap-1">
-                    <MapPin className="w-3 h-3" /> {t.location}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
