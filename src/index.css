@@ -313,11 +313,17 @@
   z-index: 60;
 }
 .phone-input-wrapper .iti__dropdown-content {
-  z-index: 60;
+  z-index: 70;
   background: hsl(var(--card));
   border: 1px solid hsl(var(--border));
   border-radius: 0.75rem;
   box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  max-width: 320px;
+}
+.phone-input-wrapper .iti__country-list {
+  background: hsl(var(--card));
+  max-height: 250px;
+  overflow-y: auto;
 }
 .phone-input-wrapper .iti__search-input {
   background: hsl(var(--card));
@@ -327,14 +333,30 @@
   padding: 0.5rem;
   font-size: 0.875rem;
 }
-.phone-input-wrapper .iti__country-list {
-  background: hsl(var(--card));
-}
 .phone-input-wrapper .iti__country:hover {
   background: hsl(var(--muted));
 }
 .phone-input-wrapper .iti__highlight {
   background: hsl(var(--muted));
+}
+
+/* Mobile phone dropdown fix */
+@media (max-width: 767px) {
+  .phone-input-wrapper .iti__dropdown-content {
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    top: auto !important;
+    bottom: 0 !important;
+    max-width: none;
+    width: auto !important;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    max-height: 60vh;
+  }
+  .phone-input-wrapper .iti__country-list {
+    max-height: 45vh;
+  }
 }
 
 /* Equal height Swiper slides */
