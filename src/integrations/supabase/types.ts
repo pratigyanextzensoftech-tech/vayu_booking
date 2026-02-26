@@ -483,6 +483,27 @@ export type Database = {
         }
         Relationships: []
       }
+      role_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          module: string
+          role: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module: string
+          role: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module?: string
+          role?: string
+        }
+        Relationships: []
+      }
       signature_forms: {
         Row: {
           address: string | null
