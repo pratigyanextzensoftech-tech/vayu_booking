@@ -34,6 +34,10 @@ import AddBlogSubCategory from "./pages/admin/AddBlogSubCategory";
 import AdminMenus from "./pages/admin/Menus";
 import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
+import Offers from "./pages/admin/Offers";
+import AddOffer from "./pages/admin/AddOffer";
+import OfferCategories from "./pages/admin/OfferCategories";
+import AddOfferCategory from "./pages/admin/AddOfferCategory";
 import DynamicPage from "./pages/DynamicPage";
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -71,6 +75,10 @@ const App = () => (
               <Route path="blog-categories/add" element={<AddBlogCategory />} />
               <Route path="blog-sub-categories" element={<BlogSubCategories />} />
               <Route path="blog-sub-categories/add" element={<AddBlogSubCategory />} />
+              <Route path="offers" element={<Offers />} />
+              <Route path="offers/add" element={<AddOffer />} />
+              <Route path="offer-categories" element={<OfferCategories />} />
+              <Route path="offer-categories/add" element={<AddOfferCategory />} />
               <Route path="menus" element={<AdminMenus />} />
               <Route path="leads" element={<AdminLeads />} />
               <Route path="signatures" element={<AdminSignatureForms />} />
