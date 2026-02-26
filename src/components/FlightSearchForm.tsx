@@ -25,6 +25,13 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { submit, loading } = useEnquirySubmit();
 
+  // Hotel state
+  const [hotelCity, setHotelCity] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [hotelGuests, setHotelGuests] = useState(1);
+  const [hotelRooms, setHotelRooms] = useState(1);
+
   // Multi-city legs
   const [multiLegs, setMultiLegs] = useState([
     { from: "", to: "", date: "" },
@@ -145,6 +152,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         </button>
       </div>
 
+      {activeTab === "flights" ? (
       <form onSubmit={handleSubmit} className="w-full">
       {/* Trip type radio + cabin class row */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -184,93 +192,50 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
       </div>
 
       {tripType === "multi-city" ? (
-        /* Multi-city legs */
         <div className="space-y-3">
           {multiLegs.map((leg, i) => (
             <div key={i} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
               <div>
                 <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">From</label>
-                <AirportAutocomplete
-                  value={leg.from}
-                  onChange={(val) => updateLeg(i, "from", val)}
-                  placeholder="Departure city"
-                  icon="departure"
-                  hasError={!!errors[`leg${i}from`]}
-                />
+                <AirportAutocomplete value={leg.from} onChange={(val) => updateLeg(i, "from", val)} placeholder="Departure city" icon="departure" hasError={!!errors[`leg${i}from`]} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">To</label>
-                <AirportAutocomplete
-                  value={leg.to}
-                  onChange={(val) => updateLeg(i, "to", val)}
-                  placeholder="Arrival city"
-                  icon="arrival"
-                  hasError={!!errors[`leg${i}to`]}
-                />
+                <AirportAutocomplete value={leg.to} onChange={(val) => updateLeg(i, "to", val)} placeholder="Arrival city" icon="arrival" hasError={!!errors[`leg${i}to`]} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Date</label>
-                <FlatpickrInput
-                  value={leg.date}
-                  onChange={(val) => updateLeg(i, "date", val)}
-                  minDate="today"
-                  placeholder="Travel date"
-                  hasError={!!errors[`leg${i}date`]}
-                />
+                <FlatpickrInput value={leg.date} onChange={(val) => updateLeg(i, "date", val)} minDate="today" placeholder="Travel date" hasError={!!errors[`leg${i}date`]} />
               </div>
               <div className="pb-1">
                 {multiLegs.length > 2 && (
-                  <button type="button" onClick={() => removeLeg(i)} className="text-destructive text-xs font-medium hover:underline">
-                    Remove
-                  </button>
+                  <button type="button" onClick={() => removeLeg(i)} className="text-destructive text-xs font-medium hover:underline">Remove</button>
                 )}
               </div>
             </div>
           ))}
           {multiLegs.length < 5 && (
-            <button type="button" onClick={addLeg} className="text-primary text-sm font-semibold hover:underline">
-              + Add another flight
-            </button>
+            <button type="button" onClick={addLeg} className="text-primary text-sm font-semibold hover:underline">+ Add another flight</button>
           )}
         </div>
       ) : (
-        /* One-way / Round trip */
         <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
           <div className="relative flex-1 min-w-0">
             <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Depart from*</label>
             <div className="pt-5 pb-1 px-0">
-              <AirportAutocomplete
-                value={from}
-                onChange={(val) => setFrom(val)}
-                placeholder="Departure city or airport"
-                icon="departure"
-                hasError={!!errors.from}
-                compact
-              />
+              <AirportAutocomplete value={from} onChange={(val) => setFrom(val)} placeholder="Departure city or airport" icon="departure" hasError={!!errors.from} compact />
             </div>
             {errors.from && <p className="text-destructive text-xs px-3 pb-1">{errors.from}</p>}
           </div>
 
-          <button
-            type="button"
-            onClick={swapCities}
-            className="absolute left-[calc(25%-14px)] top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-muted border border-border text-muted-foreground flex items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex"
-            style={{ position: 'absolute' }}
-          >
+          <button type="button" onClick={swapCities} className="absolute left-[calc(25%-14px)] top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-muted border border-border text-muted-foreground flex items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex" style={{ position: 'absolute' }}>
             <ArrowLeftRight className="w-3.5 h-3.5" />
           </button>
 
           <div className="relative flex-1 min-w-0">
             <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Arrive at*</label>
             <div className="pt-5 pb-1 px-0">
-              <AirportAutocomplete
-                value={to}
-                onChange={(val) => setTo(val)}
-                placeholder="Arrival city or airport"
-                icon="arrival"
-                hasError={!!errors.to}
-                compact
-              />
+              <AirportAutocomplete value={to} onChange={(val) => setTo(val)} placeholder="Arrival city or airport" icon="arrival" hasError={!!errors.to} compact />
             </div>
             {errors.to && <p className="text-destructive text-xs px-3 pb-1">{errors.to}</p>}
           </div>
@@ -278,17 +243,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           <div className="relative flex-1 min-w-0">
             <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Departure Date*</label>
             <div className="pt-5 pb-1 px-3">
-              <FlatpickrInput
-                value={departure}
-                onChange={(val) => {
-                  setDeparture(val);
-                  if (returnDate && val && returnDate <= val) setReturnDate("");
-                }}
-                minDate="today"
-                placeholder="Select date"
-                hasError={!!errors.departure}
-                compact
-              />
+              <FlatpickrInput value={departure} onChange={(val) => { setDeparture(val); if (returnDate && val && returnDate <= val) setReturnDate(""); }} minDate="today" placeholder="Select date" hasError={!!errors.departure} compact />
             </div>
             {errors.departure && <p className="text-destructive text-xs px-3 pb-1">{errors.departure}</p>}
           </div>
@@ -297,32 +252,18 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             <div className="relative flex-1 min-w-0">
               <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Return Date</label>
               <div className="pt-5 pb-1 px-3">
-                <FlatpickrInput
-                  key={departure}
-                  value={returnDate}
-                  onChange={setReturnDate}
-                  minDate={returnMinDate}
-                  placeholder="Select date"
-                  hasError={!!errors.returnDate}
-                  compact
-                />
+                <FlatpickrInput key={departure} value={returnDate} onChange={setReturnDate} minDate={returnMinDate} placeholder="Select date" hasError={!!errors.returnDate} compact />
               </div>
               {errors.returnDate && <p className="text-destructive text-xs px-3 pb-1">{errors.returnDate}</p>}
             </div>
           )}
 
-          {/* Passengers inline */}
           <div className="relative flex-shrink-0 w-full md:w-[140px]">
             <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Passengers</label>
-            <button
-              type="button"
-              onClick={() => setShowPassengers(!showPassengers)}
-              className="w-full pt-5 pb-2 px-3 text-left text-sm text-foreground flex items-center justify-between bg-transparent hover:bg-muted/30 transition-colors"
-            >
+            <button type="button" onClick={() => setShowPassengers(!showPassengers)} className="w-full pt-5 pb-2 px-3 text-left text-sm text-foreground flex items-center justify-between bg-transparent hover:bg-muted/30 transition-colors">
               <span>{totalPassengers} Passenger{totalPassengers !== 1 ? "s" : ""}</span>
               <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showPassengers ? "rotate-180" : ""}`} />
             </button>
-
             {showPassengers && (
               <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg p-4 z-30 min-w-[220px]">
                 {[
@@ -347,13 +288,8 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             )}
           </div>
 
-          {/* Search button inline */}
           <div className="flex-shrink-0 w-full md:w-auto flex items-stretch">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full md:w-auto px-6 font-semibold text-sm bg-cta-gradient text-cta-foreground hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
-            >
+            <button type="submit" disabled={loading} className="w-full md:w-auto px-6 font-semibold text-sm bg-cta-gradient text-cta-foreground hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap">
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Flights"}
             </button>
@@ -361,6 +297,75 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         </div>
       )}
     </form>
+      ) : (
+        /* Hotel Search Form */
+        <form onSubmit={async (e) => {
+          e.preventDefault();
+          const errs: Record<string, string> = {};
+          if (!hotelCity) errs.hotelCity = "Required";
+          if (!checkIn) errs.checkIn = "Required";
+          if (!checkOut) errs.checkOut = "Required";
+          setErrors(errs);
+          if (Object.keys(errs).length > 0) return;
+          await submit({
+            type: "hotel",
+            name: "Website Visitor",
+            email: "pending@vayutravels.in",
+            destination: hotelCity,
+            check_in: checkIn,
+            check_out: checkOut,
+            guests: hotelGuests,
+            message: `Rooms: ${hotelRooms}, Guests: ${hotelGuests}`,
+          });
+        }} className="w-full">
+          <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
+            <div className="relative flex-1 min-w-0">
+              <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">City / Destination*</label>
+              <div className="pt-5 pb-1 px-0">
+                <AirportAutocomplete value={hotelCity} onChange={(val) => setHotelCity(val)} placeholder="Where are you going?" icon="arrival" hasError={!!errors.hotelCity} compact />
+              </div>
+              {errors.hotelCity && <p className="text-destructive text-xs px-3 pb-1">{errors.hotelCity}</p>}
+            </div>
+
+            <div className="relative flex-1 min-w-0">
+              <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Check-in*</label>
+              <div className="pt-5 pb-1 px-3">
+                <FlatpickrInput value={checkIn} onChange={(val) => { setCheckIn(val); if (checkOut && val && checkOut <= val) setCheckOut(""); }} minDate="today" placeholder="Select date" hasError={!!errors.checkIn} compact />
+              </div>
+              {errors.checkIn && <p className="text-destructive text-xs px-3 pb-1">{errors.checkIn}</p>}
+            </div>
+
+            <div className="relative flex-1 min-w-0">
+              <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Check-out*</label>
+              <div className="pt-5 pb-1 px-3">
+                <FlatpickrInput value={checkOut} onChange={setCheckOut} minDate={checkIn ? (() => { const d = new Date(checkIn); d.setDate(d.getDate() + 1); return d; })() : "today"} placeholder="Select date" hasError={!!errors.checkOut} compact />
+              </div>
+              {errors.checkOut && <p className="text-destructive text-xs px-3 pb-1">{errors.checkOut}</p>}
+            </div>
+
+            <div className="relative flex-shrink-0 w-full md:w-[120px]">
+              <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Rooms</label>
+              <select value={hotelRooms} onChange={(e) => setHotelRooms(Number(e.target.value))} className="w-full pt-6 pb-2 px-3 text-sm bg-transparent border-0 focus:outline-none focus:ring-0 text-foreground">
+                {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} Room{n > 1 ? "s" : ""}</option>)}
+              </select>
+            </div>
+
+            <div className="relative flex-shrink-0 w-full md:w-[120px]">
+              <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Guests</label>
+              <select value={hotelGuests} onChange={(e) => setHotelGuests(Number(e.target.value))} className="w-full pt-6 pb-2 px-3 text-sm bg-transparent border-0 focus:outline-none focus:ring-0 text-foreground">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n}>{n} Guest{n > 1 ? "s" : ""}</option>)}
+              </select>
+            </div>
+
+            <div className="flex-shrink-0 w-full md:w-auto flex items-stretch">
+              <button type="submit" disabled={loading} className="w-full md:w-auto px-6 font-semibold text-sm bg-cta-gradient text-cta-foreground hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap">
+                <Search className="w-4 h-4" />
+                {loading ? "Submitting..." : "Search Hotels"}
+              </button>
+            </div>
+          </div>
+        </form>
+      )}
     </div>
   );
 }
