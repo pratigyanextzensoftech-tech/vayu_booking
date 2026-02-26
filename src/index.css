@@ -336,3 +336,8 @@
 .phone-input-wrapper .iti__highlight {
   background: hsl(var(--muted));
 }
+
+/* Equal height Swiper slides */
+.swiper { overflow: visible; }
+.swiper-wrapper { align-items: stretch; }
+.swiper-slide { height: auto; }
