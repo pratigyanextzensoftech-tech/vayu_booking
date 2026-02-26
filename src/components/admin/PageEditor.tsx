@@ -196,7 +196,7 @@ export default function PageEditor({ page, isNew, onClose, onSaved }: PageEditor
       {/* Section 1: Basic Details */}
       <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
         <div className="px-6 py-3.5" style={{ backgroundColor: "hsl(174, 42%, 41%)" }}>
-          <h2 className="text-sm font-semibold uppercase tracking-wide">Basic Details</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white">Basic Details</h2>
         </div>
         <div className="p-6 space-y-5">
           {/* Row 1 */}
@@ -254,8 +254,15 @@ export default function PageEditor({ page, isNew, onClose, onSaved }: PageEditor
               </select>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Row 3 */}
+      {/* Section 2: SEO Details */}
+      <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
+        <div className="px-6 py-3.5" style={{ backgroundColor: "hsl(174, 42%, 41%)" }}>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white">SEO Details</h2>
+        </div>
+        <div className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1.5">Meta Title</label>
