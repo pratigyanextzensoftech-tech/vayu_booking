@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
-import { Send, CheckCircle } from "lucide-react";
+import { Send, CheckCircle, User, Mail, Phone, MessageSquare } from "lucide-react";
 
 const SUBJECTS = [
   "Flight Booking", "Holiday Package", "Visa Assistance",
@@ -51,29 +51,41 @@ export default function ContactForm() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Full Name *</label>
-          <input type="text" placeholder="John Doe" value={form.name} onChange={(e) => set("name", e.target.value)}
-            className={`form-input h-[60px] ${errors.name ? "border-destructive" : ""}`} />
+          <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.name ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+            <User className="w-4 h-4 text-primary shrink-0" />
+            <input type="text" placeholder="John Doe" value={form.name} onChange={(e) => set("name", e.target.value)}
+              className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+          </div>
           {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Email Address *</label>
-          <input type="email" placeholder="john@example.com" value={form.email} onChange={(e) => set("email", e.target.value)}
-            className={`form-input h-[60px] ${errors.email ? "border-destructive" : ""}`} />
+          <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.email ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+            <Mail className="w-4 h-4 text-primary shrink-0" />
+            <input type="email" placeholder="john@example.com" value={form.email} onChange={(e) => set("email", e.target.value)}
+              className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+          </div>
           {errors.email && <p className="text-destructive text-xs mt-1">{errors.email}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Phone Number *</label>
-          <input type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={(e) => set("phone", e.target.value)}
-            className={`form-input h-[60px] ${errors.phone ? "border-destructive" : ""}`} />
+          <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.phone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+            <Phone className="w-4 h-4 text-primary shrink-0" />
+            <input type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={(e) => set("phone", e.target.value)}
+              className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+          </div>
           {errors.phone && <p className="text-destructive text-xs mt-1">{errors.phone}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Subject *</label>
-          <select value={form.subject} onChange={(e) => set("subject", e.target.value)}
-            className={`form-input appearance-none h-[60px] ${errors.subject ? "border-destructive" : ""}`}>
-            <option value="">Select subject</option>
-            {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.subject ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+            <MessageSquare className="w-4 h-4 text-primary shrink-0" />
+            <select value={form.subject} onChange={(e) => set("subject", e.target.value)}
+              className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none appearance-none">
+              <option value="">Select subject</option>
+              {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
           {errors.subject && <p className="text-destructive text-xs mt-1">{errors.subject}</p>}
         </div>
       </div>
