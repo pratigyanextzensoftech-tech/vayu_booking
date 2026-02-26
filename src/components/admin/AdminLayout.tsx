@@ -20,14 +20,14 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/admin", permission: "dashboard" },
   {
-    label: "Page Management", icon: FileText, path: "/admin/pages", permission: "pages",
+    label: "Manage Page", icon: FileText, path: "/admin/pages", permission: "pages",
     children: [
       { label: "All Page List", icon: List, path: "/admin/pages" },
       { label: "Add New Page", icon: PlusCircle, path: "/admin/pages/add" },
     ],
   },
   {
-    label: "Blog Management", icon: PenLine, path: "/admin/blogs", permission: "blogs",
+    label: "Manage Blog", icon: PenLine, path: "/admin/blogs", permission: "blogs",
     children: [
       { label: "Blog List", icon: List, path: "/admin/blogs" },
       { label: "Add Blog", icon: PlusCircle, path: "/admin/blogs/add" },
@@ -38,7 +38,7 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Offer Management", icon: Gift, path: "/admin/offers", permission: "blogs",
+    label: "Manage Offer", icon: Gift, path: "/admin/offers", permission: "blogs",
     children: [
       { label: "Offer List", icon: List, path: "/admin/offers" },
       { label: "Add New Offer", icon: PlusCircle, path: "/admin/offers/add" },
@@ -47,16 +47,16 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Testimonial Management", icon: MessageCircle, path: "/admin/testimonials", permission: "blogs",
+    label: "Manage Testimonial", icon: MessageCircle, path: "/admin/testimonials", permission: "blogs",
     children: [
       { label: "Testimonial List", icon: List, path: "/admin/testimonials" },
       { label: "Add Testimonial", icon: PlusCircle, path: "/admin/testimonials/add" },
     ],
   },
   {
-    label: "Menu Management", icon: MenuIcon, path: "/admin/menus", permission: "menus",
+    label: "Manage Menu", icon: MenuIcon, path: "/admin/menus", permission: "menus",
     children: [
-      { label: "Manage Menu", icon: List, path: "/admin/menus" },
+      { label: "Menu List", icon: List, path: "/admin/menus" },
       { label: "Permissions", icon: Shield, path: "/admin/permissions" },
     ],
   },
