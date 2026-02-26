@@ -269,7 +269,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               )}
             </div>
           ) : (
-            <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
+            <div className="relative flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
               <div className="relative flex-1 min-w-0">
                 <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">
                   Depart from*
@@ -290,8 +290,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               <button
                 type="button"
                 onClick={swapCities}
-                className="absolute left-[calc(25%-14px)] top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-muted border border-border text-muted-foreground flex items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex"
-                style={{ position: "absolute" }}
+                className="absolute left-[calc(50%/2)] top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-muted border border-border text-muted-foreground items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
               </button>
