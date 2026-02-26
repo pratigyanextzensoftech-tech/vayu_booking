@@ -311,6 +311,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               )}
             </div>
           ) : (
+            <>
             <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
               <div className="relative flex flex-col md:flex-row flex-[2] divide-y md:divide-y-0 md:divide-x divide-border">
                 <div className="relative flex-1 min-w-0">
@@ -387,7 +388,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 {errors.departure && <p className="text-destructive text-xs px-3 pb-1">{errors.departure}</p>}
               </div>
 
-              <div className="relative flex-shrink-0 w-full md:w-[140px] z-[60]">
+              <div className="relative flex-shrink-0 w-full md:w-[140px]">
                 <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Passengers</label>
                 <button
                   type="button"
@@ -401,53 +402,58 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                     className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showPassengers ? "rotate-180" : ""}`}
                   />
                 </button>
-                {showPassengers && (
-                  <div className="absolute top-full right-0 md:left-0 mt-1 bg-white border border-border rounded-xl shadow-lg p-4 z-[60] w-[280px]">
-                    {[
-                      { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
-                      { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
-                      { label: "Infants", sub: "Under 2", val: infants, set: setInfants, min: 0 },
-                    ].map(({ label, sub, val, set, min }) => (
-                      <div
-                        key={label}
-                        className="flex items-center justify-between py-2.5 border-b border-border last:border-0"
-                      >
-                        <div>
-                          <p className="text-sm font-medium text-foreground">{label}</p>
-                          <p className="text-xs text-muted-foreground">{sub}</p>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => set(Math.max(min, val - 1))}
-                            className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-                            disabled={val <= min}
-                          >
-                            −
-                          </button>
-                          <span className="w-5 text-center text-sm font-semibold">{val}</span>
-                          <button
-                            type="button"
-                            onClick={() => set(val + 1)}
-                            className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={() => setShowPassengers(false)}
-                      className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium"
-                    >
-                      Done
-                    </button>
-                  </div>
-                )}
               </div>
 
             </div>
+
+            {/* Passenger dropdown - rendered outside the input row for proper mobile/tablet display */}
+            {showPassengers && (
+              <div className="relative z-[60] mt-2">
+                <div className="bg-white border border-border rounded-xl shadow-lg p-4 w-full max-w-[320px] md:ml-auto">
+                  {[
+                    { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
+                    { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
+                    { label: "Infants", sub: "Under 2", val: infants, set: setInfants, min: 0 },
+                  ].map(({ label, sub, val, set, min }) => (
+                    <div
+                      key={label}
+                      className="flex items-center justify-between py-2.5 border-b border-border last:border-0"
+                    >
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{label}</p>
+                        <p className="text-xs text-muted-foreground">{sub}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => set(Math.max(min, val - 1))}
+                          className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40"
+                          disabled={val <= min}
+                        >
+                          −
+                        </button>
+                        <span className="w-5 text-center text-sm font-semibold">{val}</span>
+                        <button
+                          type="button"
+                          onClick={() => set(val + 1)}
+                          className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowPassengers(false)}
+                    className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            )}
+            </>
           )}
 
           {/* Contact Fields + Search */}
