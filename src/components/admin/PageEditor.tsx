@@ -1,34 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { CKEditor } from "@ckeditor/ckeditor5-react";
-import {
-  ClassicEditor,
-  Essentials,
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Link,
-  Paragraph,
-  Heading,
-  List,
-  Alignment,
-  Table,
-  TableToolbar,
-  MediaEmbed,
-  BlockQuote,
-  Indent,
-  Font,
-  Image,
-  ImageUpload,
-  ImageToolbar,
-  ImageCaption,
-  ImageStyle,
-  ImageResize,
-  Base64UploadAdapter,
-} from "ckeditor5";
-import "ckeditor5/ckeditor5.css";
+import JoditEditor from "jodit-react";
 import Swal from "sweetalert2";
 import { ArrowLeft, Save, Loader2, Upload, X } from "lucide-react";
 
@@ -87,6 +60,27 @@ export default function PageEditor({ page, isNew, onClose, onSaved }: PageEditor
       setOgImagePreview((page as any).og_image ?? null);
     }
   }, [page, isNew]);
+
+  const editorRef = useRef(null);
+  const editorConfig = useMemo(() => ({
+    readonly: false,
+    height: 400,
+    toolbarAdaptive: false,
+    buttons: [
+      "bold", "italic", "underline", "strikethrough", "|",
+      "font", "fontsize", "brush", "|",
+      "align", "|",
+      "ul", "ol", "|",
+      "outdent", "indent", "|",
+      "link", "image", "table", "hr", "|",
+      "source", "fullsize", "preview", "|",
+      "undo", "redo",
+    ],
+    removeButtons: [] as string[],
+    showCharsCounter: false,
+    showWordsCounter: false,
+    showXPathInStatusbar: false,
+  }), []);
 
   const autoSlug = (val: string) =>
     val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -286,39 +280,12 @@ export default function PageEditor({ page, isNew, onClose, onSaved }: PageEditor
           <h2 className="text-sm font-semibold uppercase tracking-wide">Description</h2>
         </div>
         <div className="p-6">
-          <div className="min-h-[300px] border border-border rounded-xl overflow-hidden ck-editor-wrapper">
-            <CKEditor
-              editor={ClassicEditor}
-              data={description}
-              onChange={(_event, editor) => setDescription(editor.getData())}
-              config={{
-                plugins: [
-                  Essentials, Bold, Italic, Underline, Strikethrough, Link, Paragraph,
-                  Heading, List, Alignment, Table, TableToolbar, MediaEmbed,
-                  BlockQuote, Indent, Font, Image, ImageUpload, ImageToolbar,
-                  ImageCaption, ImageStyle, ImageResize, Base64UploadAdapter,
-                ],
-                toolbar: {
-                  items: [
-                    "heading", "|",
-                    "bold", "italic", "underline", "strikethrough", "|",
-                    "fontSize", "fontColor", "|",
-                    "alignment", "|",
-                    "bulletedList", "numberedList", "|",
-                    "outdent", "indent", "|",
-                    "link", "uploadImage", "insertTable", "blockQuote", "mediaEmbed", "|",
-                    "undo", "redo",
-                  ],
-                },
-                table: {
-                  contentToolbar: ["tableColumn", "tableRow", "mergeTableCells"],
-                },
-                image: {
-                  toolbar: [
-                    "imageTextAlternative", "imageStyle:inline", "imageStyle:block", "imageStyle:side",
-                  ],
-                },
-              }}
+          <div className="min-h-[300px] border border-border rounded-xl overflow-hidden">
+            <JoditEditor
+              ref={editorRef}
+              value={description}
+              config={editorConfig}
+              onBlur={(newContent) => setDescription(newContent)}
             />
           </div>
         </div>
