@@ -402,60 +402,60 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                     className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showPassengers ? "rotate-180" : ""}`}
                   />
                 </button>
+                {/* Desktop/Tablet: absolute dropdown inside container */}
+                {showPassengers && (
+                  <div className="hidden md:block absolute top-full right-0 mt-1 bg-white border border-border rounded-xl shadow-lg p-4 z-[60] w-[280px]">
+                    {[
+                      { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
+                      { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
+                      { label: "Infants", sub: "Under 2", val: infants, set: setInfants, min: 0 },
+                    ].map(({ label, sub, val, set, min }) => (
+                      <div key={label} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{label}</p>
+                          <p className="text-xs text-muted-foreground">{sub}</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <button type="button" onClick={() => set(Math.max(min, val - 1))} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40" disabled={val <= min}>−</button>
+                          <span className="w-5 text-center text-sm font-semibold">{val}</span>
+                          <button type="button" onClick={() => set(val + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">+</button>
+                        </div>
+                      </div>
+                    ))}
+                    <button type="button" onClick={() => setShowPassengers(false)} className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium">Done</button>
+                  </div>
+                )}
               </div>
 
             </div>
 
-            {/* Passenger dropdown - rendered outside the input row for proper mobile/tablet display */}
+            {/* Mobile: dropdown rendered outside the input row */}
             {showPassengers && (
-              <div className="relative z-[60] mt-2">
-                <div className="bg-white border border-border rounded-xl shadow-lg p-4 w-full max-w-[320px] md:ml-auto">
+              <div className="md:hidden relative z-[60] mt-2">
+                <div className="bg-white border border-border rounded-xl shadow-lg p-4 w-full">
                   {[
                     { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
                     { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
                     { label: "Infants", sub: "Under 2", val: infants, set: setInfants, min: 0 },
                   ].map(({ label, sub, val, set, min }) => (
-                    <div
-                      key={label}
-                      className="flex items-center justify-between py-2.5 border-b border-border last:border-0"
-                    >
+                    <div key={label} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
                       <div>
                         <p className="text-sm font-medium text-foreground">{label}</p>
                         <p className="text-xs text-muted-foreground">{sub}</p>
                       </div>
                       <div className="flex items-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => set(Math.max(min, val - 1))}
-                          className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-                          disabled={val <= min}
-                        >
-                          −
-                        </button>
+                        <button type="button" onClick={() => set(Math.max(min, val - 1))} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40" disabled={val <= min}>−</button>
                         <span className="w-5 text-center text-sm font-semibold">{val}</span>
-                        <button
-                          type="button"
-                          onClick={() => set(val + 1)}
-                          className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
-                        >
-                          +
-                        </button>
+                        <button type="button" onClick={() => set(val + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">+</button>
                       </div>
                     </div>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => setShowPassengers(false)}
-                    className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium"
-                  >
-                    Done
-                  </button>
+                  <button type="button" onClick={() => setShowPassengers(false)} className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium">Done</button>
                 </div>
               </div>
             )}
             </>
           )}
-
           {/* Contact Fields + Search */}
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
             <div>
