@@ -1,15 +1,8 @@
 import { useState } from "react";
-import { Search, Plane, ArrowLeftRight, Users, ChevronDown } from "lucide-react";
+import { Search, ArrowLeftRight, Users, ChevronDown } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
-import { Link } from "react-router-dom";
 import FlatpickrInput from "@/components/FlatpickrInput";
-
-const CITIES = [
-  "Delhi (DEL)", "Mumbai (BOM)", "Bangalore (BLR)", "Chennai (MAA)",
-  "Hyderabad (HYD)", "Kolkata (CCU)", "Dubai (DXB)", "Singapore (SIN)",
-  "London (LHR)", "New York (JFK)", "Bangkok (BKK)", "Paris (CDG)",
-  "Sydney (SYD)", "Toronto (YYZ)", "Tokyo (NRT)", "Bali (DPS)",
-];
+import AirportAutocomplete from "@/components/AirportAutocomplete";
 
 const CLASSES = ["Economy", "Premium Economy", "Business", "First Class"];
 
@@ -18,7 +11,7 @@ interface FlightSearchFormProps {
 }
 
 export default function FlightSearchForm({ compact = false }: FlightSearchFormProps) {
-  const [tripType, setTripType] = useState<"one-way" | "round">("round");
+  const [tripType, setTripType] = useState<"one-way" | "round" | "multi-city">("round");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [departure, setDeparture] = useState("");
@@ -31,13 +24,27 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { submit, loading } = useEnquirySubmit();
 
+  // Multi-city legs
+  const [multiLegs, setMultiLegs] = useState([
+    { from: "", to: "", date: "" },
+    { from: "", to: "", date: "" },
+  ]);
+
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!from) e.from = "Please select departure city";
-    if (!to) e.to = "Please select destination city";
-    if (from === to && from) e.to = "Origin and destination must differ";
-    if (!departure) e.departure = "Please select departure date";
-    if (tripType === "round" && !returnDate) e.returnDate = "Please select return date";
+    if (tripType === "multi-city") {
+      multiLegs.forEach((leg, i) => {
+        if (!leg.from) e[`leg${i}from`] = "Required";
+        if (!leg.to) e[`leg${i}to`] = "Required";
+        if (!leg.date) e[`leg${i}date`] = "Required";
+      });
+    } else {
+      if (!from) e.from = "Please select departure city";
+      if (!to) e.to = "Please select destination city";
+      if (from === to && from) e.to = "Origin and destination must differ";
+      if (!departure) e.departure = "Please select departure date";
+      if (tripType === "round" && !returnDate) e.returnDate = "Please select return date";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -45,20 +52,38 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    await submit({
-      type: "flight",
-      name: "Website Visitor",
-      email: "pending@vayutravels.in",
-      trip_type: tripType,
-      from_city: from,
-      to_city: to,
-      departure_date: departure,
-      return_date: returnDate || null,
-      adults,
-      children,
-      infants,
-      cabin_class: cabinClass,
-    });
+    if (tripType === "multi-city") {
+      await submit({
+        type: "flight",
+        name: "Website Visitor",
+        email: "pending@vayutravels.in",
+        trip_type: "multi-city",
+        from_city: multiLegs[0].from,
+        to_city: multiLegs[multiLegs.length - 1].to,
+        departure_date: multiLegs[0].date,
+        return_date: null,
+        adults,
+        children,
+        infants,
+        cabin_class: cabinClass,
+        message: multiLegs.map((l, i) => `Leg ${i + 1}: ${l.from} → ${l.to} on ${l.date}`).join(" | "),
+      });
+    } else {
+      await submit({
+        type: "flight",
+        name: "Website Visitor",
+        email: "pending@vayutravels.in",
+        trip_type: tripType,
+        from_city: from,
+        to_city: to,
+        departure_date: departure,
+        return_date: returnDate || null,
+        adults,
+        children,
+        infants,
+        cabin_class: cabinClass,
+      });
+    }
   };
 
   const swapCities = () => {
@@ -69,16 +94,31 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
 
   const totalPassengers = adults + children + infants;
 
-  // Return min date: day after departure, or today
   const returnMinDate = departure
     ? (() => { const d = new Date(departure); d.setDate(d.getDate() + 1); return d; })()
     : "today";
+
+  const addLeg = () => {
+    if (multiLegs.length < 5) {
+      setMultiLegs([...multiLegs, { from: "", to: "", date: "" }]);
+    }
+  };
+
+  const removeLeg = (idx: number) => {
+    if (multiLegs.length > 2) {
+      setMultiLegs(multiLegs.filter((_, i) => i !== idx));
+    }
+  };
+
+  const updateLeg = (idx: number, field: "from" | "to" | "date", value: string) => {
+    setMultiLegs(multiLegs.map((l, i) => i === idx ? { ...l, [field]: value } : l));
+  };
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
       {/* Trip type toggle */}
       <div className="flex items-center gap-1 mb-4 bg-muted rounded-xl p-1 w-fit">
-        {(["one-way", "round"] as const).map((t) => (
+        {(["one-way", "round", "multi-city"] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -89,92 +129,131 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {t === "one-way" ? "One Way" : "Round Trip"}
+            {t === "one-way" ? "One Way" : t === "round" ? "Round Trip" : "Multi City"}
           </button>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* From */}
-        <div className="relative">
-          <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">From</label>
-          <div className="relative">
-            <Plane className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground rotate-45 z-10" />
-            <select
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-              className={`form-input pl-10 appearance-none ${errors.from ? "border-destructive" : ""}`}
-            >
-              <option value="">Select city</option>
-              {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          {errors.from && <p className="text-destructive text-xs mt-1">{errors.from}</p>}
+      {tripType === "multi-city" ? (
+        /* Multi-city legs */
+        <div className="space-y-3">
+          {multiLegs.map((leg, i) => (
+            <div key={i} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">From</label>
+                <AirportAutocomplete
+                  value={leg.from}
+                  onChange={(val) => updateLeg(i, "from", val)}
+                  placeholder="Departure city"
+                  icon="departure"
+                  hasError={!!errors[`leg${i}from`]}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">To</label>
+                <AirportAutocomplete
+                  value={leg.to}
+                  onChange={(val) => updateLeg(i, "to", val)}
+                  placeholder="Arrival city"
+                  icon="arrival"
+                  hasError={!!errors[`leg${i}to`]}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Date</label>
+                <FlatpickrInput
+                  value={leg.date}
+                  onChange={(val) => updateLeg(i, "date", val)}
+                  minDate="today"
+                  placeholder="Travel date"
+                  hasError={!!errors[`leg${i}date`]}
+                />
+              </div>
+              <div className="pb-1">
+                {multiLegs.length > 2 && (
+                  <button type="button" onClick={() => removeLeg(i)} className="text-destructive text-xs font-medium hover:underline">
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+          {multiLegs.length < 5 && (
+            <button type="button" onClick={addLeg} className="text-primary text-sm font-semibold hover:underline">
+              + Add another flight
+            </button>
+          )}
         </div>
-
-        {/* Swap + To */}
-        <div className="relative">
-          <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">To</label>
+      ) : (
+        /* One-way / Round trip */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">From</label>
+            <AirportAutocomplete
+              value={from}
+              onChange={(val) => setFrom(val)}
+              placeholder="Departure city or airport"
+              icon="departure"
+              hasError={!!errors.from}
+            />
+            {errors.from && <p className="text-destructive text-xs mt-1">{errors.from}</p>}
+          </div>
+
+          <div className="relative">
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">To</label>
             <button
               type="button"
               onClick={swapCities}
-              className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm hover:scale-110 transition-transform hidden md:flex"
+              className="absolute -left-4 top-[2.1rem] z-20 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm hover:scale-110 transition-transform hidden md:flex"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
             </button>
-            <Plane className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground z-10" />
-            <select
+            <AirportAutocomplete
               value={to}
-              onChange={(e) => setTo(e.target.value)}
-              className={`form-input pl-10 appearance-none ${errors.to ? "border-destructive" : ""}`}
-            >
-              <option value="">Select city</option>
-              {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          {errors.to && <p className="text-destructive text-xs mt-1">{errors.to}</p>}
-        </div>
-
-        {/* Departure */}
-        <div>
-          <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
-            {tripType === "round" ? "Departure" : "Date"}
-          </label>
-          <FlatpickrInput
-            value={departure}
-            onChange={(val) => {
-              setDeparture(val);
-              // Clear return if it's now before departure
-              if (returnDate && val && returnDate <= val) setReturnDate("");
-            }}
-            minDate="today"
-            placeholder="Departure date"
-            hasError={!!errors.departure}
-          />
-          {errors.departure && <p className="text-destructive text-xs mt-1">{errors.departure}</p>}
-        </div>
-
-        {/* Return */}
-        {tripType === "round" ? (
-          <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Return</label>
-            <FlatpickrInput
-              key={departure} // remount when departure changes to re-init minDate
-              value={returnDate}
-              onChange={setReturnDate}
-              minDate={returnMinDate}
-              placeholder="Return date"
-              hasError={!!errors.returnDate}
+              onChange={(val) => setTo(val)}
+              placeholder="Arrival city or airport"
+              icon="arrival"
+              hasError={!!errors.to}
             />
-            {errors.returnDate && <p className="text-destructive text-xs mt-1">{errors.returnDate}</p>}
+            {errors.to && <p className="text-destructive text-xs mt-1">{errors.to}</p>}
           </div>
-        ) : null}
-      </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
+              {tripType === "round" ? "Departure" : "Date"}
+            </label>
+            <FlatpickrInput
+              value={departure}
+              onChange={(val) => {
+                setDeparture(val);
+                if (returnDate && val && returnDate <= val) setReturnDate("");
+              }}
+              minDate="today"
+              placeholder="Departure date"
+              hasError={!!errors.departure}
+            />
+            {errors.departure && <p className="text-destructive text-xs mt-1">{errors.departure}</p>}
+          </div>
+
+          {tripType === "round" && (
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Return</label>
+              <FlatpickrInput
+                key={departure}
+                value={returnDate}
+                onChange={setReturnDate}
+                minDate={returnMinDate}
+                placeholder="Return date"
+                hasError={!!errors.returnDate}
+              />
+              {errors.returnDate && <p className="text-destructive text-xs mt-1">{errors.returnDate}</p>}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Row 2: Passengers + Class + Search */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-        {/* Passengers */}
         <div className="relative">
           <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Passengers</label>
           <button
@@ -228,7 +307,6 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           )}
         </div>
 
-        {/* Class */}
         <div>
           <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Cabin Class</label>
           <select
@@ -240,7 +318,6 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           </select>
         </div>
 
-        {/* Search Button */}
         <div className="flex items-end">
           <button
             type="submit"
