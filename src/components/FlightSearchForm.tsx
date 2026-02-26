@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel } from "lucide-react";
+import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel, User, Mail, Phone } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import FlatpickrInput from "@/components/FlatpickrInput";
 import AirportAutocomplete from "@/components/AirportAutocomplete";
+import PhoneInput from "@/components/PhoneInput";
+import Swal from "sweetalert2";
 
 const CLASSES = ["Economy", "Premium Economy", "Business", "First Class"];
 
@@ -25,6 +27,11 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const [errors, setErrors] = useState<Record<string, string>>({});
   const { submit, loading } = useEnquirySubmit();
 
+  // Contact fields (shared between tabs)
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [phoneValid, setPhoneValid] = useState(false);
   // Hotel state
   const [hotelCity, setHotelCity] = useState("");
   const [checkIn, setCheckIn] = useState("");
@@ -37,6 +44,16 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
     { from: "", to: "", date: "" },
     { from: "", to: "", date: "" },
   ]);
+
+  const validateContact = (): Record<string, string> => {
+    const e: Record<string, string> = {};
+    if (!contactName.trim() || contactName.trim().length < 3) e.contactName = "Name must be at least 3 characters";
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!contactEmail.trim() || !emailRegex.test(contactEmail.trim())) e.contactEmail = "Please enter a valid email address";
+    if (!contactPhone.trim()) e.contactPhone = "Phone number is required";
+    else if (!phoneValid) e.contactPhone = "Please enter a valid phone number";
+    return e;
+  };
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -53,8 +70,19 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
       if (!departure) e.departure = "Please select departure date";
       if (tripType === "round" && !returnDate) e.returnDate = "Please select return date";
     }
+    const contactErrors = validateContact();
+    Object.assign(e, contactErrors);
     setErrors(e);
-    return Object.keys(e).length === 0;
+    if (Object.keys(e).length > 0) {
+      const firstError = Object.values(e)[0];
+      Swal.fire({ title: "Missing Information", text: firstError, icon: "error", confirmButtonColor: "hsl(var(--primary))" });
+      return false;
+    }
+    return true;
+  };
+
+  const showSuccess = () => {
+    Swal.fire({ title: "Details Submitted Successfully", icon: "success", timer: 2000, showConfirmButton: false });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -63,8 +91,9 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
     if (tripType === "multi-city") {
       await submit({
         type: "flight",
-        name: "Website Visitor",
-        email: "pending@vayutravels.in",
+        name: contactName.trim(),
+        email: contactEmail.trim(),
+        phone: contactPhone,
         trip_type: "multi-city",
         from_city: multiLegs[0].from,
         to_city: multiLegs[multiLegs.length - 1].to,
@@ -79,8 +108,9 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
     } else {
       await submit({
         type: "flight",
-        name: "Website Visitor",
-        email: "pending@vayutravels.in",
+        name: contactName.trim(),
+        email: contactEmail.trim(),
+        phone: contactPhone,
         trip_type: tripType,
         from_city: from,
         to_city: to,
@@ -92,6 +122,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         cabin_class: cabinClass,
       });
     }
+    showSuccess();
   };
 
   const swapCities = () => {
@@ -412,18 +443,43 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 )}
               </div>
 
-              <div className="flex-shrink-0 w-full md:w-auto flex items-stretch">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full md:w-auto px-6 font-semibold text-sm bg-cta-gradient text-cta-foreground hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
-                >
-                  <Search className="w-4 h-4" />
-                  {loading ? "Submitting..." : "Search Flights"}
-                </button>
-              </div>
             </div>
           )}
+
+          {/* Contact Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Full Name*</label>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+                <User className="w-4 h-4 text-primary shrink-0" />
+                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Email*</label>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+                <Mail className="w-4 h-4 text-primary shrink-0" />
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="your@email.com" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Phone*</label>
+              <div className={`flex items-center border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+                <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex justify-center">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-10 py-3 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg"
+            >
+              <Search className="w-4 h-4" />
+              {loading ? "Submitting..." : "Search Flights"}
+            </button>
+          </div>
         </form>
       ) : (
         /* Hotel Search Form */
@@ -434,18 +490,25 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             if (!hotelCity) errs.hotelCity = "Required";
             if (!checkIn) errs.checkIn = "Required";
             if (!checkOut) errs.checkOut = "Required";
+            const contactErrors = validateContact();
+            Object.assign(errs, contactErrors);
             setErrors(errs);
-            if (Object.keys(errs).length > 0) return;
+            if (Object.keys(errs).length > 0) {
+              Swal.fire({ title: "Missing Information", text: Object.values(errs)[0], icon: "error", confirmButtonColor: "hsl(var(--primary))" });
+              return;
+            }
             await submit({
               type: "hotel",
-              name: "Website Visitor",
-              email: "pending@vayutravels.in",
+              name: contactName.trim(),
+              email: contactEmail.trim(),
+              phone: contactPhone,
               destination: hotelCity,
               check_in: checkIn,
               check_out: checkOut,
               guests: hotelGuests,
               message: `Rooms: ${hotelRooms}, Guests: ${hotelGuests}`,
             });
+            showSuccess();
           }}
           className="w-full bg-white p-4"
         >
@@ -538,16 +601,41 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               </select>
             </div>
 
-            <div className="flex-shrink-0 w-full md:w-auto flex items-stretch">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full md:w-auto px-6 font-semibold text-sm bg-cta-gradient text-cta-foreground hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
-              >
-                <Search className="w-4 h-4" />
-                {loading ? "Submitting..." : "Search Hotels"}
-              </button>
+          </div>
+
+          {/* Contact Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4">
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Full Name*</label>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+                <User className="w-4 h-4 text-primary shrink-0" />
+                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+              </div>
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Email*</label>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+                <Mail className="w-4 h-4 text-primary shrink-0" />
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="your@email.com" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Phone*</label>
+              <div className={`flex items-center border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+                <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex justify-center">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-10 py-3 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg"
+            >
+              <Search className="w-4 h-4" />
+              {loading ? "Submitting..." : "Search Hotels"}
+            </button>
           </div>
         </form>
       )}

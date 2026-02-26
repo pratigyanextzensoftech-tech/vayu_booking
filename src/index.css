@@ -297,3 +297,42 @@
 /* Alt input — looks like our form-input */
 .flatpickr-input.form-input[readonly] { cursor: pointer; }
 
+/* intl-tel-input overrides */
+.phone-input-wrapper { width: 100%; }
+.phone-input-wrapper .iti { width: 100%; height: 100%; }
+.phone-input-wrapper .iti__tel-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  outline: none;
+}
+.phone-input-wrapper .iti__country-container {
+  z-index: 60;
+}
+.phone-input-wrapper .iti__dropdown-content {
+  z-index: 60;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+.phone-input-wrapper .iti__search-input {
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+}
+.phone-input-wrapper .iti__country-list {
+  background: hsl(var(--card));
+}
+.phone-input-wrapper .iti__country:hover {
+  background: hsl(var(--muted));
+}
+.phone-input-wrapper .iti__highlight {
+  background: hsl(var(--muted));
+}
