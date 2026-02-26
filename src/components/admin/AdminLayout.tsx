@@ -5,7 +5,7 @@ import { useRole } from "@/hooks/useRole";
 import {
   LayoutDashboard, FileText, PenLine, Menu as MenuIcon, Users,
   FileSignature, MessageSquare, Settings, LogOut, ChevronLeft, ChevronRight, PanelLeft,
-  ChevronDown, List, PlusCircle, Tag, Gift, Quote
+  ChevronDown, List, PlusCircle, Tag, Gift, MessageCircle
 } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 
@@ -47,7 +47,7 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Testimonial Management", icon: Quote, path: "/admin/testimonials", permission: "blogs",
+    label: "Testimonial Management", icon: MessageCircle, path: "/admin/testimonials", permission: "blogs",
     children: [
       { label: "Testimonial List", icon: List, path: "/admin/testimonials" },
       { label: "Add Testimonial", icon: PlusCircle, path: "/admin/testimonials/add" },
