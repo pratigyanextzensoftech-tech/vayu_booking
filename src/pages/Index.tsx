@@ -54,10 +54,10 @@ export default function Home() {
       description="Search and book cheap flights to USA & Canada online. Compare live fares from 200+ airlines, get the best deals, and book instantly. 24/7 expert support."
     >
       {/* ═══════════════ HERO WITH SLIDER ═══════════════ */}
-      <section className="relative min-h-[95vh] flex items-center overflow-x-hidden overflow-y-visible">
+      <section className="relative min-h-[95vh] flex items-center z-10">
         <HeroSlider />
 
-        <div className="relative z-20 container-site w-full pt-32 pb-16">
+        <div className="relative z-20 container-site w-full pt-32 pb-32">
           <div className="max-w-3xl mx-auto text-center mb-10 animate-fade-in-up">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm mb-6">
               <Plane className="w-3.5 h-3.5 text-cta" />
@@ -97,7 +97,7 @@ export default function Home() {
       </section>
 
       {/* ═══════════════ TRUST STATS BAR ═══════════════ */}
-      <section className="bg-primary py-10">
+      <section className="bg-primary py-10 relative z-0">
         <div className="container-site">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {trustStats.map((s) => (
