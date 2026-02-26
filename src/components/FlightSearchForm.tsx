@@ -158,7 +158,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   };
 
   return (
-    <div className="w-full bg-white  p-4">
+    <div className="w-full">
       {/* Flights / Hotels tabs */}
       <div className="flex items-stretch mb-0">
         <button
