@@ -52,25 +52,25 @@ export default function ContactForm() {
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Full Name *</label>
           <input type="text" placeholder="John Doe" value={form.name} onChange={(e) => set("name", e.target.value)}
-            className={`form-input h-[52px] ${errors.name ? "border-destructive" : ""}`} />
+            className={`form-input h-[60px] ${errors.name ? "border-destructive" : ""}`} />
           {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Email Address *</label>
           <input type="email" placeholder="john@example.com" value={form.email} onChange={(e) => set("email", e.target.value)}
-            className={`form-input h-[52px] ${errors.email ? "border-destructive" : ""}`} />
+            className={`form-input h-[60px] ${errors.email ? "border-destructive" : ""}`} />
           {errors.email && <p className="text-destructive text-xs mt-1">{errors.email}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Phone Number *</label>
           <input type="tel" placeholder="+91 98765 43210" value={form.phone} onChange={(e) => set("phone", e.target.value)}
-            className={`form-input h-[52px] ${errors.phone ? "border-destructive" : ""}`} />
+            className={`form-input h-[60px] ${errors.phone ? "border-destructive" : ""}`} />
           {errors.phone && <p className="text-destructive text-xs mt-1">{errors.phone}</p>}
         </div>
         <div>
           <label className="block text-sm font-medium text-foreground mb-1.5">Subject *</label>
           <select value={form.subject} onChange={(e) => set("subject", e.target.value)}
-            className={`form-input appearance-none h-[52px] ${errors.subject ? "border-destructive" : ""}`}>
+            className={`form-input appearance-none h-[60px] ${errors.subject ? "border-destructive" : ""}`}>
             <option value="">Select subject</option>
             {SUBJECTS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
