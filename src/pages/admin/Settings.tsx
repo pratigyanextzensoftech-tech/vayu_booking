@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Settings as SettingsIcon, Globe, Image, Share2, Layout, Search, Shield, Mail, Lock } from "lucide-react";
 import { useSettings } from "@/hooks/useSettings";
@@ -12,6 +13,8 @@ import EmailNotificationSettings from "@/components/admin/settings/EmailNotifica
 import PermissionSettings from "@/components/admin/settings/PermissionSettings";
 
 export default function Settings() {
+  const [searchParams] = useSearchParams();
+  const defaultTab = searchParams.get("tab") || "general";
   const { settings, loading, saveMultiple, refetch } = useSettings();
 
   if (loading) {
@@ -28,7 +31,7 @@ export default function Settings() {
         <SettingsIcon className="w-6 h-6" /> Settings
       </h1>
 
-      <Tabs defaultValue="general" className="space-y-6">
+      <Tabs defaultValue={defaultTab} className="space-y-6">
         <TabsList className="flex flex-wrap h-auto gap-1 bg-muted/50 p-1 rounded-xl">
           <TabsTrigger value="general" className="gap-1.5 text-xs sm:text-sm"><Globe className="w-4 h-4" /> General</TabsTrigger>
           <TabsTrigger value="branding" className="gap-1.5 text-xs sm:text-sm"><Image className="w-4 h-4" /> Logo & Branding</TabsTrigger>
