@@ -84,8 +84,11 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const [hotelCity, setHotelCity] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
-  const [hotelGuests, setHotelGuests] = useState(1);
+  const [hotelAdults, setHotelAdults] = useState(1);
+  const [hotelChildren, setHotelChildren] = useState(0);
+  const [hotelInfants, setHotelInfants] = useState(0);
   const [hotelRooms, setHotelRooms] = useState(1);
+  const [showHotelGuests, setShowHotelGuests] = useState(false);
 
   // Multi-city legs
   const [multiLegs, setMultiLegs] = useState([
@@ -543,8 +546,8 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               destination: hotelCity,
               check_in: checkIn,
               check_out: checkOut,
-              guests: hotelGuests,
-              message: `Rooms: ${hotelRooms}, Guests: ${hotelGuests}`,
+              guests: hotelAdults + hotelChildren + hotelInfants,
+              message: `Rooms: ${hotelRooms}, Adults: ${hotelAdults}, Children: ${hotelChildren}, Infants: ${hotelInfants}`,
             });
             showSuccess();
           }}
@@ -624,22 +627,69 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               </select>
             </div>
 
-            <div className="relative flex-shrink-0 w-full md:w-[120px]">
+            <div className="relative flex-shrink-0 w-full md:w-[140px]">
               <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Guests</label>
-              <select
-                value={hotelGuests}
-                onChange={(e) => setHotelGuests(Number(e.target.value))}
-                className="w-full pt-6 pb-2 px-3 text-sm bg-transparent border-0 focus:outline-none focus:ring-0 text-foreground"
+              <button
+                type="button"
+                onClick={() => setShowHotelGuests(!showHotelGuests)}
+                className="w-full pt-5 pb-2 px-3 text-left text-sm text-foreground flex items-center justify-between bg-transparent hover:bg-muted/30 transition-colors"
               >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={n}>
-                    {n} Guest{n > 1 ? "s" : ""}
-                  </option>
-                ))}
-              </select>
+                <span>
+                  {hotelAdults + hotelChildren + hotelInfants} Guest{(hotelAdults + hotelChildren + hotelInfants) !== 1 ? "s" : ""}
+                </span>
+                <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showHotelGuests ? "rotate-180" : ""}`} />
+              </button>
+              {showHotelGuests && (
+                <div className="hidden md:block absolute top-full right-0 mt-1 bg-white border border-border rounded-xl shadow-lg p-4 z-[60] w-[280px]">
+                  {[
+                    { label: "Adults", sub: "12+ years", val: hotelAdults, set: setHotelAdults, min: 1 },
+                    { label: "Children", sub: "2–11 years", val: hotelChildren, set: setHotelChildren, min: 0 },
+                    { label: "Infants", sub: "Under 2", val: hotelInfants, set: setHotelInfants, min: 0 },
+                  ].map(({ label, sub, val, set, min }) => (
+                    <div key={label} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{label}</p>
+                        <p className="text-xs text-muted-foreground">{sub}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button type="button" onClick={() => set(Math.max(min, val - 1))} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40" disabled={val <= min}>−</button>
+                        <span className="w-5 text-center text-sm font-semibold">{val}</span>
+                        <button type="button" onClick={() => set(val + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">+</button>
+                      </div>
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => setShowHotelGuests(false)} className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium">Done</button>
+                </div>
+              )}
             </div>
 
           </div>
+
+          {/* Mobile: hotel guests dropdown rendered outside the input row */}
+          {showHotelGuests && (
+            <div className="md:hidden relative z-[60] mt-2">
+              <div className="bg-white border border-border rounded-xl shadow-lg p-4 w-full">
+                {[
+                  { label: "Adults", sub: "12+ years", val: hotelAdults, set: setHotelAdults, min: 1 },
+                  { label: "Children", sub: "2–11 years", val: hotelChildren, set: setHotelChildren, min: 0 },
+                  { label: "Infants", sub: "Under 2", val: hotelInfants, set: setHotelInfants, min: 0 },
+                ].map(({ label, sub, val, set, min }) => (
+                  <div key={label} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{label}</p>
+                      <p className="text-xs text-muted-foreground">{sub}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={() => set(Math.max(min, val - 1))} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40" disabled={val <= min}>−</button>
+                      <span className="w-5 text-center text-sm font-semibold">{val}</span>
+                      <button type="button" onClick={() => set(val + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">+</button>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" onClick={() => setShowHotelGuests(false)} className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium">Done</button>
+              </div>
+            </div>
+          )}
 
           {/* Contact Fields + Search */}
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
