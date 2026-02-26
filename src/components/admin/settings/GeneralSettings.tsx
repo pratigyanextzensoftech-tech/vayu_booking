@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Props {
@@ -24,6 +25,10 @@ export default function GeneralSettings({ settings, onSave }: Props) {
     contact_phone: settings.contact_phone || "",
     contact_email: settings.contact_email || "",
     contact_address: settings.contact_address || "",
+    footer_copyright: settings.footer_copyright || "© 2026 All rights reserved.",
+    header_cta_text: settings.header_cta_text || "",
+    header_cta_link: settings.header_cta_link || "",
+    header_cta_enabled: settings.header_cta_enabled ?? "true",
   });
   const [saving, setSaving] = useState(false);
 
@@ -78,6 +83,47 @@ export default function GeneralSettings({ settings, onSave }: Props) {
         <div className="space-y-1.5 sm:col-span-2">
           <Label>Address</Label>
           <Input value={form.contact_address} onChange={(e) => setForm({ ...form, contact_address: e.target.value })} placeholder="123, Street Name, City - 110001, Country" />
+        </div>
+      </div>
+
+      <h2 className="text-lg font-semibold text-foreground pt-2">Header & Footer</h2>
+
+      <div className="space-y-4">
+        <div className="space-y-1.5">
+          <Label>Footer Copyright Text</Label>
+          <Input
+            value={form.footer_copyright}
+            onChange={(e) => setForm({ ...form, footer_copyright: e.target.value })}
+            placeholder="© 2026 Company Name"
+          />
+        </div>
+
+        <div className="border border-border rounded-xl p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <Label className="text-base font-medium">Header CTA Button</Label>
+            <Switch
+              checked={form.header_cta_enabled === "true"}
+              onCheckedChange={(v) => setForm({ ...form, header_cta_enabled: v ? "true" : "false" })}
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs">CTA Text</Label>
+              <Input
+                value={form.header_cta_text}
+                onChange={(e) => setForm({ ...form, header_cta_text: e.target.value })}
+                placeholder="Get a Quote"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">CTA Link</Label>
+              <Input
+                value={form.header_cta_link}
+                onChange={(e) => setForm({ ...form, header_cta_link: e.target.value })}
+                placeholder="/contact"
+              />
+            </div>
+          </div>
         </div>
       </div>
 
