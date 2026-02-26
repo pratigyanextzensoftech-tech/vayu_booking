@@ -4,9 +4,25 @@ import FlightSearchForm from "@/components/FlightSearchForm";
 import HeroSlider from "@/components/HeroSlider";
 import { Link } from "react-router-dom";
 import {
-  Star, Shield, Clock, Headphones, Globe, Award, ChevronRight,
-  Plane, Search, CheckCircle, Quote, MapPin, Users,
-  ArrowRight, Sparkles, TrendingUp, Phone, Zap, CreditCard,
+  Star,
+  Shield,
+  Clock,
+  Headphones,
+  Globe,
+  Award,
+  ChevronRight,
+  Plane,
+  Search,
+  CheckCircle,
+  Quote,
+  MapPin,
+  Users,
+  ArrowRight,
+  Sparkles,
+  TrendingUp,
+  Phone,
+  Zap,
+  CreditCard,
 } from "lucide-react";
 import baliImg from "@/assets/dest-bali.jpg";
 import dubaiImg from "@/assets/dest-dubai.jpg";
@@ -14,30 +30,101 @@ import santoriniImg from "@/assets/dest-santorini.jpg";
 import maldivesImg from "@/assets/dest-maldives.jpg";
 
 const popularRoutes = [
-  { route: "New York → Delhi", price: "from $485", tag: "Most Popular", desc: "Non-stop & one-stop flights with top airlines. Flexible dates available." },
-  { route: "Toronto → Mumbai", price: "from C$650", tag: "Hot Deal", desc: "Direct flights available. Save up to 40% on round trips." },
-  { route: "Vancouver → Delhi", price: "from C$590", tag: "Best Seller", desc: "Great connections via Asia. Premium economy options from C$920." },
-  { route: "Chicago → Ahmedabad", price: "from $520", tag: "Value Pick", desc: "Convenient one-stop connections. Business class deals available." },
+  {
+    route: "New York → Delhi",
+    price: "from $485",
+    tag: "Most Popular",
+    desc: "Non-stop & one-stop flights with top airlines. Flexible dates available.",
+  },
+  {
+    route: "Toronto → Mumbai",
+    price: "from C$650",
+    tag: "Hot Deal",
+    desc: "Direct flights available. Save up to 40% on round trips.",
+  },
+  {
+    route: "Vancouver → Delhi",
+    price: "from C$590",
+    tag: "Best Seller",
+    desc: "Great connections via Asia. Premium economy options from C$920.",
+  },
+  {
+    route: "Chicago → Ahmedabad",
+    price: "from $520",
+    tag: "Value Pick",
+    desc: "Convenient one-stop connections. Business class deals available.",
+  },
 ];
 
 const whyUs = [
-  { icon: TrendingUp, title: "Best Flight Deals", desc: "Fares 20–40% lower than retail. We negotiate directly with airlines globally." },
-  { icon: Shield, title: "Secure Booking", desc: "256-bit SSL encryption. Your payment & personal data is always protected." },
-  { icon: Headphones, title: "24/7 Support", desc: "Our travel experts are available round the clock for bookings, changes & queries." },
-  { icon: Zap, title: "Instant Confirmation", desc: "Book and get your e-ticket instantly delivered to your inbox. No waiting." },
+  {
+    icon: TrendingUp,
+    title: "Best Flight Deals",
+    desc: "Fares 20–40% lower than retail. We negotiate directly with airlines globally.",
+  },
+  {
+    icon: Shield,
+    title: "Secure Booking",
+    desc: "256-bit SSL encryption. Your payment & personal data is always protected.",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 Support",
+    desc: "Our travel experts are available round the clock for bookings, changes & queries.",
+  },
+  {
+    icon: Zap,
+    title: "Instant Confirmation",
+    desc: "Book and get your e-ticket instantly delivered to your inbox. No waiting.",
+  },
 ];
 
 const howItWorks = [
-  { step: 1, icon: Search, title: "Search Routes & Dates", desc: "Enter your departure, destination, and travel dates. We search hundreds of airlines." },
-  { step: 2, icon: TrendingUp, title: "Compare Live Fares", desc: "See real-time prices from multiple airlines. Filter by stops, duration, and price." },
-  { step: 3, icon: CheckCircle, title: "Book & Confirm Instantly", desc: "Select your fare, enter details, and confirm. Get your e-ticket in seconds." },
+  {
+    step: 1,
+    icon: Search,
+    title: "Search Routes & Dates",
+    desc: "Enter your departure, destination, and travel dates. We search hundreds of airlines.",
+  },
+  {
+    step: 2,
+    icon: TrendingUp,
+    title: "Compare Live Fares",
+    desc: "See real-time prices from multiple airlines. Filter by stops, duration, and price.",
+  },
+  {
+    step: 3,
+    icon: CheckCircle,
+    title: "Book & Confirm Instantly",
+    desc: "Select your fare, enter details, and confirm. Get your e-ticket in seconds.",
+  },
 ];
 
 const testimonials = [
-  { name: "Rajesh Patel", location: "New York, USA", text: "Booked my family's flights to India at an unbeatable price. The support team helped me change dates without any hassle. Highly recommend!", rating: 5 },
-  { name: "Sarah Thompson", location: "London, UK", text: "I've been using Vayubooking for 2 years now. Their prices are consistently lower than other booking sites. Live fare comparison is a game-changer.", rating: 5 },
-  { name: "Amit Sharma", location: "Toronto, Canada", text: "Quick, easy booking process. Got a great deal on business class to Mumbai. Customer service was exceptional when I needed to add extra baggage.", rating: 5 },
-  { name: "Priya Nair", location: "Vancouver, Canada", text: "Best flight booking experience ever! Found cheap flights to Delhi that I couldn't find anywhere else. Will definitely book again.", rating: 5 },
+  {
+    name: "Rajesh Patel",
+    location: "New York, USA",
+    text: "Booked my family's flights to India at an unbeatable price. The support team helped me change dates without any hassle. Highly recommend!",
+    rating: 5,
+  },
+  {
+    name: "Sarah Thompson",
+    location: "London, UK",
+    text: "I've been using Vayubooking for 2 years now. Their prices are consistently lower than other booking sites. Live fare comparison is a game-changer.",
+    rating: 5,
+  },
+  {
+    name: "Amit Sharma",
+    location: "Toronto, Canada",
+    text: "Quick, easy booking process. Got a great deal on business class to Mumbai. Customer service was exceptional when I needed to add extra baggage.",
+    rating: 5,
+  },
+  {
+    name: "Priya Nair",
+    location: "Vancouver, Canada",
+    text: "Best flight booking experience ever! Found cheap flights to Delhi that I couldn't find anywhere else. Will definitely book again.",
+    rating: 5,
+  },
 ];
 
 const trustStats = [
@@ -75,7 +162,7 @@ export default function Home() {
 
           {/* Premium floating search card */}
           <div
-            className="bg-white rounded-[20px] p-6 md:p-8 max-w-[1100px] mx-auto animate-fade-in-up delay-200 relative z-30 overflow-visible"
+            className="rounded-[20px]   max-w-[1100px] mx-auto animate-fade-in-up delay-200 relative z-30 overflow-visible"
             style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
           >
             <FlightSearchForm />
@@ -158,7 +245,10 @@ export default function Home() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {popularRoutes.map((route) => (
-              <div key={route.route} className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift border border-border">
+              <div
+                key={route.route}
+                className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift border border-border"
+              >
                 <div className="p-6">
                   <span className="inline-block px-3 py-1 bg-cta/15 text-cta text-xs font-bold rounded-full mb-3">
                     {route.tag}
@@ -187,9 +277,7 @@ export default function Home() {
               <CheckCircle className="w-3.5 h-3.5" />
               Simple Process
             </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
-              How It Works
-            </h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">How It Works</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
               Booking your flight is as easy as 1-2-3. No complicated forms, no hidden charges.
             </p>
@@ -227,9 +315,7 @@ export default function Home() {
               <Star className="w-3.5 h-3.5" />
               Customer Reviews
             </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
-              What Our Travelers Say
-            </h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">What Our Travelers Say</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -262,9 +348,7 @@ export default function Home() {
         </div>
         <div className="container-site relative text-center">
           <Phone className="w-12 h-12 text-cta mx-auto mb-4" />
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-card mb-4">
-            Need Help Booking?
-          </h2>
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-card mb-4">Need Help Booking?</h2>
           <p className="text-card/80 text-lg mb-8 max-w-2xl mx-auto">
             Our Travel Experts Are Available 24/7. Call us for personalized fare quotes and group bookings.
           </p>
