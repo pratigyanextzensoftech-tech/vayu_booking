@@ -387,7 +387,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 {errors.departure && <p className="text-destructive text-xs px-3 pb-1">{errors.departure}</p>}
               </div>
 
-              <div className="relative flex-shrink-0 w-full md:w-[140px]">
+              <div className="relative flex-shrink-0 w-full md:w-[140px] z-[60]">
                 <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Passengers</label>
                 <button
                   type="button"
@@ -402,7 +402,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                   />
                 </button>
                 {showPassengers && (
-                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-xl shadow-lg p-4 z-50 min-w-[220px]">
+                  <div className="absolute top-full right-0 md:left-0 mt-1 bg-white border border-border rounded-xl shadow-lg p-4 z-[60] w-[280px]">
                     {[
                       { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
                       { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
