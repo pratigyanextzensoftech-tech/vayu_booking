@@ -57,7 +57,7 @@ const menuItems: MenuItem[] = [
     label: "Menu Management", icon: MenuIcon, path: "/admin/menus", permission: "menus",
     children: [
       { label: "Manage Menu", icon: List, path: "/admin/menus" },
-      { label: "Permissions", icon: Shield, path: "/admin/settings?tab=permissions" },
+      { label: "Permissions", icon: Shield, path: "/admin/permissions" },
     ],
   },
   { label: "Leads", icon: MessageSquare, path: "/admin/leads", permission: "leads" },
