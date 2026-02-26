@@ -117,16 +117,16 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   return (
     <form onSubmit={handleSubmit} className="w-full">
       {/* Trip type toggle */}
-      <div className="flex items-center gap-1 mb-4 bg-muted rounded-xl p-1 w-fit">
+      <div className="flex items-center gap-0 mb-5 border border-border rounded-full p-1 w-fit bg-muted/40 backdrop-blur-sm">
         {(["one-way", "round", "multi-city"] as const).map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTripType(t)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+            className={`relative px-5 py-2 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 ${
               tripType === t
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-md scale-[1.02]"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
             }`}
           >
             {t === "one-way" ? "One Way" : t === "round" ? "Round Trip" : "Multi City"}
