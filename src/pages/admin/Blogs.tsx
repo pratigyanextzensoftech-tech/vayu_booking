@@ -14,7 +14,12 @@ type Blog = {
   featured_image: string | null;
   og_image: string | null;
   category_id: string | null;
-  module: string;
+  sub_category_id: string | null;
+  added_by: string | null;
+  short_description: string | null;
+  long_description: string | null;
+  sub_title: string | null;
+  is_featured: boolean;
   meta_title: string | null;
   meta_keyword: string | null;
   meta_description: string | null;
@@ -23,43 +28,65 @@ type Blog = {
 };
 
 type Category = { id: string; name: string; slug: string };
+type SubCategory = { id: string; name: string; slug: string; category_id: string | null };
 
 // --- Blog Editor (shared for Add & Edit) ---
 export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; onDone: () => void }) {
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [allSubCategories, setAllSubCategories] = useState<SubCategory[]>([]);
+  const [filteredSubCats, setFilteredSubCats] = useState<SubCategory[]>([]);
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [status, setStatus] = useState("active");
   const [featuredImage, setFeaturedImage] = useState("");
   const [ogImage, setOgImage] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [module, setModule] = useState("all");
+  const [subCategoryId, setSubCategoryId] = useState("");
+  const [addedBy, setAddedBy] = useState("");
+  const [shortDesc, setShortDesc] = useState("");
+  const [longDesc, setLongDesc] = useState("");
+  const [subTitle, setSubTitle] = useState("");
+  const [isFeatured, setIsFeatured] = useState(false);
   const [metaTitle, setMetaTitle] = useState("");
   const [metaKeyword, setMetaKeyword] = useState("");
   const [metaDesc, setMetaDesc] = useState("");
-  const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
-  const [uploadingFeatured, setUploadingFeatured] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingOg, setUploadingOg] = useState(false);
 
   const isNew = !blogToEdit?.id;
 
-  const editorConfig = useMemo(() => ({ readonly: false, height: 400, toolbarAdaptive: false }), []);
+  const editorConfig = useMemo(() => ({ readonly: false, height: 300, toolbarAdaptive: false }), []);
 
   useEffect(() => {
-    supabase.from("blog_categories").select("*").order("name").then(({ data }) => { if (data) setCategories(data); });
+    Promise.all([
+      supabase.from("blog_categories").select("*").order("name"),
+      supabase.from("blog_sub_categories").select("*").order("name"),
+    ]).then(([catRes, subRes]) => {
+      if (catRes.data) setCategories(catRes.data);
+      if (subRes.data) setAllSubCategories(subRes.data);
+    });
   }, []);
 
   useEffect(() => {
+    if (categoryId) {
+      setFilteredSubCats(allSubCategories.filter(s => s.category_id === categoryId));
+    } else {
+      setFilteredSubCats([]);
+    }
+  }, [categoryId, allSubCategories]);
+
+  useEffect(() => {
     if (blogToEdit?.id) {
-      setTitle(blogToEdit.title); setSlug(blogToEdit.slug); setStatus(blogToEdit.status);
+      setTitle(blogToEdit.title); setSlug(blogToEdit.slug);
       setFeaturedImage(blogToEdit.featured_image ?? ""); setOgImage(blogToEdit.og_image ?? "");
-      setCategoryId(blogToEdit.category_id ?? ""); setModule(blogToEdit.module ?? "all");
+      setCategoryId(blogToEdit.category_id ?? ""); setSubCategoryId(blogToEdit.sub_category_id ?? "");
+      setAddedBy(blogToEdit.added_by ?? ""); setSubTitle(blogToEdit.sub_title ?? "");
+      setShortDesc(blogToEdit.short_description ?? ""); setLongDesc(blogToEdit.long_description ?? "");
+      setIsFeatured(blogToEdit.is_featured ?? false);
       setMetaTitle(blogToEdit.meta_title ?? ""); setMetaKeyword(blogToEdit.meta_keyword ?? "");
       setMetaDesc(blogToEdit.meta_description ?? "");
-      setDescription(typeof blogToEdit.content === "string" ? blogToEdit.content : "");
     }
   }, [blogToEdit]);
 
@@ -75,15 +102,20 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
   };
 
   const handleSave = async () => {
-    if (!title.trim()) { Swal.fire({ icon: "warning", title: "Title required" }); return; }
+    if (!title.trim()) { Swal.fire({ icon: "warning", title: "Title is required" }); return; }
+    if (!categoryId) { Swal.fire({ icon: "warning", title: "Category is required" }); return; }
+    if (!subCategoryId) { Swal.fire({ icon: "warning", title: "Sub Category is required" }); return; }
     const finalSlug = slug.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     setSaving(true);
-    const payload = {
-      title: title.trim(), slug: finalSlug, status,
+    const payload: any = {
+      title: title.trim(), slug: finalSlug, status: "active",
       featured_image: featuredImage || null, og_image: ogImage || null,
-      category_id: categoryId || null, module,
+      category_id: categoryId || null, sub_category_id: subCategoryId || null,
+      added_by: addedBy || null, short_description: shortDesc || null,
+      long_description: longDesc || null, sub_title: subTitle || null,
+      is_featured: isFeatured,
       meta_title: metaTitle || null, meta_keyword: metaKeyword || null,
-      meta_description: metaDesc || null, content: description, author_id: user?.id,
+      meta_description: metaDesc || null, author_id: user?.id,
     };
     if (isNew) await supabase.from("blogs").insert(payload);
     else await supabase.from("blogs").update(payload).eq("id", blogToEdit!.id);
@@ -120,29 +152,83 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main editor */}
         <div className="lg:col-span-2 space-y-4">
-          <input type="text" placeholder="Blog title" value={title} onChange={e => { setTitle(e.target.value); if (isNew) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")); }} className="form-input text-lg font-semibold" />
+          <div className="bg-card border border-border rounded-2xl p-4 space-y-4">
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Title <span className="text-destructive">*</span></label>
+              <input type="text" placeholder="Enter blog title" value={title} onChange={e => { setTitle(e.target.value); if (isNew) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")); }} className="form-input" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Slug</label>
+              <input type="text" placeholder="blog-slug" value={slug} onChange={e => setSlug(e.target.value)} className="form-input text-sm" />
+            </div>
+            <FileUploadField label="Image" value={featuredImage} onChange={setFeaturedImage} uploading={uploadingImage} setUploading={setUploadingImage} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="text-xs font-medium text-foreground mb-1 block">Category <span className="text-destructive">*</span></label>
+                <select value={categoryId} onChange={e => { setCategoryId(e.target.value); setSubCategoryId(""); }} className="form-input text-sm">
+                  <option value="">Select Some Options</option>
+                  {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-foreground mb-1 block">Sub Category <span className="text-destructive">*</span></label>
+                <select value={subCategoryId} onChange={e => setSubCategoryId(e.target.value)} className="form-input text-sm" disabled={!categoryId}>
+                  <option value="">Select Some Options</option>
+                  {filteredSubCats.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Added By</label>
+              <input type="text" placeholder="Added By Name" value={addedBy} onChange={e => setAddedBy(e.target.value)} className="form-input text-sm" />
+            </div>
+          </div>
+
           <div className="bg-card border border-border rounded-2xl p-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Description</p>
-            <JoditEditor value={description} config={editorConfig} onBlur={c => setDescription(c)} />
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Short Description</p>
+            <JoditEditor value={shortDesc} config={editorConfig} onBlur={c => setShortDesc(c)} />
+          </div>
+
+          <div className="bg-card border border-border rounded-2xl p-4">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3">Long Description</p>
+            <JoditEditor value={longDesc} config={editorConfig} onBlur={c => setLongDesc(c)} />
           </div>
         </div>
 
+        {/* Sidebar */}
         <div className="space-y-4">
           <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Settings</p>
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Slug</label><input type="text" placeholder="Blog Slug" value={slug} onChange={e => setSlug(e.target.value)} className="form-input text-sm" /></div>
-            <FileUploadField label="Featured Image" value={featuredImage} onChange={setFeaturedImage} uploading={uploadingFeatured} setUploading={setUploadingFeatured} />
-            <FileUploadField label="OG Image" value={ogImage} onChange={setOgImage} uploading={uploadingOg} setUploading={setUploadingOg} />
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Status</label><select value={status} onChange={e => setStatus(e.target.value)} className="form-input text-sm"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Category</label><select value={categoryId} onChange={e => setCategoryId(e.target.value)} className="form-input text-sm"><option value="">None</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Module</label><select value={module} onChange={e => setModule(e.target.value)} className="form-input text-sm"><option value="all">All</option><option value="flights">Flights</option><option value="holidays">Holidays</option><option value="hotels">Hotels</option><option value="visa">Visa</option></select></div>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Additional</p>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Sub Title (Optional)</label>
+              <input type="text" placeholder="Enter Sub title" value={subTitle} onChange={e => setSubTitle(e.target.value)} className="form-input text-sm" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Featured</label>
+              <select value={isFeatured ? "yes" : "no"} onChange={e => setIsFeatured(e.target.value === "yes")} className="form-input text-sm">
+                <option value="no">No</option>
+                <option value="yes">Yes</option>
+              </select>
+            </div>
           </div>
+
           <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">SEO</p>
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Meta Title</label><textarea value={metaTitle} onChange={e => setMetaTitle(e.target.value)} className="form-input text-sm resize-none" rows={2} placeholder="Meta title" /></div>
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Meta Keyword</label><textarea value={metaKeyword} onChange={e => setMetaKeyword(e.target.value)} className="form-input text-sm resize-none" rows={2} placeholder="Meta keywords" /></div>
-            <div><label className="text-xs font-medium text-foreground mb-1 block">Meta Description</label><textarea value={metaDesc} onChange={e => setMetaDesc(e.target.value)} className="form-input text-sm resize-none" rows={3} placeholder="Meta description" /></div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Meta Title</label>
+              <input type="text" placeholder="Enter meta title" value={metaTitle} onChange={e => setMetaTitle(e.target.value)} className="form-input text-sm" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Meta Keyword</label>
+              <input type="text" placeholder="Enter meta keyword" value={metaKeyword} onChange={e => setMetaKeyword(e.target.value)} className="form-input text-sm" />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1 block">Meta Description</label>
+              <textarea value={metaDesc} onChange={e => setMetaDesc(e.target.value)} className="form-input text-sm resize-none" rows={3} placeholder="Enter meta description" />
+            </div>
+            <FileUploadField label="OG Image" value={ogImage} onChange={setOgImage} uploading={uploadingOg} setUploading={setUploadingOg} />
           </div>
         </div>
       </div>
@@ -165,7 +251,7 @@ export default function Blogs() {
       supabase.from("blogs").select("*").order("created_at", { ascending: false }),
       supabase.from("blog_categories").select("*").order("name"),
     ]);
-    if (blogRes.data) setBlogs(blogRes.data);
+    if (blogRes.data) setBlogs(blogRes.data as Blog[]);
     if (catRes.data) setCategories(catRes.data);
     setLoading(false);
   };
