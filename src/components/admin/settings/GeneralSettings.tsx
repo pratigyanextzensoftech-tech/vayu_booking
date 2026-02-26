@@ -21,6 +21,9 @@ export default function GeneralSettings({ settings, onSave }: Props) {
     site_tagline: settings.site_tagline || "",
     admin_email: settings.admin_email || "",
     timezone: settings.timezone || "Asia/Kolkata",
+    contact_phone: settings.contact_phone || "",
+    contact_email: settings.contact_email || "",
+    contact_address: settings.contact_address || "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -57,6 +60,24 @@ export default function GeneralSettings({ settings, onSave }: Props) {
               ))}
             </SelectContent>
           </Select>
+        </div>
+      </div>
+
+      <h2 className="text-lg font-semibold text-foreground pt-2">Contact Information</h2>
+      <p className="text-sm text-muted-foreground">This info will appear in the website header and footer.</p>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label>Phone Number</Label>
+          <Input value={form.contact_phone} onChange={(e) => setForm({ ...form, contact_phone: e.target.value })} placeholder="+91 12345 67890" />
+        </div>
+        <div className="space-y-1.5">
+          <Label>Email Address</Label>
+          <Input type="email" value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} placeholder="info@example.com" />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label>Address</Label>
+          <Input value={form.contact_address} onChange={(e) => setForm({ ...form, contact_address: e.target.value })} placeholder="123, Street Name, City - 110001, Country" />
         </div>
       </div>
 

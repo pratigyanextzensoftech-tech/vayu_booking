@@ -4,6 +4,7 @@ import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown }
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
+import { useSettings } from "@/hooks/useSettings";
 
 // Fallback static links used when no "header" menu exists in DB
 const defaultNavLinks = [
@@ -19,7 +20,8 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const { getMenuByLocation, getTopItems, getChildren } = useMenus();
-
+  const { settings } = useSettings();
+  const contactPhone = settings.contact_phone || "+91 12345 67890";
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
@@ -141,11 +143,11 @@ export default function Header() {
           {/* CTA */}
           <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             <a
-              href="tel:+911234567890"
+              href={`tel:${contactPhone.replace(/\s/g, "")}`}
               className="flex items-center gap-2 text-sm font-medium transition-colors text-foreground/70 hover:text-primary"
             >
               <Phone className="w-4 h-4" />
-              <span className="hidden xl:inline">+91 12345 67890</span>
+              <span className="hidden xl:inline">{contactPhone}</span>
             </a>
             <Link
               to="/contact"
@@ -204,8 +206,8 @@ export default function Header() {
               </div>
             ))}
             <div className="mt-3 pt-3 border-t border-border flex flex-col gap-2">
-              <a href="tel:+911234567890" className="flex items-center gap-2 px-4 py-2 text-sm text-foreground/70">
-                <Phone className="w-4 h-4" /> +91 12345 67890
+              <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="flex items-center gap-2 px-4 py-2 text-sm text-foreground/70">
+                <Phone className="w-4 h-4" /> {contactPhone}
               </a>
               <Link to="/contact" className="mx-4 py-3 rounded-xl font-semibold text-sm text-center bg-cta-gradient text-cta-foreground shadow-cta">
                 Free Enquiry

@@ -3,6 +3,7 @@ import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Youtube } from "luci
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
+import { useSettings } from "@/hooks/useSettings";
 
 const defaultQuickLinks = [
   { label: "Flights", href: "/flights" },
@@ -21,7 +22,10 @@ const policyLinks = [
 
 export default function Footer() {
   const { getMenuByLocation, getTopItems } = useMenus();
-
+  const { settings } = useSettings();
+  const contactPhone = settings.contact_phone || "+91 12345 67890";
+  const contactEmail = settings.contact_email || "info@vayubooking.com";
+  const contactAddress = settings.contact_address || "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
   const footerMenu = getMenuByLocation("footer");
   const quickLinks = footerMenu
     ? getTopItems(footerMenu).map((item) => ({
@@ -115,19 +119,19 @@ export default function Footer() {
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-white/60 mt-0.5 flex-shrink-0" />
                 <span className="text-sm text-primary-foreground/70">
-                  123, Travel Tower, Connaught Place,<br />New Delhi - 110001, India
+                  {contactAddress}
                 </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-white/60 flex-shrink-0" />
-                <a href="tel:+911234567890" className="text-sm text-primary-foreground/70 hover:text-white transition-colors">
-                  +91 12345 67890
+                <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">
+                  {contactPhone}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-white/60 flex-shrink-0" />
-                <a href="mailto:info@vayubooking.com" className="text-sm text-primary-foreground/70 hover:text-white transition-colors">
-                  info@vayubooking.com
+                <a href={`mailto:${contactEmail}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">
+                  {contactEmail}
                 </a>
               </li>
             </ul>
