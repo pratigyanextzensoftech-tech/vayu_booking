@@ -31,7 +31,7 @@ export default function Header() {
   }, [location]);
 
   const isHome = location.pathname === "/";
-  const solidBg = isScrolled || !isHome || mobileOpen;
+  const solidBg = true;
   const isActive = (href: string) => location.pathname === href;
 
   // Build nav links from DB menu or fallback
@@ -59,9 +59,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        solidBg ? "bg-white shadow-md" : "bg-transparent"
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 bg-white shadow-md transition-all duration-300"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 lg:h-20">
