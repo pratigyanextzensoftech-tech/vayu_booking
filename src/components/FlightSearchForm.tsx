@@ -1,15 +1,62 @@
-import { useState } from "react";
-import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel, User, Mail, Phone } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel, User, Mail, Phone, Armchair } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import FlatpickrInput from "@/components/FlatpickrInput";
 import AirportAutocomplete from "@/components/AirportAutocomplete";
 import PhoneInput from "@/components/PhoneInput";
 import Swal from "sweetalert2";
 
-const CLASSES = ["Economy", "Premium Economy", "Business", "First Class"];
+const CABIN_OPTIONS = [
+  { value: "Economy", label: "Economy", desc: "Budget friendly" },
+  { value: "Premium Economy", label: "Premium Economy", desc: "Extra legroom" },
+  { value: "Business", label: "Business", desc: "Lounge access" },
+  { value: "First Class", label: "First Class", desc: "Luxury experience" },
+];
 
 interface FlightSearchFormProps {
   compact?: boolean;
+}
+
+function CabinClassDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-card hover:border-primary/50 transition-all text-sm font-medium text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"
+      >
+        <Armchair className="w-4 h-4 text-primary" />
+        <span>{value}</span>
+        <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 mt-1 bg-card border border-border rounded-xl shadow-xl z-[70] w-[220px] py-1 animate-fade-in">
+          {CABIN_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => { onChange(opt.value); setOpen(false); }}
+              className={`w-full text-left px-4 py-2.5 hover:bg-muted/60 transition-colors ${value === opt.value ? "bg-primary/5" : ""}`}
+            >
+              <p className={`text-sm font-medium ${value === opt.value ? "text-primary" : "text-foreground"}`}>{opt.label}</p>
+              <p className="text-xs text-muted-foreground">{opt.desc}</p>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function FlightSearchForm({ compact = false }: FlightSearchFormProps) {
@@ -235,20 +282,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                 Multi-City Flights
               </button>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">Cabin Class:</span>
-              <select
-                value={cabinClass}
-                onChange={(e) => setCabinClass(e.target.value)}
-                className="text-sm border border-border rounded-md px-2 py-1.5 bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                {CLASSES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CabinClassDropdown value={cabinClass} onChange={setCabinClass} />
           </div>
 
           {tripType === "multi-city" ? (
@@ -459,29 +493,26 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           {/* Contact Fields + Search */}
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Full Name*</label>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
                 <User className="w-4 h-4 text-primary shrink-0" />
-                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Enter your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Email*</label>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
                 <Mail className="w-4 h-4 text-primary shrink-0" />
-                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="your@email.com" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Enter your email address" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Phone*</label>
-              <div className={`flex items-center border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <div className={`flex items-center border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
                 <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
               </div>
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="h-[52px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
+              className="h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Flights"}
@@ -613,29 +644,26 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           {/* Contact Fields + Search */}
           <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Full Name*</label>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
                 <User className="w-4 h-4 text-primary shrink-0" />
-                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Enter your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Email*</label>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
                 <Mail className="w-4 h-4 text-primary shrink-0" />
-                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="your@email.com" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
+                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Enter your email address" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Phone*</label>
-              <div className={`flex items-center border rounded-xl px-3 h-[52px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <div className={`flex items-center border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
                 <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
               </div>
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="h-[52px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
+              className="h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Hotels"}
