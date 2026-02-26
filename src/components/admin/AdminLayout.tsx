@@ -19,7 +19,13 @@ type MenuItem = {
 
 const menuItems: MenuItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/admin", permission: "dashboard" },
-  { label: "Pages", icon: FileText, path: "/admin/pages", permission: "pages" },
+  {
+    label: "Page Management", icon: FileText, path: "/admin/pages", permission: "pages",
+    children: [
+      { label: "All Page List", icon: List, path: "/admin/pages" },
+      { label: "Add New Page", icon: PlusCircle, path: "/admin/pages/add" },
+    ],
+  },
   {
     label: "Blog Management", icon: PenLine, path: "/admin/blogs", permission: "blogs",
     children: [
