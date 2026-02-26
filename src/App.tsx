@@ -40,6 +40,7 @@ import OfferCategories from "./pages/admin/OfferCategories";
 import AddOfferCategory from "./pages/admin/AddOfferCategory";
 import Testimonials from "./pages/admin/Testimonials";
 import AddTestimonial from "./pages/admin/AddTestimonial";
+import Permissions from "./pages/admin/Permissions";
 import DynamicPage from "./pages/DynamicPage";
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -88,6 +89,7 @@ const App = () => (
               <Route path="signatures" element={<AdminSignatureForms />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="permissions" element={<Permissions />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/page/:slug" element={<DynamicPage />} />
