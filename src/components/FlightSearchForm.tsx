@@ -205,7 +205,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         </div>
       ) : (
         /* One-way / Round trip */
-        <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border">
+        <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
           <div className="relative flex-1 min-w-0">
             <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Depart from*</label>
             <div className="pt-5 pb-1 px-0">
