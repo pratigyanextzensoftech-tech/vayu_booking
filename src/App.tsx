@@ -38,6 +38,8 @@ import Offers from "./pages/admin/Offers";
 import AddOffer from "./pages/admin/AddOffer";
 import OfferCategories from "./pages/admin/OfferCategories";
 import AddOfferCategory from "./pages/admin/AddOfferCategory";
+import Testimonials from "./pages/admin/Testimonials";
+import AddTestimonial from "./pages/admin/AddTestimonial";
 import DynamicPage from "./pages/DynamicPage";
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -79,6 +81,8 @@ const App = () => (
               <Route path="offers/add" element={<AddOffer />} />
               <Route path="offer-categories" element={<OfferCategories />} />
               <Route path="offer-categories/add" element={<AddOfferCategory />} />
+              <Route path="testimonials" element={<Testimonials />} />
+              <Route path="testimonials/add" element={<AddTestimonial />} />
               <Route path="menus" element={<AdminMenus />} />
               <Route path="leads" element={<AdminLeads />} />
               <Route path="signatures" element={<AdminSignatureForms />} />

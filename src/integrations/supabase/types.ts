@@ -606,6 +606,60 @@ export type Database = {
         }
         Relationships: []
       }
+      testimonials: {
+        Row: {
+          company_name: string | null
+          created_at: string
+          description: string | null
+          designation: string | null
+          email: string | null
+          id: string
+          module: string
+          name: string
+          phone: string | null
+          profile_image: string | null
+          rating: number
+          status: string
+          testimonial_image: string | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          company_name?: string | null
+          created_at?: string
+          description?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          module?: string
+          name: string
+          phone?: string | null
+          profile_image?: string | null
+          rating?: number
+          status?: string
+          testimonial_image?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          company_name?: string | null
+          created_at?: string
+          description?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          module?: string
+          name?: string
+          phone?: string | null
+          profile_image?: string | null
+          rating?: number
+          status?: string
+          testimonial_image?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
