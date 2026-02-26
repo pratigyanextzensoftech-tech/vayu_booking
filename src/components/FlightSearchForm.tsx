@@ -116,23 +116,11 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      {/* Service tabs */}
-      <div className="flex items-stretch mb-0 -mx-6 -mt-6 border-b border-border">
-        <button type="button" className="flex items-center gap-2 px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-b-2 border-primary">
-          <Search className="w-4 h-4" />
-          Flights
-        </button>
-        <button type="button" className="flex items-center gap-2 px-6 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 21h18M3 7v14m18-14v14M6 11h.01M6 15h.01M10 11h.01M10 15h.01M14 11h.01M14 15h.01M18 11h.01M18 15h.01M6 7V3h12v4" /></svg>
-          Hotels
-        </button>
-      </div>
-
       {/* Trip type radio + cabin class row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-4">
           {(["round", "one-way"] as const).map((t) => (
-            <label key={t} className="flex items-center gap-1.5 cursor-pointer group">
+            <label key={t} className="flex items-center gap-1.5 cursor-pointer group" onClick={() => setTripType(t)}>
               <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
                 tripType === t ? "border-primary" : "border-muted-foreground/40 group-hover:border-primary/60"
               }`}>
