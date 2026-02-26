@@ -269,45 +269,47 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               )}
             </div>
           ) : (
-            <div className="relative flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
-              <div className="relative flex-1 min-w-0">
-                <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">
-                  Depart from*
-                </label>
-                <div className="pt-5 pb-1 px-0">
-                  <AirportAutocomplete
-                    value={from}
-                    onChange={(val) => setFrom(val)}
-                    placeholder="Departure city or airport"
-                    icon="departure"
-                    hasError={!!errors.from}
-                    compact
-                  />
+            <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg divide-y md:divide-y-0 md:divide-x divide-border">
+              <div className="relative flex flex-col md:flex-row flex-[2] divide-y md:divide-y-0 md:divide-x divide-border">
+                <div className="relative flex-1 min-w-0">
+                  <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">
+                    Depart from*
+                  </label>
+                  <div className="pt-5 pb-1 px-0">
+                    <AirportAutocomplete
+                      value={from}
+                      onChange={(val) => setFrom(val)}
+                      placeholder="Departure city or airport"
+                      icon="departure"
+                      hasError={!!errors.from}
+                      compact
+                    />
+                  </div>
+                  {errors.from && <p className="text-destructive text-xs px-3 pb-1">{errors.from}</p>}
                 </div>
-                {errors.from && <p className="text-destructive text-xs px-3 pb-1">{errors.from}</p>}
-              </div>
 
-              <button
-                type="button"
-                onClick={swapCities}
-                className="absolute left-[calc(50%/2)] top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-muted border border-border text-muted-foreground items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex"
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5" />
-              </button>
+                <button
+                  type="button"
+                  onClick={swapCities}
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white border border-border text-muted-foreground items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex shadow-sm"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                </button>
 
-              <div className="relative flex-1 min-w-0">
-                <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Arrive at*</label>
-                <div className="pt-5 pb-1 px-0">
-                  <AirportAutocomplete
-                    value={to}
-                    onChange={(val) => setTo(val)}
-                    placeholder="Arrival city or airport"
-                    icon="arrival"
-                    hasError={!!errors.to}
-                    compact
-                  />
+                <div className="relative flex-1 min-w-0">
+                  <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Arrive at*</label>
+                  <div className="pt-5 pb-1 px-0">
+                    <AirportAutocomplete
+                      value={to}
+                      onChange={(val) => setTo(val)}
+                      placeholder="Arrival city or airport"
+                      icon="arrival"
+                      hasError={!!errors.to}
+                      compact
+                    />
+                  </div>
+                  {errors.to && <p className="text-destructive text-xs px-3 pb-1">{errors.to}</p>}
                 </div>
-                {errors.to && <p className="text-destructive text-xs px-3 pb-1">{errors.to}</p>}
               </div>
 
               <div className="relative flex-1 min-w-0">
