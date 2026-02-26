@@ -28,6 +28,8 @@ import AdminBlogs from "./pages/admin/Blogs";
 import AddBlog from "./pages/admin/AddBlog";
 import BlogCategories from "./pages/admin/BlogCategories";
 import AddBlogCategory from "./pages/admin/AddBlogCategory";
+import BlogSubCategories from "./pages/admin/BlogSubCategories";
+import AddBlogSubCategory from "./pages/admin/AddBlogSubCategory";
 import AdminMenus from "./pages/admin/Menus";
 import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
@@ -65,6 +67,8 @@ const App = () => (
               <Route path="blogs/add" element={<AddBlog />} />
               <Route path="blog-categories" element={<BlogCategories />} />
               <Route path="blog-categories/add" element={<AddBlogCategory />} />
+              <Route path="blog-sub-categories" element={<BlogSubCategories />} />
+              <Route path="blog-sub-categories/add" element={<AddBlogSubCategory />} />
               <Route path="menus" element={<AdminMenus />} />
               <Route path="leads" element={<AdminLeads />} />
               <Route path="signatures" element={<AdminSignatureForms />} />

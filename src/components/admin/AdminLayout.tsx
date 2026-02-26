@@ -25,6 +25,8 @@ const menuItems: MenuItem[] = [
     children: [
       { label: "Blog List", icon: List, path: "/admin/blogs" },
       { label: "Add Blog", icon: PlusCircle, path: "/admin/blogs/add" },
+      { label: "Blog Sub Category List", icon: Tag, path: "/admin/blog-sub-categories" },
+      { label: "Add Blog Sub Category", icon: PlusCircle, path: "/admin/blog-sub-categories/add" },
       { label: "Blog Category List", icon: Tag, path: "/admin/blog-categories" },
       { label: "Add Blog Category", icon: PlusCircle, path: "/admin/blog-categories/add" },
     ],

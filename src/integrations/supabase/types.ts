@@ -35,55 +35,105 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_sub_categories: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_sub_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "blog_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blogs: {
         Row: {
+          added_by: string | null
           author_id: string | null
           category_id: string | null
           content: Json | null
           created_at: string
           featured_image: string | null
           id: string
+          is_featured: boolean
+          long_description: string | null
           meta_description: string | null
           meta_keyword: string | null
           meta_title: string | null
           module: string
           og_image: string | null
+          short_description: string | null
           slug: string
           status: string
+          sub_category_id: string | null
+          sub_title: string | null
           title: string
           updated_at: string
         }
         Insert: {
+          added_by?: string | null
           author_id?: string | null
           category_id?: string | null
           content?: Json | null
           created_at?: string
           featured_image?: string | null
           id?: string
+          is_featured?: boolean
+          long_description?: string | null
           meta_description?: string | null
           meta_keyword?: string | null
           meta_title?: string | null
           module?: string
           og_image?: string | null
+          short_description?: string | null
           slug: string
           status?: string
+          sub_category_id?: string | null
+          sub_title?: string | null
           title: string
           updated_at?: string
         }
         Update: {
+          added_by?: string | null
           author_id?: string | null
           category_id?: string | null
           content?: Json | null
           created_at?: string
           featured_image?: string | null
           id?: string
+          is_featured?: boolean
+          long_description?: string | null
           meta_description?: string | null
           meta_keyword?: string | null
           meta_title?: string | null
           module?: string
           og_image?: string | null
+          short_description?: string | null
           slug?: string
           status?: string
+          sub_category_id?: string | null
+          sub_title?: string | null
           title?: string
           updated_at?: string
         }
@@ -93,6 +143,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "blog_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blogs_sub_category_id_fkey"
+            columns: ["sub_category_id"]
+            isOneToOne: false
+            referencedRelation: "blog_sub_categories"
             referencedColumns: ["id"]
           },
         ]
