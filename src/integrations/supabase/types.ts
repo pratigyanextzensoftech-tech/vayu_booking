@@ -325,6 +325,80 @@ export type Database = {
         }
         Relationships: []
       }
+      offer_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      offers: {
+        Row: {
+          category_id: string | null
+          coupon_code: string | null
+          created_at: string
+          id: string
+          image: string | null
+          long_description: string | null
+          name: string
+          offer_url: string | null
+          short_description: string | null
+          slug: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          coupon_code?: string | null
+          created_at?: string
+          id?: string
+          image?: string | null
+          long_description?: string | null
+          name: string
+          offer_url?: string | null
+          short_description?: string | null
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          coupon_code?: string | null
+          created_at?: string
+          id?: string
+          image?: string | null
+          long_description?: string | null
+          name?: string
+          offer_url?: string | null
+          short_description?: string | null
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "offer_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pages: {
         Row: {
           author_id: string | null

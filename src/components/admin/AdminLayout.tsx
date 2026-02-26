@@ -5,7 +5,7 @@ import { useRole } from "@/hooks/useRole";
 import {
   LayoutDashboard, FileText, PenLine, Menu as MenuIcon, Users,
   FileSignature, MessageSquare, Settings, LogOut, ChevronLeft, ChevronRight, PanelLeft,
-  ChevronDown, List, PlusCircle, Tag
+  ChevronDown, List, PlusCircle, Tag, Gift
 } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 
@@ -35,6 +35,15 @@ const menuItems: MenuItem[] = [
       { label: "Add Blog Sub Category", icon: PlusCircle, path: "/admin/blog-sub-categories/add" },
       { label: "Blog Category List", icon: Tag, path: "/admin/blog-categories" },
       { label: "Add Blog Category", icon: PlusCircle, path: "/admin/blog-categories/add" },
+    ],
+  },
+  {
+    label: "Offer Management", icon: Gift, path: "/admin/offers", permission: "blogs",
+    children: [
+      { label: "Offer List", icon: List, path: "/admin/offers" },
+      { label: "Add New Offer", icon: PlusCircle, path: "/admin/offers/add" },
+      { label: "Offer Category List", icon: Tag, path: "/admin/offer-categories" },
+      { label: "Add Offer Category", icon: PlusCircle, path: "/admin/offer-categories/add" },
     ],
   },
   { label: "Menus", icon: MenuIcon, path: "/admin/menus", permission: "menus" },
