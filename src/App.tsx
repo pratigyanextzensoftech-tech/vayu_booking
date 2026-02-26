@@ -24,11 +24,23 @@ import Dashboard from "./pages/admin/Dashboard";
 import AdminLeads from "./pages/admin/Leads";
 import AdminSignatureForms from "./pages/admin/SignatureForms";
 import AdminPages from "./pages/admin/Pages";
+import AddPage from "./pages/admin/AddPage";
 import AdminBlogs from "./pages/admin/Blogs";
-import AdminCategories from "./pages/admin/Categories";
+import AddBlog from "./pages/admin/AddBlog";
+import BlogCategories from "./pages/admin/BlogCategories";
+import AddBlogCategory from "./pages/admin/AddBlogCategory";
+import BlogSubCategories from "./pages/admin/BlogSubCategories";
+import AddBlogSubCategory from "./pages/admin/AddBlogSubCategory";
 import AdminMenus from "./pages/admin/Menus";
 import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
+import Offers from "./pages/admin/Offers";
+import AddOffer from "./pages/admin/AddOffer";
+import OfferCategories from "./pages/admin/OfferCategories";
+import AddOfferCategory from "./pages/admin/AddOfferCategory";
+import Testimonials from "./pages/admin/Testimonials";
+import AddTestimonial from "./pages/admin/AddTestimonial";
+import Permissions from "./pages/admin/Permissions";
 import DynamicPage from "./pages/DynamicPage";
 import { AuthProvider } from "./contexts/AuthContext";
 
@@ -59,13 +71,25 @@ const App = () => (
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="pages" element={<AdminPages />} />
+              <Route path="pages/add" element={<AddPage />} />
               <Route path="blogs" element={<AdminBlogs />} />
-              <Route path="categories" element={<AdminCategories />} />
+              <Route path="blogs/add" element={<AddBlog />} />
+              <Route path="blog-categories" element={<BlogCategories />} />
+              <Route path="blog-categories/add" element={<AddBlogCategory />} />
+              <Route path="blog-sub-categories" element={<BlogSubCategories />} />
+              <Route path="blog-sub-categories/add" element={<AddBlogSubCategory />} />
+              <Route path="offers" element={<Offers />} />
+              <Route path="offers/add" element={<AddOffer />} />
+              <Route path="offer-categories" element={<OfferCategories />} />
+              <Route path="offer-categories/add" element={<AddOfferCategory />} />
+              <Route path="testimonials" element={<Testimonials />} />
+              <Route path="testimonials/add" element={<AddTestimonial />} />
               <Route path="menus" element={<AdminMenus />} />
               <Route path="leads" element={<AdminLeads />} />
               <Route path="signatures" element={<AdminSignatureForms />} />
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
+              <Route path="permissions" element={<Permissions />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/page/:slug" element={<DynamicPage />} />

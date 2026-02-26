@@ -30,10 +30,11 @@
     --secondary: 213 88% 55%;
     --secondary-foreground: 0 0% 100%;
 
-    /* White — CTA (clean white button on blue bg) */
-    --cta: 213 88% 55%;
+    /* Orange — CTA (airline orange accent) */
+    --cta: 28 95% 53%;
     --cta-foreground: 0 0% 100%;
-    --cta-hover: 213 88% 45%;
+    --cta-hover: 28 95% 45%;
+    --cta-light: 28 95% 62%;
 
     --muted: 210 20% 94%;
     --muted-foreground: 215 15% 48%;
@@ -56,14 +57,14 @@
     /* Gradients */
     --grad-brand: linear-gradient(135deg, hsl(213, 70%, 36%) 0%, hsl(213, 88%, 55%) 100%);
     --grad-hero: linear-gradient(160deg, hsl(213, 70%, 28%) 0%, hsl(213, 70%, 40%) 60%, hsl(213, 88%, 52%) 100%);
-    --grad-cta: linear-gradient(135deg, hsl(213, 88%, 55%) 0%, hsl(213, 88%, 47%) 100%);
+    --grad-cta: linear-gradient(135deg, hsl(28, 95%, 53%) 0%, hsl(28, 95%, 45%) 100%);
     --grad-card-hover: linear-gradient(160deg, hsl(218, 75%, 22%) 0%, hsl(186, 75%, 42%) 100%);
 
     /* Shadows */
     --shadow-sm: 0 2px 8px -2px hsl(218 75% 22% / 0.12);
     --shadow-md: 0 4px 20px -4px hsl(218 75% 22% / 0.18);
     --shadow-lg: 0 12px 40px -8px hsl(218 75% 22% / 0.24);
-    --shadow-cta: 0 8px 24px -4px hsl(38 95% 50% / 0.4);
+    --shadow-cta: 0 8px 24px -4px hsl(28 95% 53% / 0.4);
 
     /* Sidebar */
     --sidebar-background: 213 70% 36%;
@@ -193,8 +194,10 @@
 
   /* Form input focus ring */
   .form-input {
-    @apply w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground transition-all duration-200;
+    @apply w-full rounded-xl border border-border bg-card px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-all duration-200;
     @apply focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary;
+    @apply hover:border-primary/50;
+    min-height: 52px;
   }
 
   /* Badges */
@@ -292,3 +295,109 @@
 /* Alt input — looks like our form-input */
 .flatpickr-input.form-input[readonly] { cursor: pointer; }
 
+/* intl-tel-input overrides */
+.phone-input-wrapper { width: 100%; position: relative; }
+.phone-input-wrapper .iti { width: 100%; height: 100%; }
+.phone-input-wrapper .iti__tel-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  color: hsl(var(--foreground));
+  outline: none;
+}
+.phone-input-wrapper .iti__country-container {
+  z-index: 60;
+}
+
+/* Global iti dropdown styles — prevent full-width popup */
+.iti__dropdown-content {
+  z-index: 9999 !important;
+  background: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 0.75rem !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.12) !important;
+  max-width: 320px !important;
+  width: 320px !important;
+}
+.iti__country-list {
+  background: hsl(var(--card)) !important;
+  max-height: 250px !important;
+  overflow-y: auto !important;
+}
+.iti__search-input {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 0.5rem !important;
+  padding: 0.5rem !important;
+  font-size: 0.875rem !important;
+}
+.iti__country:hover {
+  background: hsl(var(--muted)) !important;
+}
+.iti__highlight {
+  background: hsl(var(--muted)) !important;
+}
+
+/* Override fullscreen popup behavior globally */
+.iti--fullscreen-popup .iti__dropdown-content,
+.iti--fullscreen-popup.iti--container,
+.iti--container {
+  position: absolute !important;
+  max-width: 320px !important;
+  width: 320px !important;
+  height: auto !important;
+  top: 100% !important;
+  bottom: auto !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+/* Mobile: constrain dropdown under input */
+@media (max-width: 767px) {
+  .iti__dropdown-content,
+  .iti--fullscreen-popup .iti__dropdown-content,
+  .iti--fullscreen-popup.iti--container,
+  .iti--container {
+    max-width: calc(100vw - 32px) !important;
+    width: calc(100vw - 32px) !important;
+    position: fixed !important;
+    left: 16px !important;
+    right: 16px !important;
+    top: auto !important;
+    bottom: 16px !important;
+    border-radius: 0.75rem !important;
+    max-height: 50vh !important;
+  }
+  .iti__country-list {
+    max-height: 38vh !important;
+  }
+}
+
+/* Equal height Swiper slides */
+.swiper { overflow: visible; }
+.swiper-wrapper { align-items: stretch; }
+.swiper-slide { height: auto; }
+
+/* CKEditor 5 overrides */
+.ck-editor-wrapper .ck.ck-editor {
+  width: 100%;
+}
+.ck-editor-wrapper .ck.ck-editor__main > .ck-editor__editable {
+  min-height: 300px;
+  border: none !important;
+  box-shadow: none !important;
+}
+.ck-editor-wrapper .ck.ck-toolbar {
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+}
+.ck-editor-wrapper .ck.ck-editor__editable:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}

@@ -1,49 +1,24 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Search, ChevronDown, Eye, X, Download, MessageSquare } from "lucide-react";
+import { ChevronDown, Eye, X, Download, MessageSquare } from "lucide-react";
+import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
 
 type Lead = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  type: string;
-  status: string;
-  message: string | null;
-  subject: string | null;
-  created_at: string;
-  destination: string | null;
-  from_city: string | null;
-  to_city: string | null;
-  departure_date: string | null;
-  return_date: string | null;
-  adults: number | null;
-  children: number | null;
-  infants: number | null;
-  trip_type: string | null;
-  cabin_class: string | null;
-  nationality: string | null;
-  city: string | null;
-  num_travelers: number | null;
-  travel_date: string | null;
-  check_in: string | null;
-  check_out: string | null;
-  guests: number | null;
+  id: string; name: string; email: string; phone: string | null; type: string; status: string;
+  message: string | null; subject: string | null; created_at: string; destination: string | null;
+  from_city: string | null; to_city: string | null; departure_date: string | null;
+  return_date: string | null; adults: number | null; children: number | null; infants: number | null;
+  trip_type: string | null; cabin_class: string | null; nationality: string | null;
+  city: string | null; num_travelers: number | null; travel_date: string | null;
+  check_in: string | null; check_out: string | null; guests: number | null;
 };
 
 const STATUS_OPTIONS = ["new", "contacted", "closed"];
-const TYPE_LABELS: Record<string, string> = {
-  flight: "Flight",
-  holiday: "Holiday",
-  visa: "Visa",
-  hotel: "Hotel",
-  contact: "Contact",
-};
+const TYPE_LABELS: Record<string, string> = { flight: "Flight", holiday: "Holiday", visa: "Visa", hotel: "Hotel", contact: "Contact" };
 
 export default function Leads() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [selected, setSelected] = useState<Lead | null>(null);
@@ -51,10 +26,7 @@ export default function Leads() {
 
   const fetchLeads = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("enquiries")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const { data } = await supabase.from("enquiries").select("*").order("created_at", { ascending: false });
     if (data) setLeads(data as Lead[]);
     setLoading(false);
   };
@@ -71,29 +43,69 @@ export default function Leads() {
     setUpdatingId(null);
   };
 
-  const filtered = leads.filter(l => {
-    const matchSearch = l.name.toLowerCase().includes(search.toLowerCase()) ||
-      l.email.toLowerCase().includes(search.toLowerCase()) ||
-      (l.phone && l.phone.includes(search));
-    const matchType = filterType === "all" || l.type === filterType;
-    const matchStatus = filterStatus === "all" || l.status === filterStatus;
-    return matchSearch && matchType && matchStatus;
-  });
-
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
   const exportCSV = () => {
     const headers = ["Name", "Email", "Phone", "Type", "Status", "Date"];
-    const rows = filtered.map(l => [l.name, l.email, l.phone ?? "", l.type, l.status, formatDate(l.created_at)]);
+    const rows = filteredData.map(l => [l.name, l.email, l.phone ?? "", l.type, l.status, formatDate(l.created_at)]);
     const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "leads.csv"; a.click();
+    const a = document.createElement("a"); a.href = url; a.download = "leads.csv"; a.click();
     URL.revokeObjectURL(url);
   };
 
   const types = [...new Set(leads.map(l => l.type))];
+
+  // Pre-filter by type/status before passing to DataTable
+  const filteredData = leads.filter(l => {
+    const matchType = filterType === "all" || l.type === filterType;
+    const matchStatus = filterStatus === "all" || l.status === filterStatus;
+    return matchType && matchStatus;
+  });
+
+  const columns: Column<Lead>[] = [
+    { key: "name", label: "Name", render: (l) => <span className="font-semibold text-foreground">{l.name}</span>, searchable: (l) => l.name },
+    { key: "email", label: "Email", hidden: "md", render: (l) => <span className="text-muted-foreground">{l.email}</span>, searchable: (l) => l.email },
+    { key: "phone", label: "Phone", hidden: "md", render: (l) => <span className="text-muted-foreground">{l.phone ?? "—"}</span>, searchable: (l) => l.phone ?? "" },
+    { key: "source", label: "Source", render: (l) => (
+      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary capitalize">{TYPE_LABELS[l.type] ?? l.type}</span>
+    )},
+    { key: "date", label: "Date", hidden: "lg", render: (l) => <span className="text-xs text-muted-foreground">{formatDate(l.created_at)}</span> },
+    { key: "status", label: "Status", render: (l) => (
+      <div className="relative">
+        <select value={l.status} onChange={e => handleStatusChange(l.id, e.target.value)} disabled={updatingId === l.id}
+          className="text-xs font-semibold border rounded-full px-3 py-1.5 pr-7 appearance-none cursor-pointer bg-muted/50 disabled:opacity-50">
+          {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
+        </select>
+        <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none opacity-60" />
+      </div>
+    )},
+    { key: "actions", label: "Actions", render: (l) => (
+      <button onClick={() => setSelected(l)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all ml-auto">
+        <Eye className="w-3.5 h-3.5" /> View
+      </button>
+    )},
+  ];
+
+  const extraFilters = (
+    <>
+      <div className="relative">
+        <select value={filterType} onChange={e => setFilterType(e.target.value)} className="form-input pr-10 appearance-none cursor-pointer min-w-[140px] text-sm">
+          <option value="all">All Types</option>
+          {types.map(t => <option key={t} value={t}>{TYPE_LABELS[t] ?? t}</option>)}
+        </select>
+        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+      </div>
+      <div className="relative">
+        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="form-input pr-10 appearance-none cursor-pointer min-w-[140px] text-sm">
+          <option value="all">All Statuses</option>
+          {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
+        </select>
+        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+      </div>
+    </>
+  );
 
   return (
     <div>
@@ -107,90 +119,15 @@ export default function Leads() {
         </button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <input type="text" placeholder="Search by name, email, phone…" value={search} onChange={e => setSearch(e.target.value)} className="form-input pl-10" />
-        </div>
-        <div className="relative">
-          <select value={filterType} onChange={e => setFilterType(e.target.value)} className="form-input pr-10 appearance-none cursor-pointer min-w-[140px]">
-            <option value="all">All Types</option>
-            {types.map(t => <option key={t} value={t}>{TYPE_LABELS[t] ?? t}</option>)}
-          </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-        </div>
-        <div className="relative">
-          <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="form-input pr-10 appearance-none cursor-pointer min-w-[140px]">
-            <option value="all">All Statuses</option>
-            {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-          </select>
-          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-        </div>
-      </div>
-
-      {/* Table */}
-      {loading ? (
-        <div className="flex items-center justify-center py-24">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-24 text-muted-foreground">
-          <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">No leads found</p>
-        </div>
-      ) : (
-        <div className="bg-card border border-border rounded-2xl shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border bg-muted/40">
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Name</th>
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Email</th>
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:table-cell">Phone</th>
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Source</th>
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden lg:table-cell">Date</th>
-                  <th className="text-left px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Status</th>
-                  <th className="text-right px-5 py-3.5 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filtered.map(lead => (
-                  <tr key={lead.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-5 py-4 font-semibold text-foreground">{lead.name}</td>
-                    <td className="px-5 py-4 text-muted-foreground hidden md:table-cell">{lead.email}</td>
-                    <td className="px-5 py-4 text-muted-foreground hidden md:table-cell">{lead.phone ?? "—"}</td>
-                    <td className="px-5 py-4">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary capitalize">
-                        {TYPE_LABELS[lead.type] ?? lead.type}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4 text-xs text-muted-foreground hidden lg:table-cell">{formatDate(lead.created_at)}</td>
-                    <td className="px-5 py-4">
-                      <div className="relative">
-                        <select
-                          value={lead.status}
-                          onChange={e => handleStatusChange(lead.id, e.target.value)}
-                          disabled={updatingId === lead.id}
-                          className="text-xs font-semibold border rounded-full px-3 py-1.5 pr-7 appearance-none cursor-pointer bg-muted/50 disabled:opacity-50"
-                        >
-                          {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-                        </select>
-                        <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none opacity-60" />
-                      </div>
-                    </td>
-                    <td className="px-5 py-4 text-right">
-                      <button onClick={() => setSelected(lead)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all ml-auto">
-                        <Eye className="w-3.5 h-3.5" /> View
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <AdminDataTable
+        data={filteredData}
+        columns={columns}
+        loading={loading}
+        emptyIcon={<MessageSquare className="w-12 h-12 mx-auto opacity-30" />}
+        emptyText="No leads found"
+        searchPlaceholder="Search by name, email, phone…"
+        extraFilters={extraFilters}
+      />
 
       {/* Detail Modal */}
       {selected && (
@@ -202,9 +139,7 @@ export default function Leads() {
                 <h2 className="font-display text-lg font-bold text-white">{selected.name}</h2>
                 <p className="text-white/70 text-sm capitalize">{TYPE_LABELS[selected.type] ?? selected.type} Enquiry</p>
               </div>
-              <button onClick={() => setSelected(null)} className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10">
-                <X className="w-5 h-5" />
-              </button>
+              <button onClick={() => setSelected(null)} className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4 text-sm">
               <Row label="Email" value={selected.email} />

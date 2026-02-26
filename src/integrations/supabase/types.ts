@@ -35,46 +35,105 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_sub_categories: {
+        Row: {
+          category_id: string | null
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_sub_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "blog_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blogs: {
         Row: {
+          added_by: string | null
           author_id: string | null
           category_id: string | null
           content: Json | null
           created_at: string
           featured_image: string | null
           id: string
+          is_featured: boolean
+          long_description: string | null
           meta_description: string | null
+          meta_keyword: string | null
           meta_title: string | null
+          module: string
+          og_image: string | null
+          short_description: string | null
           slug: string
           status: string
+          sub_category_id: string | null
+          sub_title: string | null
           title: string
           updated_at: string
         }
         Insert: {
+          added_by?: string | null
           author_id?: string | null
           category_id?: string | null
           content?: Json | null
           created_at?: string
           featured_image?: string | null
           id?: string
+          is_featured?: boolean
+          long_description?: string | null
           meta_description?: string | null
+          meta_keyword?: string | null
           meta_title?: string | null
+          module?: string
+          og_image?: string | null
+          short_description?: string | null
           slug: string
           status?: string
+          sub_category_id?: string | null
+          sub_title?: string | null
           title: string
           updated_at?: string
         }
         Update: {
+          added_by?: string | null
           author_id?: string | null
           category_id?: string | null
           content?: Json | null
           created_at?: string
           featured_image?: string | null
           id?: string
+          is_featured?: boolean
+          long_description?: string | null
           meta_description?: string | null
+          meta_keyword?: string | null
           meta_title?: string | null
+          module?: string
+          og_image?: string | null
+          short_description?: string | null
           slug?: string
           status?: string
+          sub_category_id?: string | null
+          sub_title?: string | null
           title?: string
           updated_at?: string
         }
@@ -84,6 +143,13 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "blog_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blogs_sub_category_id_fkey"
+            columns: ["sub_category_id"]
+            isOneToOne: false
+            referencedRelation: "blog_sub_categories"
             referencedColumns: ["id"]
           },
         ]
@@ -259,14 +325,92 @@ export type Database = {
         }
         Relationships: []
       }
+      offer_categories: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          slug?: string
+        }
+        Relationships: []
+      }
+      offers: {
+        Row: {
+          category_id: string | null
+          coupon_code: string | null
+          created_at: string
+          id: string
+          image: string | null
+          long_description: string | null
+          name: string
+          offer_url: string | null
+          short_description: string | null
+          slug: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          coupon_code?: string | null
+          created_at?: string
+          id?: string
+          image?: string | null
+          long_description?: string | null
+          name: string
+          offer_url?: string | null
+          short_description?: string | null
+          slug: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          coupon_code?: string | null
+          created_at?: string
+          id?: string
+          image?: string | null
+          long_description?: string | null
+          name?: string
+          offer_url?: string | null
+          short_description?: string | null
+          slug?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offers_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "offer_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pages: {
         Row: {
           author_id: string | null
           content: Json | null
           created_at: string
           id: string
+          image: string | null
           meta_description: string | null
+          meta_keyword: string | null
           meta_title: string | null
+          module: string
+          og_image: string | null
           slug: string
           status: string
           title: string
@@ -277,8 +421,12 @@ export type Database = {
           content?: Json | null
           created_at?: string
           id?: string
+          image?: string | null
           meta_description?: string | null
+          meta_keyword?: string | null
           meta_title?: string | null
+          module?: string
+          og_image?: string | null
           slug: string
           status?: string
           title: string
@@ -289,8 +437,12 @@ export type Database = {
           content?: Json | null
           created_at?: string
           id?: string
+          image?: string | null
           meta_description?: string | null
+          meta_keyword?: string | null
           meta_title?: string | null
+          module?: string
+          og_image?: string | null
           slug?: string
           status?: string
           title?: string
@@ -328,6 +480,27 @@ export type Database = {
           profile_picture?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      role_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          module: string
+          role: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module: string
+          role: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module?: string
+          role?: string
         }
         Relationships: []
       }
@@ -451,6 +624,60 @@ export type Database = {
           key?: string
           updated_at?: string
           value?: string | null
+        }
+        Relationships: []
+      }
+      testimonials: {
+        Row: {
+          company_name: string | null
+          created_at: string
+          description: string | null
+          designation: string | null
+          email: string | null
+          id: string
+          module: string
+          name: string
+          phone: string | null
+          profile_image: string | null
+          rating: number
+          status: string
+          testimonial_image: string | null
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          company_name?: string | null
+          created_at?: string
+          description?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          module?: string
+          name: string
+          phone?: string | null
+          profile_image?: string | null
+          rating?: number
+          status?: string
+          testimonial_image?: string | null
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          company_name?: string | null
+          created_at?: string
+          description?: string | null
+          designation?: string | null
+          email?: string | null
+          id?: string
+          module?: string
+          name?: string
+          phone?: string | null
+          profile_image?: string | null
+          rating?: number
+          status?: string
+          testimonial_image?: string | null
+          type?: string
+          updated_at?: string
         }
         Relationships: []
       }

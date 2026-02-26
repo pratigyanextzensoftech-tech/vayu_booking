@@ -4,38 +4,36 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export type AppRole = "admin" | "editor" | "author";
 
-const PERMISSIONS: Record<AppRole, string[]> = {
-  admin: ["dashboard", "pages", "blogs", "categories", "menus", "leads", "signatures", "users", "settings"],
-  editor: ["dashboard", "pages", "blogs", "categories", "leads", "signatures"],
-  author: ["dashboard", "pages", "blogs"],
-};
-
 export function useRole() {
   const { user } = useAuth();
   const [role, setRole] = useState<AppRole | null>(null);
+  const [permissions, setPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) { setRole(null); setLoading(false); return; }
+    if (!user) { setRole(null); setPermissions([]); setLoading(false); return; }
 
-    const fetch = async () => {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id)
-        .limit(1)
-        .single();
+    const fetchRoleAndPerms = async () => {
+      const [roleRes, permRes] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", user.id).limit(1).single(),
+        supabase.from("role_permissions").select("role, module"),
+      ]);
 
-      setRole((data?.role as AppRole) ?? null);
+      const userRole = (roleRes.data?.role as AppRole) ?? null;
+      setRole(userRole);
+
+      if (userRole && permRes.data) {
+        const mods = permRes.data.filter(r => r.role === userRole).map(r => r.module);
+        setPermissions(mods);
+      } else {
+        setPermissions([]);
+      }
       setLoading(false);
     };
-    fetch();
+    fetchRoleAndPerms();
   }, [user]);
 
-  const hasPermission = (module: string) => {
-    if (!role) return false;
-    return PERMISSIONS[role]?.includes(module) ?? false;
-  };
+  const hasPermission = (module: string) => permissions.includes(module);
 
   return { role, loading, hasPermission };
 }

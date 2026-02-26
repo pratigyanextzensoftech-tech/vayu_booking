@@ -1,257 +1,209 @@
 import { useState, useEffect, useRef } from "react";
 import Layout from "@/components/Layout";
 import FlightSearchForm from "@/components/FlightSearchForm";
-import HolidayEnquiryForm from "@/components/HolidayEnquiryForm";
+import HeroSlider from "@/components/HeroSlider";
 import { Link } from "react-router-dom";
-import { Star, Shield, Clock, Headphones, Globe, Award, ChevronRight, ChevronLeft, Plane, Palmtree, Hotel, CreditCard } from "lucide-react";
-import holidaysVideo from "@/assets/hero-holidays.mp4";
-import flightsVideo from "@/assets/hero-flights.mp4";
+import {
+  Star,
+  Shield,
+  Clock,
+  Headphones,
+  Globe,
+  Award,
+  ChevronRight,
+  Plane,
+  Search,
+  CheckCircle,
+  Quote,
+  MapPin,
+  Users,
+  ArrowRight,
+  Sparkles,
+  TrendingUp,
+  Phone,
+  Zap,
+  CreditCard,
+} from "lucide-react";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+// @ts-ignore
+import "swiper/css";
+// @ts-ignore
+import "swiper/css/pagination";
+import { useIsMobile } from "@/hooks/use-mobile";
 import baliImg from "@/assets/dest-bali.jpg";
 import dubaiImg from "@/assets/dest-dubai.jpg";
 import santoriniImg from "@/assets/dest-santorini.jpg";
 import maldivesImg from "@/assets/dest-maldives.jpg";
-import thailandImg from "@/assets/dest-thailand.jpg";
-import singaporeImg from "@/assets/dest-singapore.jpg";
 
-const heroSlides = [
+const popularRoutes = [
   {
-    video: flightsVideo,
-    label: "Best Flight Deals",
-    icon: Plane,
-    headline: ["Fly Anywhere,", "Any Time"],
-    sub: "Best flight deals to 500+ destinations worldwide. Book now and save big.",
-    tab: "flights" as const,
+    route: "New York → Delhi",
+    price: "from $485",
+    tag: "Most Popular",
+    desc: "Non-stop & one-stop flights with top airlines. Flexible dates available.",
   },
   {
-    video: holidaysVideo,
-    label: "Holiday Packages",
-    icon: Palmtree,
-    headline: ["Dream Holidays", "Await You"],
-    sub: "Curated holiday packages to paradise destinations. Flights, hotels & more included.",
-    tab: "holidays" as const,
+    route: "Toronto → Mumbai",
+    price: "from C$650",
+    tag: "Hot Deal",
+    desc: "Direct flights available. Save up to 40% on round trips.",
+  },
+  {
+    route: "Vancouver → Delhi",
+    price: "from C$590",
+    tag: "Best Seller",
+    desc: "Great connections via Asia. Premium economy options from C$920.",
+  },
+  {
+    route: "Chicago → Ahmedabad",
+    price: "from $520",
+    tag: "Value Pick",
+    desc: "Convenient one-stop connections. Business class deals available.",
   },
 ];
 
-const TABS = ["flights", "holidays", "hotels", "visa"] as const;
-type Tab = typeof TABS[number];
-
-const destinations = [
-  { name: "Bali, Indonesia", img: baliImg, price: "₹45,000", tag: "Beach & Culture" },
-  { name: "Dubai, UAE", img: dubaiImg, price: "₹38,000", tag: "Luxury" },
-  { name: "Santorini, Greece", img: santoriniImg, price: "₹85,000", tag: "Romantic" },
-  { name: "Maldives", img: maldivesImg, price: "₹1,20,000", tag: "Paradise" },
-  { name: "Thailand", img: thailandImg, price: "₹32,000", tag: "Adventure" },
-  { name: "Singapore", img: singaporeImg, price: "₹42,000", tag: "City Break" },
+const whyUs = [
+  {
+    icon: TrendingUp,
+    title: "Best Flight Deals",
+    desc: "Fares 20–40% lower than retail. We negotiate directly with airlines globally.",
+  },
+  {
+    icon: Shield,
+    title: "Secure Booking",
+    desc: "256-bit SSL encryption. Your payment & personal data is always protected.",
+  },
+  {
+    icon: Headphones,
+    title: "24/7 Support",
+    desc: "Our travel experts are available round the clock for bookings, changes & queries.",
+  },
+  {
+    icon: Zap,
+    title: "Instant Confirmation",
+    desc: "Book and get your e-ticket instantly delivered to your inbox. No waiting.",
+  },
 ];
 
-const packages = [
+const howItWorks = [
   {
-    title: "Bali Honeymoon Special",
-    img: baliImg,
-    nights: 7,
-    price: "₹85,000",
-    rating: 4.9,
-    reviews: 234,
-    includes: ["Flights", "Hotel", "Transfers", "Breakfast"],
+    step: 1,
+    icon: Search,
+    title: "Search Routes & Dates",
+    desc: "Enter your departure, destination, and travel dates. We search hundreds of airlines.",
   },
   {
-    title: "Dubai Luxury Experience",
-    img: dubaiImg,
-    nights: 5,
-    price: "₹72,000",
-    rating: 4.8,
-    reviews: 189,
-    includes: ["Flights", "5-Star Hotel", "City Tour", "Transfers"],
+    step: 2,
+    icon: TrendingUp,
+    title: "Compare Live Fares",
+    desc: "See real-time prices from multiple airlines. Filter by stops, duration, and price.",
   },
   {
-    title: "Maldives Overwater Retreat",
-    img: maldivesImg,
-    nights: 6,
-    price: "₹1,45,000",
-    rating: 5.0,
-    reviews: 97,
-    includes: ["Flights", "Resort", "All Meals", "Water Sports"],
+    step: 3,
+    icon: CheckCircle,
+    title: "Book & Confirm Instantly",
+    desc: "Select your fare, enter details, and confirm. Get your e-ticket in seconds.",
+  },
+];
+
+const testimonials = [
+  {
+    name: "Rajesh Patel",
+    location: "New York, USA",
+    text: "Booked my family's flights to India at an unbeatable price. The support team helped me change dates without any hassle. Highly recommend!",
+    rating: 5,
+  },
+  {
+    name: "Sarah Thompson",
+    location: "London, UK",
+    text: "I've been using Vayubooking for 2 years now. Their prices are consistently lower than other booking sites. Live fare comparison is a game-changer.",
+    rating: 5,
+  },
+  {
+    name: "Amit Sharma",
+    location: "Toronto, Canada",
+    text: "Quick, easy booking process. Got a great deal on business class to Mumbai. Customer service was exceptional when I needed to add extra baggage.",
+    rating: 5,
+  },
+  {
+    name: "Priya Nair",
+    location: "Vancouver, Canada",
+    text: "Best flight booking experience ever! Found cheap flights to Delhi that I couldn't find anywhere else. Will definitely book again.",
+    rating: 5,
   },
 ];
 
 const trustStats = [
-  { value: "50,000+", label: "Happy Travelers" },
-  { value: "8 Years", label: "of Excellence" },
-  { value: "200+", label: "Destinations" },
+  { value: "50,000+", label: "Flights Booked" },
+  { value: "200+", label: "Airlines Covered" },
+  { value: "500+", label: "Destinations" },
   { value: "4.9 ★", label: "Customer Rating" },
 ];
 
-const whyUs = [
-  { icon: Shield, title: "100% Secure Booking", desc: "Your payments and data are fully protected with bank-grade security." },
-  { icon: Clock, title: "24/7 Support", desc: "Round-the-clock customer support whenever you need us." },
-  { icon: Award, title: "Best Price Guarantee", desc: "We match any lower price you find, guaranteed." },
-  { icon: Headphones, title: "Expert Travel Advisors", desc: "Certified travel experts with deep destination knowledge." },
-];
-
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<Tab>("flights");
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isMobile = useIsMobile();
 
-  const startTimer = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 7000);
+  const mobileSliderProps = {
+    modules: [Pagination, Autoplay],
+    pagination: { clickable: true },
+    autoplay: { delay: 3500, disableOnInteraction: false },
+    spaceBetween: 16,
+    slidesPerView: 1.15 as number,
+    centeredSlides: false,
+    className: "pb-10",
   };
-
-  useEffect(() => {
-    startTimer();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, []);
-
-  useEffect(() => {
-    setActiveTab(heroSlides[currentSlide].tab);
-    videoRefs.current.forEach((v, i) => {
-      if (v) {
-        if (i === currentSlide) { v.currentTime = 0; v.play().catch(() => {}); }
-        else v.pause();
-      }
-    });
-  }, [currentSlide]);
-
-  const prevSlide = () => { setCurrentSlide((p) => (p - 1 + heroSlides.length) % heroSlides.length); startTimer(); };
-  const nextSlide = () => { setCurrentSlide((p) => (p + 1) % heroSlides.length); startTimer(); };
-  const goToSlide = (i: number) => { setCurrentSlide(i); startTimer(); };
 
   return (
     <Layout
-      title="Vayu Travels - Flights, Holidays, Hotels & Visa Services"
-      description="Book flights, holiday packages, hotels and visa services at the best prices. Your trusted travel partner since 2015."
+      title="Book Flights to USA & Canada | Cheap International Flight Deals — Vayubooking"
+      description="Search and book cheap flights to USA & Canada online. Compare live fares from 200+ airlines, get the best deals, and book instantly. 24/7 expert support."
     >
-      {/* HERO SLIDER */}
-      <section className="relative min-h-screen flex items-center overflow-hidden">
-        {/* Video backgrounds */}
-        {heroSlides.map((slide, i) => (
-          <div
-            key={slide.label}
-            className={`absolute inset-0 transition-opacity duration-1000 ${i === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"}`}
-          >
-            <video
-              ref={(el) => { videoRefs.current[i] = el; }}
-              src={slide.video}
-              className="w-full h-full object-cover"
-              autoPlay={i === 0}
-              muted
-              loop
-              playsInline
-            />
-            <div
-              className="absolute inset-0"
-              style={{ background: "linear-gradient(to bottom, rgba(10,24,60,0.55) 0%, rgba(10,24,60,0.35) 55%, rgba(10,24,60,0.75) 100%)" }}
-            />
-          </div>
-        ))}
+      {/* ═══════════════ HERO WITH SLIDER ═══════════════ */}
+      <section className="relative min-h-[95vh] flex items-center z-10">
+        <HeroSlider />
 
-        {/* Slide content */}
-        <div className="relative z-20 container-site w-full pt-28 pb-8">
-          {/* Headline */}
-          <div className="max-w-3xl mx-auto text-center mb-8 animate-fade-in-up">
-            <div className="badge-teal mb-4 mx-auto w-fit">
-              {(() => { const Icon = heroSlides[currentSlide].icon; return <Icon className="w-3.5 h-3.5" />; })()}
-              <span>{heroSlides[currentSlide].label}</span>
+        <div className="relative z-20 container-site w-full pt-32 pb-32">
+          <div className="max-w-3xl mx-auto text-center mb-10 animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm mb-6">
+              <Plane className="w-3.5 h-3.5 text-cta" />
+              <span className="text-white text-sm font-semibold">Trusted by 50,000+ Travelers</span>
             </div>
-            <h1 className="font-display text-4xl md:text-6xl font-bold text-white leading-tight mb-4">
-              {heroSlides[currentSlide].headline[0]}
+            <h1 className="font-display text-4xl md:text-5xl lg:text-[56px] font-extrabold text-white leading-[1.1] mb-5 drop-shadow-lg">
+              Book Flights to USA & Canada
               <br />
-              <span className="text-cta">{heroSlides[currentSlide].headline[1]}</span>
+              <span className="text-cta">at Unbeatable Prices</span>
             </h1>
-            <p className="text-white/80 text-lg md:text-xl max-w-2xl mx-auto">
-              {heroSlides[currentSlide].sub}
+            <p className="text-white/85 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+              Compare live fares from global airlines & book instantly. Best deals on international flights guaranteed.
             </p>
           </div>
 
-          {/* Search card */}
-          <div className="glass-card rounded-2xl p-6 md:p-8 shadow-lg max-w-5xl mx-auto animate-fade-in-up delay-200">
-            <div className="flex items-center gap-2 mb-6 border-b border-border pb-4">
-              {[
-                { id: "flights", icon: Plane, label: "Flights" },
-                { id: "holidays", icon: Palmtree, label: "Holidays" },
-                { id: "hotels", icon: Hotel, label: "Hotels" },
-                { id: "visa", icon: CreditCard, label: "Visa" },
-              ].map(({ id, icon: Icon, label }) => (
-                <button
-                  key={id}
-                  onClick={() => setActiveTab(id as Tab)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                    activeTab === id
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="hidden sm:block">{label}</span>
-                </button>
-              ))}
-            </div>
-
-            {activeTab === "flights" && <FlightSearchForm />}
-            {activeTab === "holidays" && (
-              <div>
-                <p className="text-sm text-muted-foreground mb-4">Tell us your dream holiday — we'll plan it perfectly.</p>
-                <HolidayEnquiryForm />
-              </div>
-            )}
-            {activeTab === "hotels" && (
-              <div className="text-center py-6">
-                <Hotel className="w-12 h-12 text-primary mx-auto mb-3" />
-                <h3 className="font-display font-semibold text-lg mb-2">Hotel Search Coming Soon</h3>
-                <p className="text-muted-foreground text-sm mb-4">Submit an enquiry and we'll find the best hotels for you.</p>
-                <Link to="/hotels" className="px-6 py-3 bg-cta-gradient text-cta-foreground rounded-xl font-semibold text-sm shadow-cta hover:scale-105 transition-transform inline-block">
-                  Hotel Enquiry
-                </Link>
-              </div>
-            )}
-            {activeTab === "visa" && (
-              <div className="text-center py-6">
-                <CreditCard className="w-12 h-12 text-primary mx-auto mb-3" />
-                <h3 className="font-display font-semibold text-lg mb-2">Visa Assistance</h3>
-                <p className="text-muted-foreground text-sm mb-4">Expert visa support for 50+ countries. Fast, reliable processing.</p>
-                <Link to="/visa" className="px-6 py-3 bg-cta-gradient text-cta-foreground rounded-xl font-semibold text-sm shadow-cta hover:scale-105 transition-transform inline-block">
-                  Visa Enquiry
-                </Link>
-              </div>
-            )}
+          {/* Premium floating search card */}
+          <div
+            className="rounded-[20px]   max-w-[1100px] mx-auto animate-fade-in-up delay-200 relative z-30 overflow-visible"
+            style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
+          >
+            <FlightSearchForm />
           </div>
 
-          {/* Slider controls */}
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <button
-              onClick={prevSlide}
-              className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-200 border border-white/30"
-              aria-label="Previous slide"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <div className="flex gap-2 items-center">
-              {heroSlides.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => goToSlide(i)}
-                  className={`transition-all duration-300 rounded-full ${i === currentSlide ? "w-8 h-3 bg-cta" : "w-3 h-3 bg-white/50 hover:bg-white/80"}`}
-                  aria-label={`Go to slide ${i + 1}`}
-                />
-              ))}
-            </div>
-            <button
-              onClick={nextSlide}
-              className="w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 backdrop-blur-sm flex items-center justify-center text-white transition-all duration-200 border border-white/30"
-              aria-label="Next slide"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+          <div className="flex flex-wrap items-center justify-center gap-8 mt-8 animate-fade-in-up delay-300">
+            {[
+              { icon: Shield, text: "Secure Payments" },
+              { icon: CheckCircle, text: "Verified Airlines" },
+              { icon: Headphones, text: "24/7 Support" },
+            ].map(({ icon: Icon, text }) => (
+              <div key={text} className="flex items-center gap-2 text-white/70 text-sm">
+                <Icon className="w-4 h-4" />
+                <span>{text}</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Trust Stats */}
-      <section className="bg-primary py-10">
+      {/* ═══════════════ TRUST STATS BAR ═══════════════ */}
+      <section className="bg-primary py-10 relative z-0">
         <div className="container-site">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             {trustStats.map((s) => (
@@ -264,217 +216,261 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Popular Destinations */}
+      {/* ═══════════════ WHY BOOK WITH US ═══════════════ */}
       <section className="section-pad bg-background">
+        <div className="container-site">
+          <div className="text-center mb-12">
+            <div className="badge-teal mx-auto mb-3 w-fit">
+              <Sparkles className="w-3.5 h-3.5" />
+              Why Choose Us
+            </div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
+              Why Book With Vayubooking?
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              We make international flight booking simple, affordable, and stress-free.
+            </p>
+          </div>
+
+          {isMobile ? (
+            <Swiper {...mobileSliderProps}>
+              {whyUs.map(({ icon: Icon, title, desc }) => (
+                <SwiperSlide key={title}>
+                  <div className="bg-card rounded-2xl p-6 border border-border text-center h-full">
+                    <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
+                      <Icon className="w-6 h-6 text-primary-foreground" />
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {whyUs.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="bg-card rounded-2xl p-6 border border-border card-lift text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-6 h-6 text-primary-foreground" />
+                  </div>
+                  <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ═══════════════ POPULAR ROUTES (USA & Canada Focus) ═══════════════ */}
+      <section className="section-pad bg-muted">
         <div className="container-site">
           <div className="text-center mb-12">
             <div className="badge-teal mx-auto mb-3 w-fit">
               <Globe className="w-3.5 h-3.5" />
-              Popular Destinations
+              Popular Routes
             </div>
             <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
-              Where Do You Want to Go?
+              USA & Canada Flight Deals
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Explore our most-loved destinations handpicked by our travel experts
+              Grab unbeatable fares on our most popular North America to India routes.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {destinations.map((dest, i) => (
-              <Link
-                key={dest.name}
-                to="/holidays"
-                className="group relative rounded-2xl overflow-hidden card-lift cursor-pointer"
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
-                <div className="aspect-[4/3]">
-                  <img
-                    src={dest.img}
-                    alt={dest.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+          {isMobile ? (
+            <Swiper {...mobileSliderProps}>
+              {popularRoutes.map((route) => (
+                <SwiperSlide key={route.route}>
+                  <div className="bg-card rounded-2xl overflow-hidden shadow-sm border border-border h-full">
+                    <div className="p-6">
+                      <span className="inline-block px-3 py-1 bg-cta/15 text-cta text-xs font-bold rounded-full mb-3">
+                        {route.tag}
+                      </span>
+                      <h3 className="font-display font-bold text-foreground text-lg mb-1">{route.route}</h3>
+                      <p className="font-display font-bold text-primary text-xl mb-3">{route.price}</p>
+                      <p className="text-muted-foreground text-sm leading-relaxed mb-4">{route.desc}</p>
+                      <Link
+                        to="/flights"
+                        className="block w-full py-2.5 rounded-xl bg-cta-gradient text-cta-foreground text-sm font-semibold text-center hover:shadow-cta transition-all duration-200"
+                      >
+                        Book Now
+                      </Link>
+                    </div>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {popularRoutes.map((route) => (
+                <div
+                  key={route.route}
+                  className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift border border-border"
+                >
+                  <div className="p-6">
+                    <span className="inline-block px-3 py-1 bg-cta/15 text-cta text-xs font-bold rounded-full mb-3">
+                      {route.tag}
+                    </span>
+                    <h3 className="font-display font-bold text-foreground text-lg mb-1">{route.route}</h3>
+                    <p className="font-display font-bold text-primary text-xl mb-3">{route.price}</p>
+                    <p className="text-muted-foreground text-sm leading-relaxed mb-4">{route.desc}</p>
+                    <Link
+                      to="/flights"
+                      className="block w-full py-2.5 rounded-xl bg-cta-gradient text-cta-foreground text-sm font-semibold text-center hover:shadow-cta transition-all duration-200"
+                    >
+                      Book Now
+                    </Link>
+                  </div>
                 </div>
-                <div className="dest-card-overlay absolute inset-0" />
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <span className="inline-block px-2.5 py-1 bg-cta/90 text-cta-foreground text-xs font-semibold rounded-full mb-2">
-                    {dest.tag}
-                  </span>
-                  <h3 className="font-display font-bold text-white text-lg">{dest.name}</h3>
-                  <p className="text-white/80 text-sm mt-0.5">from <span className="font-semibold text-cta">{dest.price}</span> per person</p>
-                </div>
-              </Link>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Featured Packages */}
+      {/* ═══════════════ HOW IT WORKS ═══════════════ */}
+      <section className="section-pad bg-background">
+        <div className="container-site">
+          <div className="text-center mb-12">
+            <div className="badge-teal mx-auto mb-3 w-fit">
+              <CheckCircle className="w-3.5 h-3.5" />
+              Simple Process
+            </div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">How It Works</h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Booking your flight is as easy as 1-2-3. No complicated forms, no hidden charges.
+            </p>
+          </div>
+
+          {isMobile ? (
+            <Swiper {...mobileSliderProps} slidesPerView={1.05}>
+              {howItWorks.map(({ step, icon: Icon, title, desc }) => (
+                <SwiperSlide key={step}>
+                  <div className="text-center">
+                    <div className="w-20 h-20 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-5 shadow-md">
+                      <Icon className="w-8 h-8 text-primary-foreground" />
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-cta text-cta-foreground flex items-center justify-center mx-auto -mt-9 mb-4 text-sm font-bold border-4 border-background relative z-20">
+                      {step}
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-lg mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">{desc}</p>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {howItWorks.map(({ step, icon: Icon, title, desc }, i) => (
+                <div key={step} className="relative text-center">
+                  {i < howItWorks.length - 1 && (
+                    <div className="hidden md:block absolute top-10 left-[60%] w-[80%] h-0.5 bg-border z-0">
+                      <ArrowRight className="absolute right-0 -top-2 w-4 h-4 text-muted-foreground" />
+                    </div>
+                  )}
+                  <div className="relative z-10">
+                    <div className="w-20 h-20 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-5 shadow-md">
+                      <Icon className="w-8 h-8 text-primary-foreground" />
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-cta text-cta-foreground flex items-center justify-center mx-auto -mt-9 mb-4 text-sm font-bold border-4 border-background relative z-20">
+                      {step}
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-lg mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">{desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ═══════════════ TESTIMONIALS ═══════════════ */}
       <section className="section-pad bg-muted">
         <div className="container-site">
           <div className="text-center mb-12">
             <div className="badge-teal mx-auto mb-3 w-fit">
-              <Award className="w-3.5 h-3.5" />
-              Featured Packages
+              <Star className="w-3.5 h-3.5" />
+              Customer Reviews
             </div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
-              Top Holiday Packages
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Carefully curated packages for every type of traveler
-            </p>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">What Our Travelers Say</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {packages.map((pkg) => (
-              <div key={pkg.title} className="bg-card rounded-2xl overflow-hidden shadow-sm card-lift">
-                <div className="relative aspect-[4/3]">
-                  <img src={pkg.img} alt={pkg.title} className="w-full h-full object-cover" />
-                  <div className="absolute top-3 left-3">
-                    <span className="px-3 py-1.5 bg-primary/90 text-primary-foreground text-xs font-semibold rounded-full">
-                      {pkg.nights} Nights
-                    </span>
-                  </div>
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 text-cta fill-cta" />
-                      <span className="text-sm font-semibold">{pkg.rating}</span>
-                      <span className="text-xs text-muted-foreground">({pkg.reviews})</span>
-                    </div>
-                    <span className="font-display font-bold text-primary text-lg">{pkg.price}</span>
-                  </div>
-                  <h3 className="font-display font-bold text-foreground text-base mb-3">{pkg.title}</h3>
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {pkg.includes.map((inc) => (
-                      <span key={inc} className="px-2.5 py-1 bg-muted text-muted-foreground text-xs rounded-full">
-                        ✓ {inc}
-                      </span>
-                    ))}
-                  </div>
-                  <Link
-                    to="/holidays"
-                    className="block w-full py-2.5 rounded-xl bg-cta-gradient text-cta-foreground text-sm font-semibold text-center hover:shadow-cta transition-all duration-200"
-                  >
-                    Book Now
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center mt-8">
-            <Link
-              to="/holidays"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-primary text-primary font-semibold hover:bg-primary hover:text-primary-foreground transition-all duration-200"
-            >
-              View All Packages
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us */}
-      <section className="section-pad bg-background">
-        <div className="container-site">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <div className="badge-teal mb-4 w-fit">
-                <Shield className="w-3.5 h-3.5" />
-                Why Vayu Travels?
-              </div>
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-6">
-                Your Journey, Our Commitment
-              </h2>
-              <p className="text-muted-foreground mb-8 leading-relaxed">
-                With over 8 years of experience, we've helped 50,000+ travelers create unforgettable memories. From flight bookings to complete holiday packages, we handle every detail.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {whyUs.map(({ icon: Icon, title, desc }) => (
-                  <div key={title} className="flex gap-3 p-4 rounded-xl bg-muted hover:bg-muted/80 transition-colors">
-                    <div className="w-10 h-10 rounded-xl bg-brand-gradient flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-5 h-5 text-primary-foreground" />
+          {isMobile ? (
+            <Swiper {...mobileSliderProps}>
+              {testimonials.map((t) => (
+                <SwiperSlide key={t.name}>
+                  <div className="bg-card rounded-2xl p-6 border border-border h-full">
+                    <Quote className="w-8 h-8 text-primary/20 mb-3" />
+                    <p className="text-foreground text-sm leading-relaxed mb-4">"{t.text}"</p>
+                    <div className="flex items-center gap-1 mb-3">
+                      {Array.from({ length: t.rating }).map((_, i) => (
+                        <Star key={i} className="w-4 h-4 text-cta fill-cta" />
+                      ))}
                     </div>
                     <div>
-                      <h4 className="font-display font-semibold text-foreground text-sm mb-1">{title}</h4>
-                      <p className="text-muted-foreground text-xs leading-relaxed">{desc}</p>
+                      <p className="font-display font-bold text-foreground text-sm">{t.name}</p>
+                      <p className="text-muted-foreground text-xs flex items-center gap-1">
+                        <MapPin className="w-3 h-3" /> {t.location}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-            <div className="relative">
-              <div className="rounded-2xl overflow-hidden shadow-lg">
-                <img src={maldivesImg} alt="Luxury travel" className="w-full h-96 object-cover" />
-              </div>
-              <div className="absolute -bottom-4 -left-4 bg-card rounded-xl p-4 shadow-lg border border-border">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-cta-gradient flex items-center justify-center">
-                    <Star className="w-5 h-5 text-cta-foreground fill-cta-foreground" />
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {testimonials.map((t) => (
+                <div key={t.name} className="bg-card rounded-2xl p-6 border border-border card-lift">
+                  <Quote className="w-8 h-8 text-primary/20 mb-3" />
+                  <p className="text-foreground text-sm leading-relaxed mb-4">"{t.text}"</p>
+                  <div className="flex items-center gap-1 mb-3">
+                    {Array.from({ length: t.rating }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 text-cta fill-cta" />
+                    ))}
                   </div>
                   <div>
-                    <p className="font-display font-bold text-foreground">4.9/5 Rating</p>
-                    <p className="text-xs text-muted-foreground">From 3,200+ reviews</p>
+                    <p className="font-display font-bold text-foreground text-sm">{t.name}</p>
+                    <p className="text-muted-foreground text-xs flex items-center gap-1">
+                      <MapPin className="w-3 h-3" /> {t.location}
+                    </p>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* CTA Banner */}
+      {/* ═══════════════ CTA BANNER ═══════════════ */}
       <section className="py-16 bg-brand-gradient relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-white blur-3xl" />
+          <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-card blur-3xl" />
           <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-cta blur-3xl" />
         </div>
         <div className="container-site relative text-center">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-4">
-            Ready to Start Your Adventure?
-          </h2>
-          <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
-            Contact our travel experts today and get a free, personalized travel plan.
+          <Phone className="w-12 h-12 text-cta mx-auto mb-4" />
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-card mb-4">Need Help Booking?</h2>
+          <p className="text-card/80 text-lg mb-8 max-w-2xl mx-auto">
+            Our Travel Experts Are Available 24/7. Call us for personalized fare quotes and group bookings.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              to="/contact"
-              className="px-8 py-4 rounded-xl font-display font-bold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-transform inline-block"
+              to="/flights"
+              className="px-8 py-4 rounded-xl font-display font-bold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-transform inline-flex items-center gap-2"
             >
-              Get Free Consultation
+              <Search className="w-4 h-4" />
+              Search Flights Now
             </Link>
             <a
               href="tel:+911234567890"
-              className="px-8 py-4 rounded-xl font-display font-bold text-sm border-2 border-white/40 text-white hover:bg-white/10 transition-colors inline-block"
+              className="px-8 py-4 rounded-xl font-display font-bold text-sm border-2 border-card/40 text-card hover:bg-card/10 transition-colors inline-flex items-center gap-2"
             >
+              <Headphones className="w-4 h-4" />
               Call: +91 12345 67890
             </a>
           </div>
-        </div>
-      </section>
-
-      {/* Newsletter */}
-      <section className="section-pad bg-muted">
-        <div className="container-site max-w-2xl text-center">
-          <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground mb-3">
-            Get Exclusive Travel Deals
-          </h2>
-          <p className="text-muted-foreground mb-6">Subscribe and be the first to know about our special offers and discounts.</p>
-          <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-            <input
-              type="email"
-              placeholder="Your email address"
-              className="form-input flex-1"
-            />
-            <button
-              type="submit"
-              className="px-6 py-3 rounded-xl font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-transform whitespace-nowrap"
-            >
-              Subscribe Now
-            </button>
-          </form>
         </div>
       </section>
     </Layout>

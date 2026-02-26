@@ -12,6 +12,8 @@ interface FlatpickrInputProps {
   className?: string;
   hasError?: boolean;
   disabled?: boolean;
+  compact?: boolean;
+  mode?: "single" | "range";
 }
 
 export default function FlatpickrInput({
@@ -23,6 +25,8 @@ export default function FlatpickrInput({
   className = "",
   hasError = false,
   disabled = false,
+  compact = false,
+  mode = "single",
 }: FlatpickrInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const fpRef = useRef<flatpickr.Instance | null>(null);
@@ -33,12 +37,23 @@ export default function FlatpickrInput({
     fpRef.current = flatpickr(inputRef.current, {
       dateFormat: "Y-m-d",
       altInput: true,
-      altFormat: "D, d M Y",
+      altFormat: mode === "range" ? "d M Y" : "D, d M Y",
       minDate: minDate ?? "today",
       maxDate,
+      mode,
+      showMonths: mode === "range" ? 2 : 1,
       disableMobile: true,
-      onChange: ([date]) => {
-        if (date) {
+      onChange: (dates) => {
+        if (mode === "range" && dates.length === 2) {
+          const fmt = (d: Date) => {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            return `${y}-${m}-${dd}`;
+          };
+          onChange(`${fmt(dates[0])} to ${fmt(dates[1])}`);
+        } else if (mode === "single" && dates[0]) {
+          const date = dates[0];
           const y = date.getFullYear();
           const m = String(date.getMonth() + 1).padStart(2, "0");
           const d = String(date.getDate()).padStart(2, "0");
@@ -50,21 +65,28 @@ export default function FlatpickrInput({
     return () => {
       fpRef.current?.destroy();
     };
-  }, []);
+  }, [mode]);
 
-  // Sync external value changes (e.g. reset)
+  // Sync external value changes
   useEffect(() => {
     if (fpRef.current) {
-      if (value) fpRef.current.setDate(value, false);
-      else fpRef.current.clear();
+      if (value) {
+        if (mode === "range" && value.includes(" to ")) {
+          const [start, end] = value.split(" to ");
+          fpRef.current.setDate([start, end], false);
+        } else if (mode === "single") {
+          fpRef.current.setDate(value, false);
+        }
+      } else {
+        fpRef.current.clear();
+      }
     }
   }, [value]);
 
-  // Update minDate dynamically (for Return date linked to Departure)
+  // Update minDate dynamically
   useEffect(() => {
     if (fpRef.current && minDate !== undefined) {
       fpRef.current.set("minDate", minDate || "today");
-      // If current value is before new minDate, clear it
       if (fpRef.current.selectedDates[0] && minDate) {
         const min = new Date(minDate);
         if (fpRef.current.selectedDates[0] < min) {
@@ -83,7 +105,7 @@ export default function FlatpickrInput({
         type="text"
         placeholder={placeholder}
         disabled={disabled}
-        className={`form-input pl-10 cursor-pointer ${hasError ? "border-destructive" : ""} ${className}`}
+        className={`${compact ? "w-full border-0 rounded-none bg-transparent px-0 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0" : "form-input"} pl-10 cursor-pointer ${hasError ? "border-destructive" : ""} ${className}`}
         readOnly
       />
     </div>

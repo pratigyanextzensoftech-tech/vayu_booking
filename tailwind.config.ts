@@ -35,6 +35,7 @@ export default {
           DEFAULT: "hsl(var(--cta))",
           foreground: "hsl(var(--cta-foreground))",
           hover: "hsl(var(--cta-hover))",
+          light: "hsl(var(--cta-light))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",

@@ -59,9 +59,7 @@ export default function Header() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        solidBg ? "bg-white shadow-md" : "bg-transparent"
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 bg-white shadow-md"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 lg:h-20">
@@ -82,13 +80,13 @@ export default function Header() {
                       relative flex flex-col items-center justify-center gap-1
                       px-7 py-[1.2rem] pb-[1.3rem] min-w-[80px] text-center
                       transition-all duration-200 group border-t-[3px]
-                      ${active
-                        ? solidBg ? "text-primary border-primary bg-primary/5" : "text-white border-white bg-white/15"
-                        : solidBg ? "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/5 hover:border-primary" : "text-white/80 border-transparent hover:text-white hover:bg-white/10 hover:border-white"
+                    ${active
+                        ? "text-primary border-primary bg-primary/5"
+                        : "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/5 hover:border-primary"
                       }
                     `}
                   >
-                    <Icon className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${active ? "scale-110" : ""}`} />
+                    <Icon className={`w-7 h-7 transition-transform duration-200 group-hover:scale-110 ${active ? "scale-110" : ""}`} />
                     <span className="text-[11px] font-bold uppercase tracking-wide leading-none">{label}</span>
                     {children.length > 0 && <ChevronDown className="w-3 h-3 absolute bottom-1 opacity-50" />}
                   </Link>
@@ -129,11 +127,11 @@ export default function Header() {
                   to={href}
                   className={`flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg text-center transition-all duration-300 min-w-[56px] border-t-2 ${
                     active
-                      ? solidBg ? "text-primary bg-primary/10 border-primary" : "text-white bg-white/15 border-white"
-                      : solidBg ? "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/10 hover:border-primary" : "text-white/80 border-transparent hover:text-white hover:bg-white/10 hover:border-white"
+                      ? "text-primary bg-primary/10 border-primary"
+                      : "text-foreground/70 border-transparent hover:text-primary hover:bg-primary/10 hover:border-primary"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-6 h-6" />
                   <span className="text-[10px] font-bold uppercase tracking-wide leading-none">{label}</span>
                 </Link>
               );
@@ -144,7 +142,7 @@ export default function Header() {
           <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             <a
               href="tel:+911234567890"
-              className={`flex items-center gap-2 text-sm font-medium transition-colors ${solidBg ? "text-foreground/70 hover:text-primary" : "text-white/80 hover:text-white"}`}
+              className="flex items-center gap-2 text-sm font-medium transition-colors text-foreground/70 hover:text-primary"
             >
               <Phone className="w-4 h-4" />
               <span className="hidden xl:inline">+91 12345 67890</span>
@@ -166,7 +164,7 @@ export default function Header() {
 
           {/* Mobile hamburger */}
           <button
-            className={`md:hidden p-2 rounded-lg transition-colors ${solidBg ? "text-foreground hover:bg-muted" : "text-white hover:bg-white/10"}`}
+            className="md:hidden p-2 rounded-lg transition-colors text-foreground hover:bg-muted"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Toggle menu"
           >
@@ -187,7 +185,7 @@ export default function Header() {
                     isActive(href) ? "bg-primary/10 text-primary border-primary" : "text-foreground border-transparent hover:bg-primary/10 hover:text-primary hover:border-primary"
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className="w-6 h-6" />
                   {label}
                 </Link>
                 {children.map((child) => {
