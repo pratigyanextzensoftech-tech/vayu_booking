@@ -116,22 +116,53 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
 
   return (
     <form onSubmit={handleSubmit} className="w-full">
-      {/* Trip type toggle */}
-      <div className="flex items-center gap-0 mb-5 border border-border rounded-full p-1 w-fit bg-muted/40 backdrop-blur-sm">
-        {(["one-way", "round", "multi-city"] as const).map((t) => (
+      {/* Service tabs */}
+      <div className="flex items-stretch mb-0 -mx-6 -mt-6 border-b border-border">
+        <button type="button" className="flex items-center gap-2 px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-b-2 border-primary">
+          <Search className="w-4 h-4" />
+          Flights
+        </button>
+        <button type="button" className="flex items-center gap-2 px-6 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 21h18M3 7v14m18-14v14M6 11h.01M6 15h.01M10 11h.01M10 15h.01M14 11h.01M14 15h.01M18 11h.01M18 15h.01M6 7V3h12v4" /></svg>
+          Hotels
+        </button>
+      </div>
+
+      {/* Trip type radio + cabin class row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 mb-4">
+        <div className="flex items-center gap-4">
+          {(["round", "one-way"] as const).map((t) => (
+            <label key={t} className="flex items-center gap-1.5 cursor-pointer group">
+              <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
+                tripType === t ? "border-primary" : "border-muted-foreground/40 group-hover:border-primary/60"
+              }`}>
+                {tripType === t && <span className="w-2 h-2 rounded-full bg-primary" />}
+              </span>
+              <span className={`text-sm font-medium ${tripType === t ? "text-foreground" : "text-muted-foreground"}`}>
+                {t === "one-way" ? "One-Way" : "Round-Trip"}
+              </span>
+            </label>
+          ))}
           <button
-            key={t}
             type="button"
-            onClick={() => setTripType(t)}
-            className={`relative px-5 py-2 rounded-full text-sm font-semibold tracking-wide transition-all duration-300 ${
-              tripType === t
-                ? "bg-primary text-primary-foreground shadow-md scale-[1.02]"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+            onClick={() => setTripType("multi-city")}
+            className={`text-sm font-medium transition-colors ${
+              tripType === "multi-city" ? "text-primary underline" : "text-primary/70 hover:text-primary hover:underline"
             }`}
           >
-            {t === "one-way" ? "One Way" : t === "round" ? "Round Trip" : "Multi City"}
+            Multi-City Flights
           </button>
-        ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-foreground">Cabin Class:</span>
+          <select
+            value={cabinClass}
+            onChange={(e) => setCabinClass(e.target.value)}
+            className="text-sm border border-border rounded-md px-2 py-1.5 bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            {CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
       </div>
 
       {tripType === "multi-city" ? (
@@ -186,149 +217,131 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         </div>
       ) : (
         /* One-way / Round trip */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="relative">
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">From</label>
-            <AirportAutocomplete
-              value={from}
-              onChange={(val) => setFrom(val)}
-              placeholder="Departure city or airport"
-              icon="departure"
-              hasError={!!errors.from}
-            />
-            {errors.from && <p className="text-destructive text-xs mt-1">{errors.from}</p>}
+        <div className="flex flex-col md:flex-row items-stretch border border-border rounded-lg overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border">
+          <div className="relative flex-1 min-w-0">
+            <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Depart from*</label>
+            <div className="pt-5 pb-1 px-0">
+              <AirportAutocomplete
+                value={from}
+                onChange={(val) => setFrom(val)}
+                placeholder="Departure city or airport"
+                icon="departure"
+                hasError={!!errors.from}
+                compact
+              />
+            </div>
+            {errors.from && <p className="text-destructive text-xs px-3 pb-1">{errors.from}</p>}
           </div>
 
-          <div className="relative">
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">To</label>
-            <button
-              type="button"
-              onClick={swapCities}
-              className="absolute -left-4 top-[2.1rem] z-20 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-sm hover:scale-110 transition-transform hidden md:flex"
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5" />
-            </button>
-            <AirportAutocomplete
-              value={to}
-              onChange={(val) => setTo(val)}
-              placeholder="Arrival city or airport"
-              icon="arrival"
-              hasError={!!errors.to}
-            />
-            {errors.to && <p className="text-destructive text-xs mt-1">{errors.to}</p>}
+          <button
+            type="button"
+            onClick={swapCities}
+            className="absolute left-[calc(25%-14px)] top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-muted border border-border text-muted-foreground flex items-center justify-center hover:bg-primary hover:text-primary-foreground hover:scale-110 transition-all hidden md:flex"
+            style={{ position: 'absolute' }}
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+          </button>
+
+          <div className="relative flex-1 min-w-0">
+            <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Arrive at*</label>
+            <div className="pt-5 pb-1 px-0">
+              <AirportAutocomplete
+                value={to}
+                onChange={(val) => setTo(val)}
+                placeholder="Arrival city or airport"
+                icon="arrival"
+                hasError={!!errors.to}
+                compact
+              />
+            </div>
+            {errors.to && <p className="text-destructive text-xs px-3 pb-1">{errors.to}</p>}
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">
-              {tripType === "round" ? "Departure" : "Date"}
-            </label>
-            <FlatpickrInput
-              value={departure}
-              onChange={(val) => {
-                setDeparture(val);
-                if (returnDate && val && returnDate <= val) setReturnDate("");
-              }}
-              minDate="today"
-              placeholder="Departure date"
-              hasError={!!errors.departure}
-            />
-            {errors.departure && <p className="text-destructive text-xs mt-1">{errors.departure}</p>}
+          <div className="relative flex-1 min-w-0">
+            <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Departure Date*</label>
+            <div className="pt-5 pb-1 px-3">
+              <FlatpickrInput
+                value={departure}
+                onChange={(val) => {
+                  setDeparture(val);
+                  if (returnDate && val && returnDate <= val) setReturnDate("");
+                }}
+                minDate="today"
+                placeholder="Select date"
+                hasError={!!errors.departure}
+                compact
+              />
+            </div>
+            {errors.departure && <p className="text-destructive text-xs px-3 pb-1">{errors.departure}</p>}
           </div>
 
           {tripType === "round" && (
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Return</label>
-              <FlatpickrInput
-                key={departure}
-                value={returnDate}
-                onChange={setReturnDate}
-                minDate={returnMinDate}
-                placeholder="Return date"
-                hasError={!!errors.returnDate}
-              />
-              {errors.returnDate && <p className="text-destructive text-xs mt-1">{errors.returnDate}</p>}
+            <div className="relative flex-1 min-w-0">
+              <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Return Date</label>
+              <div className="pt-5 pb-1 px-3">
+                <FlatpickrInput
+                  key={departure}
+                  value={returnDate}
+                  onChange={setReturnDate}
+                  minDate={returnMinDate}
+                  placeholder="Select date"
+                  hasError={!!errors.returnDate}
+                  compact
+                />
+              </div>
+              {errors.returnDate && <p className="text-destructive text-xs px-3 pb-1">{errors.returnDate}</p>}
             </div>
           )}
+
+          {/* Passengers inline */}
+          <div className="relative flex-shrink-0 w-full md:w-[140px]">
+            <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Passengers</label>
+            <button
+              type="button"
+              onClick={() => setShowPassengers(!showPassengers)}
+              className="w-full pt-5 pb-2 px-3 text-left text-sm text-foreground flex items-center justify-between bg-transparent hover:bg-muted/30 transition-colors"
+            >
+              <span>{totalPassengers} Passenger{totalPassengers !== 1 ? "s" : ""}</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showPassengers ? "rotate-180" : ""}`} />
+            </button>
+
+            {showPassengers && (
+              <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg p-4 z-30 min-w-[220px]">
+                {[
+                  { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
+                  { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
+                  { label: "Infants", sub: "Under 2", val: infants, set: setInfants, min: 0 },
+                ].map(({ label, sub, val, set, min }) => (
+                  <div key={label} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
+                    <div>
+                      <p className="text-sm font-medium text-foreground">{label}</p>
+                      <p className="text-xs text-muted-foreground">{sub}</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={() => set(Math.max(min, val - 1))} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40" disabled={val <= min}>−</button>
+                      <span className="w-5 text-center text-sm font-semibold">{val}</span>
+                      <button type="button" onClick={() => set(val + 1)} className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors">+</button>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" onClick={() => setShowPassengers(false)} className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium">Done</button>
+              </div>
+            )}
+          </div>
+
+          {/* Search button inline */}
+          <div className="flex-shrink-0 w-full md:w-auto flex items-stretch">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full md:w-auto px-6 font-semibold text-sm bg-cta-gradient text-cta-foreground hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 whitespace-nowrap"
+            >
+              <Search className="w-4 h-4" />
+              {loading ? "Submitting..." : "Search Flights"}
+            </button>
+          </div>
         </div>
       )}
-
-      {/* Row 2: Passengers + Class + Search */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-        <div className="relative">
-          <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Passengers</label>
-          <button
-            type="button"
-            onClick={() => setShowPassengers(!showPassengers)}
-            className="form-input text-left flex items-center justify-between"
-          >
-            <span className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-muted-foreground" />
-              {totalPassengers} Traveller{totalPassengers !== 1 ? "s" : ""}
-            </span>
-            <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${showPassengers ? "rotate-180" : ""}`} />
-          </button>
-
-          {showPassengers && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg p-4 z-20">
-              {[
-                { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
-                { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
-                { label: "Infants", sub: "Under 2", val: infants, set: setInfants, min: 0 },
-              ].map(({ label, sub, val, set, min }) => (
-                <div key={label} className="flex items-center justify-between py-2.5 border-b border-border last:border-0">
-                  <div>
-                    <p className="text-sm font-medium text-foreground">{label}</p>
-                    <p className="text-xs text-muted-foreground">{sub}</p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => set(Math.max(min, val - 1))}
-                      className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-                      disabled={val <= min}
-                    >−</button>
-                    <span className="w-5 text-center text-sm font-semibold">{val}</span>
-                    <button
-                      type="button"
-                      onClick={() => set(val + 1)}
-                      className="w-7 h-7 rounded-full border border-border flex items-center justify-center text-foreground hover:bg-muted transition-colors"
-                    >+</button>
-                  </div>
-                </div>
-              ))}
-              <button
-                type="button"
-                onClick={() => setShowPassengers(false)}
-                className="mt-3 w-full py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium"
-              >
-                Done
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div>
-          <label className="block text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Cabin Class</label>
-          <select
-            value={cabinClass}
-            onChange={(e) => setCabinClass(e.target.value)}
-            className="form-input appearance-none"
-          >
-            {CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </div>
-
-        <div className="flex items-end">
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl font-display font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-[1.02] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70"
-          >
-            <Search className="w-4 h-4" />
-            {loading ? "Submitting..." : "Search Flights"}
-          </button>
-        </div>
-      </div>
     </form>
   );
 }

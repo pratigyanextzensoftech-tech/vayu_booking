@@ -8,6 +8,7 @@ interface AirportAutocompleteProps {
   placeholder?: string;
   icon?: "departure" | "arrival";
   hasError?: boolean;
+  compact?: boolean;
 }
 
 export default function AirportAutocomplete({
@@ -16,6 +17,7 @@ export default function AirportAutocomplete({
   placeholder = "Search airport or city",
   icon = "departure",
   hasError = false,
+  compact = false,
 }: AirportAutocompleteProps) {
   const [query, setQuery] = useState(value);
   const [open, setOpen] = useState(false);
@@ -115,7 +117,7 @@ export default function AirportAutocomplete({
         onFocus={() => { if (query.length >= 1) setOpen(true); }}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className={`form-input pl-10 ${hasError ? "border-destructive" : ""}`}
+        className={`${compact ? "w-full border-0 rounded-none bg-transparent px-3 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0" : "form-input"} pl-10 ${hasError ? "border-destructive" : ""}`}
         autoComplete="off"
       />
 

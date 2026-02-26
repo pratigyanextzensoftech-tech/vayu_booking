@@ -12,6 +12,7 @@ interface FlatpickrInputProps {
   className?: string;
   hasError?: boolean;
   disabled?: boolean;
+  compact?: boolean;
 }
 
 export default function FlatpickrInput({
@@ -23,6 +24,7 @@ export default function FlatpickrInput({
   className = "",
   hasError = false,
   disabled = false,
+  compact = false,
 }: FlatpickrInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const fpRef = useRef<flatpickr.Instance | null>(null);
@@ -83,7 +85,7 @@ export default function FlatpickrInput({
         type="text"
         placeholder={placeholder}
         disabled={disabled}
-        className={`form-input pl-10 cursor-pointer ${hasError ? "border-destructive" : ""} ${className}`}
+        className={`${compact ? "w-full border-0 rounded-none bg-transparent px-0 py-1 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0" : "form-input"} pl-10 cursor-pointer ${hasError ? "border-destructive" : ""} ${className}`}
         readOnly
       />
     </div>
