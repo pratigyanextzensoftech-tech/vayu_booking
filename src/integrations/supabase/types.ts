@@ -265,8 +265,12 @@ export type Database = {
           content: Json | null
           created_at: string
           id: string
+          image: string | null
           meta_description: string | null
+          meta_keyword: string | null
           meta_title: string | null
+          module: string
+          og_image: string | null
           slug: string
           status: string
           title: string
@@ -277,8 +281,12 @@ export type Database = {
           content?: Json | null
           created_at?: string
           id?: string
+          image?: string | null
           meta_description?: string | null
+          meta_keyword?: string | null
           meta_title?: string | null
+          module?: string
+          og_image?: string | null
           slug: string
           status?: string
           title: string
@@ -289,8 +297,12 @@ export type Database = {
           content?: Json | null
           created_at?: string
           id?: string
+          image?: string | null
           meta_description?: string | null
+          meta_keyword?: string | null
           meta_title?: string | null
+          module?: string
+          og_image?: string | null
           slug?: string
           status?: string
           title?: string
