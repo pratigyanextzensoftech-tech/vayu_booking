@@ -54,7 +54,7 @@ export default function Home() {
       description="Search and book cheap flights to USA & Canada online. Compare live fares from 200+ airlines, get the best deals, and book instantly. 24/7 expert support."
     >
       {/* ═══════════════ HERO WITH SLIDER ═══════════════ */}
-      <section className="relative min-h-[95vh] flex items-center overflow-hidden">
+      <section className="relative min-h-[95vh] flex items-center overflow-x-hidden overflow-y-visible">
         <HeroSlider />
 
         <div className="relative z-20 container-site w-full pt-32 pb-16">
@@ -75,7 +75,7 @@ export default function Home() {
 
           {/* Premium floating search card */}
           <div
-            className="bg-white rounded-[20px] p-6 md:p-8 max-w-[1100px] mx-auto animate-fade-in-up delay-200"
+            className="bg-white rounded-[20px] p-6 md:p-8 max-w-[1100px] mx-auto animate-fade-in-up delay-200 relative z-30 overflow-visible"
             style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
           >
             <FlightSearchForm />
