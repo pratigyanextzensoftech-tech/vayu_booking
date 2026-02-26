@@ -92,7 +92,7 @@ export default function AdminLayout() {
   };
 
   const toggleMenu = (label: string) => {
-    setOpenMenus(prev => prev.includes(label) ? prev.filter(l => l !== label) : [...prev, label]);
+    setOpenMenus(prev => prev.includes(label) ? [] : [label]);
   };
 
   return (
