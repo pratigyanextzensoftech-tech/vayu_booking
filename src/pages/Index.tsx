@@ -54,36 +54,40 @@ export default function Home() {
       description="Search and book cheap flights to USA & Canada online. Compare live fares from 200+ airlines, get the best deals, and book instantly. 24/7 expert support."
     >
       {/* ═══════════════ HERO WITH SLIDER ═══════════════ */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden">
+      <section className="relative min-h-[95vh] flex items-center overflow-hidden">
         <HeroSlider />
 
-        <div className="relative z-20 container-site w-full pt-28 pb-12">
-          <div className="max-w-3xl mx-auto text-center mb-8 animate-fade-in-up">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cta/20 border border-cta/30 mb-5">
+        <div className="relative z-20 container-site w-full pt-32 pb-16">
+          <div className="max-w-3xl mx-auto text-center mb-10 animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm mb-6">
               <Plane className="w-3.5 h-3.5 text-cta" />
-              <span className="text-cta text-sm font-semibold">Trusted by 50,000+ Travelers</span>
+              <span className="text-white text-sm font-semibold">Trusted by 50,000+ Travelers</span>
             </div>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-card leading-tight mb-4">
+            <h1 className="font-display text-4xl md:text-5xl lg:text-[56px] font-extrabold text-white leading-[1.1] mb-5 drop-shadow-lg">
               Book Flights to USA & Canada
               <br />
               <span className="text-cta">at Unbeatable Prices</span>
             </h1>
-            <p className="text-card/80 text-lg md:text-xl max-w-2xl mx-auto">
+            <p className="text-white/85 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
               Compare live fares from global airlines & book instantly. Best deals on international flights guaranteed.
             </p>
           </div>
 
-          <div className="glass-card rounded-2xl p-6 md:p-8 shadow-lg max-w-5xl mx-auto animate-fade-in-up delay-200">
+          {/* Premium floating search card */}
+          <div
+            className="bg-white rounded-[20px] p-6 md:p-8 max-w-[1100px] mx-auto animate-fade-in-up delay-200"
+            style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
+          >
             <FlightSearchForm />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 mt-8 animate-fade-in-up delay-300">
+          <div className="flex flex-wrap items-center justify-center gap-8 mt-8 animate-fade-in-up delay-300">
             {[
               { icon: Shield, text: "Secure Payments" },
               { icon: CheckCircle, text: "Verified Airlines" },
               { icon: Headphones, text: "24/7 Support" },
             ].map(({ icon: Icon, text }) => (
-              <div key={text} className="flex items-center gap-2 text-card/70 text-sm">
+              <div key={text} className="flex items-center gap-2 text-white/70 text-sm">
                 <Icon className="w-4 h-4" />
                 <span>{text}</span>
               </div>

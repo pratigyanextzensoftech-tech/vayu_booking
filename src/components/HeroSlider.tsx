@@ -43,7 +43,7 @@ export default function HeroSlider() {
       </Swiper>
       {/* Dark overlay for readability */}
       <div className="absolute inset-0 z-10" style={{
-        background: "linear-gradient(to bottom, rgba(10,24,60,0.65) 0%, rgba(10,24,60,0.45) 40%, rgba(10,24,60,0.8) 100%)"
+        background: "linear-gradient(to bottom, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.75) 100%)"
       }} />
     </div>
   );
