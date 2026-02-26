@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ArrowLeftRight, Users, ChevronDown } from "lucide-react";
+import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import FlatpickrInput from "@/components/FlatpickrInput";
 import AirportAutocomplete from "@/components/AirportAutocomplete";
@@ -11,6 +11,7 @@ interface FlightSearchFormProps {
 }
 
 export default function FlightSearchForm({ compact = false }: FlightSearchFormProps) {
+  const [activeTab, setActiveTab] = useState<"flights" | "hotels">("flights");
   const [tripType, setTripType] = useState<"one-way" | "round" | "multi-city">("round");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -115,7 +116,36 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full">
+    <div className="w-full">
+      {/* Flights / Hotels tabs */}
+      <div className="flex items-stretch mb-0">
+        <button
+          type="button"
+          onClick={() => setActiveTab("flights")}
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-t-xl transition-colors ${
+            activeTab === "flights"
+              ? "bg-primary text-primary-foreground"
+              : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
+          }`}
+        >
+          <Plane className="w-4 h-4" />
+          Flights
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("hotels")}
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-bold rounded-t-xl transition-colors ${
+            activeTab === "hotels"
+              ? "bg-primary text-primary-foreground"
+              : "bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80"
+          }`}
+        >
+          <Hotel className="w-4 h-4" />
+          Hotels
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="w-full">
       {/* Trip type radio + cabin class row */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-4">
@@ -331,5 +361,6 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         </div>
       )}
     </form>
+    </div>
   );
 }
