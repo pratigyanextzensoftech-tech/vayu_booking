@@ -25,7 +25,9 @@ import AdminLeads from "./pages/admin/Leads";
 import AdminSignatureForms from "./pages/admin/SignatureForms";
 import AdminPages from "./pages/admin/Pages";
 import AdminBlogs from "./pages/admin/Blogs";
-import AdminCategories from "./pages/admin/Categories";
+import AddBlog from "./pages/admin/AddBlog";
+import BlogCategories from "./pages/admin/BlogCategories";
+import AddBlogCategory from "./pages/admin/AddBlogCategory";
 import AdminMenus from "./pages/admin/Menus";
 import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
@@ -60,7 +62,9 @@ const App = () => (
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="pages" element={<AdminPages />} />
               <Route path="blogs" element={<AdminBlogs />} />
-              <Route path="categories" element={<AdminCategories />} />
+              <Route path="blogs/add" element={<AddBlog />} />
+              <Route path="blog-categories" element={<BlogCategories />} />
+              <Route path="blog-categories/add" element={<AddBlogCategory />} />
               <Route path="menus" element={<AdminMenus />} />
               <Route path="leads" element={<AdminLeads />} />
               <Route path="signatures" element={<AdminSignatureForms />} />
