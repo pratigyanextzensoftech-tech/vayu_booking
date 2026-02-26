@@ -265,7 +265,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
               <ChevronDown className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showPassengers ? "rotate-180" : ""}`} />
             </button>
             {showPassengers && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg p-4 z-30 min-w-[220px]">
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-border rounded-xl shadow-lg p-4 z-50 min-w-[220px]">
                 {[
                   { label: "Adults", sub: "12+ years", val: adults, set: setAdults, min: 1 },
                   { label: "Children", sub: "2–11 years", val: children, set: setChildren, min: 0 },
