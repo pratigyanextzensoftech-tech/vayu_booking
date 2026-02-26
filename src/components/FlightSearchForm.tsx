@@ -157,7 +157,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
       </div>
 
       {activeTab === "flights" ? (
-        <form onSubmit={handleSubmit} className="w-full">
+        <form onSubmit={handleSubmit} className="w-full bg-white  p-4">
           {/* Trip type radio + cabin class row */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-4">
