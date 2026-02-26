@@ -28,6 +28,8 @@ export default function PhoneInput({ value, onChange, onValidityChange, hasError
           formatOnDisplay: true,
           nationalMode: false,
           countrySearch: true,
+          dropdownContainer: document.body,
+          useFullscreenPopup: false,
         }}
         inputProps={{
           name: "phone",
