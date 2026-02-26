@@ -196,8 +196,10 @@
 
   /* Form input focus ring */
   .form-input {
-    @apply w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground transition-all duration-200;
+    @apply w-full rounded-xl border border-border bg-card px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-all duration-200;
     @apply focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary;
+    @apply hover:border-primary/50;
+    min-height: 52px;
   }
 
   /* Badges */
