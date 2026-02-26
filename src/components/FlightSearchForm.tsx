@@ -509,7 +509,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
+              className="self-stretch min-h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Flights"}
@@ -701,7 +701,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
+              className="self-stretch min-h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Hotels"}
