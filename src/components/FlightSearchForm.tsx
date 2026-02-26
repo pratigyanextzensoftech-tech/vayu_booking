@@ -494,28 +494,22 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
             </>
           )}
           {/* Contact Fields + Search */}
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
-            <div>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
-                <User className="w-4 h-4 text-primary shrink-0" />
-                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Enter your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-stretch">
+            <div className={`relative flex items-center gap-2 border rounded-xl px-3 bg-white transition-all min-h-[60px] ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <User className="w-4 h-4 text-primary shrink-0" />
+              <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Enter your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none py-4" />
             </div>
-            <div>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
-                <Mail className="w-4 h-4 text-primary shrink-0" />
-                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Enter your email address" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
-              </div>
+            <div className={`relative flex items-center gap-2 border rounded-xl px-3 bg-white transition-all min-h-[60px] ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <Mail className="w-4 h-4 text-primary shrink-0" />
+              <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Enter your email address" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none py-4" />
             </div>
-            <div>
-              <div className={`flex items-center border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
-                <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
-              </div>
+            <div className={`relative flex items-center border rounded-xl px-3 bg-white transition-all min-h-[60px] ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
+              className="min-h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Flights"}
@@ -692,28 +686,22 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
           )}
 
           {/* Contact Fields + Search */}
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-end">
-            <div>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
-                <User className="w-4 h-4 text-primary shrink-0" />
-                <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Enter your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 mt-4 items-stretch">
+            <div className={`relative flex items-center gap-2 border rounded-xl px-3 bg-white transition-all min-h-[60px] ${errors.contactName ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <User className="w-4 h-4 text-primary shrink-0" />
+              <input type="text" value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Enter your full name" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none py-4" />
             </div>
-            <div>
-              <div className={`flex items-center gap-2 border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
-                <Mail className="w-4 h-4 text-primary shrink-0" />
-                <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Enter your email address" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none" />
-              </div>
+            <div className={`relative flex items-center gap-2 border rounded-xl px-3 bg-white transition-all min-h-[60px] ${errors.contactEmail ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <Mail className="w-4 h-4 text-primary shrink-0" />
+              <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} placeholder="Enter your email address" className="w-full h-full bg-transparent text-sm text-foreground focus:outline-none py-4" />
             </div>
-            <div>
-              <div className={`flex items-center border rounded-xl px-3 h-[60px] bg-white transition-all ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
-                <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
-              </div>
+            <div className={`relative flex items-center border rounded-xl px-3 bg-white transition-all min-h-[60px] ${errors.contactPhone ? "border-destructive" : "border-border hover:border-primary/50 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/30"}`}>
+              <PhoneInput value={contactPhone} onChange={setContactPhone} onValidityChange={setPhoneValid} hasError={!!errors.contactPhone} />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
+              className="min-h-[60px] px-8 font-semibold text-sm bg-cta-gradient text-cta-foreground rounded-xl hover:opacity-90 hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-70 shadow-lg whitespace-nowrap"
             >
               <Search className="w-4 h-4" />
               {loading ? "Submitting..." : "Search Hotels"}
