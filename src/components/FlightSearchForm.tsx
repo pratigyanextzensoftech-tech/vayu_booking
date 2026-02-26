@@ -19,6 +19,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const [to, setTo] = useState("");
   const [departure, setDeparture] = useState("");
   const [returnDate, setReturnDate] = useState("");
+  const [dateRange, setDateRange] = useState("");
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
   const [infants, setInfants] = useState(0);
@@ -67,8 +68,11 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
       if (!from) e.from = "Please select departure city";
       if (!to) e.to = "Please select destination city";
       if (from === to && from) e.to = "Origin and destination must differ";
-      if (!departure) e.departure = "Please select departure date";
-      if (tripType === "round" && !returnDate) e.returnDate = "Please select return date";
+      if (tripType === "round") {
+        if (!dateRange || !dateRange.includes(" to ")) e.dateRange = "Please select departure and return dates";
+      } else {
+        if (!departure) e.departure = "Please select departure date";
+      }
     }
     const contactErrors = validateContact();
     Object.assign(e, contactErrors);
@@ -106,6 +110,13 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         message: multiLegs.map((l, i) => `Leg ${i + 1}: ${l.from} → ${l.to} on ${l.date}`).join(" | "),
       });
     } else {
+      let depDate = departure;
+      let retDate: string | null = null;
+      if (tripType === "round" && dateRange.includes(" to ")) {
+        const [start, end] = dateRange.split(" to ");
+        depDate = start;
+        retDate = end;
+      }
       await submit({
         type: "flight",
         name: contactName.trim(),
@@ -114,8 +125,8 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
         trip_type: tripType,
         from_city: from,
         to_city: to,
-        departure_date: departure,
-        return_date: returnDate || null,
+        departure_date: depDate,
+        return_date: retDate,
         adults,
         children,
         infants,
@@ -345,43 +356,36 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
 
               <div className="relative flex-1 min-w-0">
                 <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">
-                  Departure Date*
+                  {tripType === "round" ? "Departure – Return*" : "Departure Date*"}
                 </label>
                 <div className="pt-5 pb-1 px-3">
-                  <FlatpickrInput
-                    value={departure}
-                    onChange={(val) => {
-                      setDeparture(val);
-                      if (returnDate && val && returnDate <= val) setReturnDate("");
-                    }}
-                    minDate="today"
-                    placeholder="Select date"
-                    hasError={!!errors.departure}
-                    compact
-                  />
-                </div>
-                {errors.departure && <p className="text-destructive text-xs px-3 pb-1">{errors.departure}</p>}
-              </div>
-
-              {tripType === "round" && (
-                <div className="relative flex-1 min-w-0">
-                  <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">
-                    Return Date
-                  </label>
-                  <div className="pt-5 pb-1 px-3">
+                  {tripType === "round" ? (
                     <FlatpickrInput
-                      key={departure}
-                      value={returnDate}
-                      onChange={setReturnDate}
-                      minDate={returnMinDate}
-                      placeholder="Select date"
-                      hasError={!!errors.returnDate}
+                      key="range"
+                      value={dateRange}
+                      onChange={setDateRange}
+                      minDate="today"
+                      mode="range"
+                      placeholder="Select dates"
+                      hasError={!!errors.dateRange}
                       compact
                     />
-                  </div>
-                  {errors.returnDate && <p className="text-destructive text-xs px-3 pb-1">{errors.returnDate}</p>}
+                  ) : (
+                    <FlatpickrInput
+                      key="single"
+                      value={departure}
+                      onChange={setDeparture}
+                      minDate="today"
+                      mode="single"
+                      placeholder="Select date"
+                      hasError={!!errors.departure}
+                      compact
+                    />
+                  )}
                 </div>
-              )}
+                {errors.dateRange && <p className="text-destructive text-xs px-3 pb-1">{errors.dateRange}</p>}
+                {errors.departure && <p className="text-destructive text-xs px-3 pb-1">{errors.departure}</p>}
+              </div>
 
               <div className="relative flex-shrink-0 w-full md:w-[140px]">
                 <label className="absolute top-1.5 left-3 text-[11px] font-medium text-primary z-10">Passengers</label>
