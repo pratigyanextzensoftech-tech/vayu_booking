@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, User, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
+import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
 
 type Blog = {
   id: string;
@@ -70,7 +71,7 @@ export default function BlogDetail() {
         return;
       }
 
-      const content = typeof data.content === "string" ? data.content : "";
+      const content = data.long_description || data.short_description || "";
       setBlog({ ...data, content });
 
       // Parallel fetches
@@ -182,7 +183,7 @@ export default function BlogDetail() {
                   prose-a:text-primary prose-a:no-underline hover:prose-a:underline
                   prose-img:rounded-xl prose-img:shadow-md
                   prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1"
-                dangerouslySetInnerHTML={{ __html: blog.long_description || blog.content }}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.long_description || blog.content) }}
               />
             </div>
 
@@ -268,7 +269,7 @@ export default function BlogDetail() {
                         {post.title}
                       </h3>
                       {post.short_description && (
-                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{post.short_description}</p>
+                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{stripHtml(post.short_description, 150)}</p>
                       )}
                     </CardContent>
                   </Card>

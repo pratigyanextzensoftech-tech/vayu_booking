@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tag, ExternalLink, Copy, Check, Flame } from "lucide-react";
+import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
 
 type Offer = {
   id: string;
@@ -177,7 +178,7 @@ export default function OfferDetail() {
                     prose-p:text-foreground/85 prose-p:leading-relaxed
                     prose-a:text-primary prose-a:no-underline hover:prose-a:underline
                     prose-img:rounded-xl prose-img:shadow-md"
-                  dangerouslySetInnerHTML={{ __html: offer.long_description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(offer.long_description) }}
                 />
               </div>
             )}
