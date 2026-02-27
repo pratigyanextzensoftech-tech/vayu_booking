@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
+import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Youtube, Linkedin, MessageCircle, type LucideIcon } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
@@ -48,11 +48,13 @@ function buildLinks(
   }));
 }
 
-const socialLinks = [
-  { icon: Facebook, href: "#", label: "Facebook" },
-  { icon: Twitter, href: "#", label: "Twitter" },
-  { icon: Instagram, href: "#", label: "Instagram" },
-  { icon: Youtube, href: "#", label: "Youtube" },
+const SOCIAL_CONFIG: { key: string; icon: LucideIcon; label: string }[] = [
+  { key: "social_facebook", icon: Facebook, label: "Facebook" },
+  { key: "social_instagram", icon: Instagram, label: "Instagram" },
+  { key: "social_twitter", icon: Twitter, label: "Twitter" },
+  { key: "social_linkedin", icon: Linkedin, label: "LinkedIn" },
+  { key: "social_youtube", icon: Youtube, label: "YouTube" },
+  { key: "social_whatsapp", icon: MessageCircle, label: "WhatsApp" },
 ];
 
 export default function Footer() {
@@ -63,6 +65,10 @@ export default function Footer() {
   const contactAddress =
     settings.contact_address ||
     "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
+
+  const socialLinks = SOCIAL_CONFIG.filter(
+    (s) => settings[s.key + "_enabled"] !== "false" && settings[s.key]
+  ).map((s) => ({ icon: s.icon, href: settings[s.key], label: s.label }));
 
   const quickLinks = buildLinks(getMenuByLocation("footer"), getTopItems, defaultQuickLinks, true);
   const supportLinks = buildLinks(getMenuByLocation("footer_support"), getTopItems, defaultSupportLinks);
