@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { Plus, Edit, Trash2, Globe, FileText, Upload, X } from "lucide-react";
+import { Plus, Edit, Trash2, Globe, FileText, Upload, X, ExternalLink } from "lucide-react";
 import Swal from "sweetalert2";
 import JoditEditor from "jodit-react";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
@@ -184,6 +184,9 @@ export default function Blogs() {
     )},
     { key: "actions", label: "Actions", render: (b) => (
       <div className="flex items-center justify-end gap-2">
+        {(b.status === "active" || b.status === "published") && (
+          <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
+        )}
         <button onClick={() => setEditingBlog(b)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"><Edit className="w-4 h-4" /></button>
         <button onClick={() => handleDelete(b.id)} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="w-4 h-4" /></button>
       </div>

@@ -14,7 +14,7 @@ type MenuItem = {
   icon: any;
   path: string;
   permission: string;
-  children?: { label: string; icon: any; path: string }[];
+  children?: { label: string; icon: any; path: string; permission: string }[];
 };
 
 const menuItems: MenuItem[] = [
@@ -22,44 +22,44 @@ const menuItems: MenuItem[] = [
   {
     label: "Manage Page", icon: FileText, path: "/admin/pages", permission: "pages",
     children: [
-      { label: "All Page List", icon: List, path: "/admin/pages" },
-      { label: "Add New Page", icon: PlusCircle, path: "/admin/pages/add" },
+      { label: "All Page List", icon: List, path: "/admin/pages", permission: "pages.list" },
+      { label: "Add New Page", icon: PlusCircle, path: "/admin/pages/add", permission: "pages.add" },
     ],
   },
   {
     label: "Manage Blog", icon: PenLine, path: "/admin/blogs", permission: "blogs",
     children: [
-      { label: "Blog List", icon: List, path: "/admin/blogs" },
-      { label: "Add Blog", icon: PlusCircle, path: "/admin/blogs/add" },
-      { label: "Blog Sub Category List", icon: Tag, path: "/admin/blog-sub-categories" },
-      { label: "Add Blog Sub Category", icon: PlusCircle, path: "/admin/blog-sub-categories/add" },
-      { label: "Blog Category List", icon: Tag, path: "/admin/blog-categories" },
-      { label: "Add Blog Category", icon: PlusCircle, path: "/admin/blog-categories/add" },
+      { label: "Blog List", icon: List, path: "/admin/blogs", permission: "blogs.list" },
+      { label: "Add Blog", icon: PlusCircle, path: "/admin/blogs/add", permission: "blogs.add" },
+      { label: "Blog Sub Category List", icon: Tag, path: "/admin/blog-sub-categories", permission: "blogs.sub_categories" },
+      { label: "Add Blog Sub Category", icon: PlusCircle, path: "/admin/blog-sub-categories/add", permission: "blogs.sub_categories.add" },
+      { label: "Blog Category List", icon: Tag, path: "/admin/blog-categories", permission: "blogs.categories" },
+      { label: "Add Blog Category", icon: PlusCircle, path: "/admin/blog-categories/add", permission: "blogs.categories.add" },
     ],
   },
   {
-    label: "Manage Offer", icon: Gift, path: "/admin/offers", permission: "blogs",
+    label: "Manage Offer", icon: Gift, path: "/admin/offers", permission: "offers",
     children: [
-      { label: "Offer List", icon: List, path: "/admin/offers" },
-      { label: "Add New Offer", icon: PlusCircle, path: "/admin/offers/add" },
-      { label: "Offer Category List", icon: Tag, path: "/admin/offer-categories" },
-      { label: "Add Offer Category", icon: PlusCircle, path: "/admin/offer-categories/add" },
+      { label: "Offer List", icon: List, path: "/admin/offers", permission: "offers.list" },
+      { label: "Add New Offer", icon: PlusCircle, path: "/admin/offers/add", permission: "offers.add" },
+      { label: "Offer Category List", icon: Tag, path: "/admin/offer-categories", permission: "offers.categories" },
+      { label: "Add Offer Category", icon: PlusCircle, path: "/admin/offer-categories/add", permission: "offers.categories.add" },
     ],
   },
   {
-    label: "Manage Testimonial", icon: MessageCircle, path: "/admin/testimonials", permission: "blogs",
+    label: "Manage Testimonial", icon: MessageCircle, path: "/admin/testimonials", permission: "testimonials",
     children: [
-      { label: "Testimonial List", icon: List, path: "/admin/testimonials" },
-      { label: "Add Testimonial", icon: PlusCircle, path: "/admin/testimonials/add" },
+      { label: "Testimonial List", icon: List, path: "/admin/testimonials", permission: "testimonials.list" },
+      { label: "Add Testimonial", icon: PlusCircle, path: "/admin/testimonials/add", permission: "testimonials.add" },
     ],
   },
   {
     label: "Manage Menu", icon: MenuIcon, path: "/admin/menus", permission: "menus",
     children: [
-      { label: "Menu List", icon: List, path: "/admin/menus" },
-      { label: "Permissions", icon: Shield, path: "/admin/permissions" },
+      { label: "Menu List", icon: List, path: "/admin/menus", permission: "menus" },
     ],
   },
+  { label: "Permissions", icon: Shield, path: "/admin/permissions", permission: "permissions" },
   { label: "Leads", icon: MessageSquare, path: "/admin/leads", permission: "leads" },
   { label: "Signature Forms", icon: FileSignature, path: "/admin/signatures", permission: "signatures" },
   { label: "Users", icon: Users, path: "/admin/users", permission: "users" },
@@ -79,7 +79,12 @@ export default function AdminLayout() {
     navigate("/admin/login");
   };
 
-  const visibleItems = menuItems.filter(item => hasPermission(item.permission));
+  const visibleItems = menuItems
+    .filter(item => hasPermission(item.permission))
+    .map(item => ({
+      ...item,
+      children: item.children?.filter(child => hasPermission(child.permission)),
+    }));
 
   const isActive = (path: string) => {
     if (path === "/admin") return location.pathname === "/admin" || location.pathname === "/admin/dashboard";

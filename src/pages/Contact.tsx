@@ -1,8 +1,15 @@
 import Layout from "@/components/Layout";
 import ContactForm from "@/components/ContactForm";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { useSettings } from "@/hooks/useSettings";
 
 export default function ContactPage() {
+  const { settings } = useSettings();
+  const contactPhone = settings.contact_phone || "+91 12345 67890";
+  const contactEmail = settings.contact_email || "info@vayubooking.com";
+  const contactAddress = settings.contact_address || "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
+  const businessHours = settings.business_hours || "Mon–Sat: 9:00 AM – 7:00 PM\nSun: 10:00 AM – 4:00 PM";
+
   return (
     <Layout
       title="Contact Us | Vayu Travels"
@@ -33,22 +40,22 @@ export default function ContactPage() {
                     {
                       icon: MapPin,
                       label: "Office Address",
-                      content: "123, Travel Tower, Connaught Place,\nNew Delhi - 110001, India",
+                      content: contactAddress,
                     },
                     {
                       icon: Phone,
                       label: "Phone",
-                      content: "+91 12345 67890\n+91 98765 43210",
+                      content: contactPhone,
                     },
                     {
                       icon: Mail,
                       label: "Email",
-                      content: "info@vayutravels.in\nsupport@vayutravels.in",
+                      content: contactEmail,
                     },
                     {
                       icon: Clock,
                       label: "Business Hours",
-                      content: "Mon–Sat: 9:00 AM – 7:00 PM\nSun: 10:00 AM – 4:00 PM",
+                      content: businessHours,
                     },
                   ].map(({ icon: Icon, label, content }) => (
                     <div key={label} className="flex gap-4">
