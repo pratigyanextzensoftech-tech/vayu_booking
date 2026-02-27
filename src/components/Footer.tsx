@@ -106,10 +106,18 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-            <div className="p-4 rounded-xl bg-white/10 border border-white/20">
-              <p className="text-xs text-white/60 mb-1">IATA Accredited</p>
-              <p className="text-sm font-semibold text-white">License No: IATA-2015-IN</p>
-            </div>
+            {settings.iata_code && (
+              <div className="p-4 rounded-xl bg-white/10 border border-white/20">
+                <p className="text-xs text-white/60 mb-1">IATA Accredited</p>
+                {settings.iata_url ? (
+                  <a href={settings.iata_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-white hover:underline">
+                    License No: {settings.iata_code}
+                  </a>
+                ) : (
+                  <p className="text-sm font-semibold text-white">License No: {settings.iata_code}</p>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Contact */}
