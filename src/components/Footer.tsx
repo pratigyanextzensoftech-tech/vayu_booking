@@ -92,7 +92,7 @@ function FooterLinkColumn({ title, links, colSpan = "lg:col-span-2" }: { title: 
       </div>
       {/* Mobile: collapsible */}
       <div className="md:hidden border-b border-white/10">
-        <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-4">
+        <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-2.5">
           <h4 className="font-display font-bold text-white text-[15px] relative inline-block">
             {title}
             <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
