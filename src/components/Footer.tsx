@@ -152,7 +152,7 @@ export default function Footer() {
           </div>
 
           {/* Support */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-3">
             <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
               Support
               <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
@@ -181,7 +181,7 @@ export default function Footer() {
           </div>
 
           {/* Important Links */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
               Important Links
               <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
