@@ -89,43 +89,31 @@ export default function Footer() {
               Making dreams a reality since 2015.
             </p>
 
-            {/* Social Icons */}
-            <div className="flex items-center gap-2.5 mb-6">
-              {socialLinks.map(({ icon: Icon, href, label }, i) => (
-                <a
-                  key={i}
-                  href={href}
-                  aria-label={label}
-                  className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white hover:bg-white/25 hover:scale-110 transition-all duration-200"
-                >
-                  <Icon className="w-4 h-4" />
+            {/* Contact Info under logo */}
+            <ul className="space-y-3">
+              <li className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4 text-white/60" />
+                </div>
+                <span className="text-sm text-white/65 leading-relaxed">{contactAddress}</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <Phone className="w-4 h-4 text-white/60" />
+                </div>
+                <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="text-sm text-white/65 hover:text-white transition-colors">
+                  {contactPhone}
                 </a>
-              ))}
-            </div>
-
-            {/* IATA Badge */}
-            {settings.iata_code && (
-              <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
-                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                  <span className="text-xs font-black text-white">✈</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-4 h-4 text-white/60" />
                 </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">IATA Accredited</p>
-                  {settings.iata_url ? (
-                    <a
-                      href={settings.iata_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-bold text-white hover:underline"
-                    >
-                      License No: {settings.iata_code}
-                    </a>
-                  ) : (
-                    <p className="text-sm font-bold text-white">License No: {settings.iata_code}</p>
-                  )}
-                </div>
-              </div>
-            )}
+                <a href={`mailto:${contactEmail}`} className="text-sm text-white/65 hover:text-white transition-colors">
+                  {contactEmail}
+                </a>
+              </li>
+            </ul>
           </div>
 
           {/* Quick Links */}
@@ -179,13 +167,13 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Important Links + Contact */}
-          <div className="lg:col-span-4">
+          {/* Important Links */}
+          <div className="lg:col-span-2">
             <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
               Important Links
               <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
             </h4>
-            <ul className="space-y-3 mb-8">
+            <ul className="space-y-3">
               {importantLinks.map((link) => (
                 <li key={link.href + link.label}>
                   <Link
@@ -199,49 +187,51 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
-
-            {/* Contact Info */}
-            <h4 className="font-display font-bold text-white text-[15px] mb-4 relative inline-block">
-              Contact Us
-              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
-            </h4>
-            <ul className="space-y-3.5">
-              <li className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <MapPin className="w-4 h-4 text-white/60" />
-                </div>
-                <span className="text-sm text-white/65 leading-relaxed">{contactAddress}</span>
-              </li>
-              <li className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-4 h-4 text-white/60" />
-                </div>
-                <a
-                  href={`tel:${contactPhone.replace(/\s/g, "")}`}
-                  className="text-sm text-white/65 hover:text-white transition-colors"
-                >
-                  {contactPhone}
-                </a>
-              </li>
-              <li className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-4 h-4 text-white/60" />
-                </div>
-                <a
-                  href={`mailto:${contactEmail}`}
-                  className="text-sm text-white/65 hover:text-white transition-colors"
-                >
-                  {contactEmail}
-                </a>
-              </li>
-            </ul>
           </div>
         </div>
       </div>
 
-      {/* Bottom Bar */}
+      {/* IATA + Social Row */}
       <div className="border-t border-white/10">
-        <div className="container-site py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="container-site py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          {/* IATA Badge left */}
+          {settings.iata_code ? (
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white/10 border border-white/15 backdrop-blur-sm">
+              <div className="w-7 h-7 rounded-lg bg-white/20 flex items-center justify-center">
+                <span className="text-xs font-black text-white">✈</span>
+              </div>
+              <div>
+                <p className="text-[9px] uppercase tracking-widest text-white/50 font-semibold">IATA Accredited</p>
+                {settings.iata_url ? (
+                  <a href={settings.iata_url} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-white hover:underline">
+                    License No: {settings.iata_code}
+                  </a>
+                ) : (
+                  <p className="text-xs font-bold text-white">License No: {settings.iata_code}</p>
+                )}
+              </div>
+            </div>
+          ) : <div />}
+
+          {/* Social Icons right */}
+          <div className="flex items-center gap-2.5">
+            {socialLinks.map(({ icon: Icon, href, label }, i) => (
+              <a
+                key={i}
+                href={href}
+                aria-label={label}
+                className="w-9 h-9 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white hover:bg-white/25 hover:scale-110 transition-all duration-200"
+              >
+                <Icon className="w-4 h-4" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Copyright Bar */}
+      <div className="border-t border-white/10">
+        <div className="container-site py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-white/45">
             © {new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved.
           </p>
