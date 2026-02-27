@@ -92,22 +92,19 @@ function FooterLinkColumn({ title, links, colSpan = "lg:col-span-2" }: { title: 
       </div>
       {/* Mobile: collapsible */}
       <div className="md:hidden border-b border-white/10">
-        <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-2.5">
-          <h4 className="font-display font-bold text-white text-[15px] relative inline-block">
-            {title}
-            <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
-          </h4>
-          {open ? <Minus className="w-5 h-5 text-white/60" /> : <Plus className="w-5 h-5 text-white/60" />}
+        <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-2">
+          <h4 className="font-display font-bold text-white text-sm">{title}</h4>
+          {open ? <Minus className="w-4 h-4 text-white/60" /> : <Plus className="w-4 h-4 text-white/60" />}
         </button>
-        <div className={`overflow-hidden transition-all duration-300 ${open ? "max-h-96 pb-4" : "max-h-0"}`}>
-          <ul className="space-y-3">
+        <div className={`overflow-hidden transition-all duration-300 ${open ? "max-h-96 pb-2" : "max-h-0"}`}>
+          <ul className="space-y-1.5">
             {links.map((link) => {
               const Icon = link.icon;
               return (
                 <li key={link.href + link.label}>
-                  <Link to={link.href} target={link.target === "_blank" ? "_blank" : undefined} className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5">
-                    {Icon ? <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" /> : <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />}
-                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
+                  <Link to={link.href} target={link.target === "_blank" ? "_blank" : undefined} className="group text-xs text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2">
+                    {Icon ? <Icon className="w-3.5 h-3.5 text-white/40 group-hover:text-accent transition-colors" /> : <span className="w-1 h-1 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />}
+                    <span>{link.label}</span>
                   </Link>
                 </li>
               );
