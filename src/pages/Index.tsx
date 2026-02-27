@@ -468,7 +468,7 @@ export default function Home() {
               className="px-8 py-4 rounded-xl font-display font-bold text-sm border-2 border-card/40 text-card hover:bg-card/10 transition-colors inline-flex items-center gap-2"
             >
               <Headphones className="w-4 h-4" />
-              Call: +91 12345 67890
+              Call: +1 888-269-9567
             </a>
           </div>
         </div>

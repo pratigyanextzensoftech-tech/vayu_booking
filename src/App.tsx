@@ -57,8 +57,8 @@ const App = () => (
     <AuthProvider>
       <TooltipProvider>
         <Toaster />
-        <Sonner />
-        <BrowserRouter>
+        <Sonner /> 
+          <BrowserRouter basename="/new">
           <ScrollToTop />
           <BackToTop />
           <Routes>
@@ -75,14 +75,7 @@ const App = () => (
             <Route path="/signature" element={<SignatureFormPage />} />
             <Route path="/signature/success" element={<SignatureSuccess />} />
             <Route path="/admin/login" element={<AdminLogin />} />
-            <Route
-              path="/admin"
-              element={
-                <AdminRoute>
-                  <AdminLayout />
-                </AdminRoute>
-              }
-            >
+            <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="pages" element={<AdminPages />} />
