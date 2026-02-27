@@ -55,7 +55,7 @@ export default function BlogDetail() {
         .from("blogs")
         .select("*")
         .eq("slug", slug ?? "")
-        .eq("status", "published")
+        .in("status", ["published", "active"])
         .maybeSingle();
 
       if (error || !data) {
@@ -72,7 +72,7 @@ export default function BlogDetail() {
         supabase
           .from("blogs")
           .select("id,title,slug,featured_image,short_description,created_at")
-          .eq("status", "published")
+          .in("status", ["published", "active"])
           .neq("id", data.id)
           .eq("category_id", data.category_id ?? "")
           .order("created_at", { ascending: false })
@@ -80,7 +80,7 @@ export default function BlogDetail() {
         supabase
           .from("blogs")
           .select("id,title,slug,featured_image,short_description,created_at")
-          .eq("status", "published")
+          .in("status", ["published", "active"])
           .neq("id", data.id)
           .order("created_at", { ascending: false })
           .limit(5),
