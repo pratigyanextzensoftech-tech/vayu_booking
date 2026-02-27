@@ -212,8 +212,9 @@ export default function Menus() {
             <select value={menuLocation} onChange={e => setMenuLocation(e.target.value)} className="form-input text-sm">
               <option value="">No location</option>
               <option value="header">Header</option>
-              <option value="footer">Footer Quick Links</option>
-              <option value="footer_policies">Footer Policies</option>
+              <option value="footer">Footer - Quick Links</option>
+              <option value="footer_support">Footer - Support</option>
+              <option value="footer_important">Footer - Important Links</option>
             </select>
             <div className="flex gap-2">
               <button onClick={handleSaveMenu} disabled={saving} className="flex-1 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50">
