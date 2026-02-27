@@ -5,6 +5,7 @@ import Layout from "@/components/Layout";
 import NotFound from "./NotFound";
 import HeroBanner from "@/components/HeroBanner";
 import { Skeleton } from "@/components/ui/skeleton";
+import { sanitizeHtml, extractContent } from "@/lib/htmlUtils";
 
 type PageData = {
   id: string;
@@ -39,7 +40,7 @@ export default function DynamicPage() {
       } else {
         setPage({
           ...data,
-          content: typeof data.content === "string" ? data.content : "",
+          content: extractContent(data.content),
           image: data.image ?? null,
         });
       }
@@ -86,7 +87,7 @@ export default function DynamicPage() {
                 prose-a:text-primary prose-a:no-underline hover:prose-a:underline
                 prose-img:rounded-xl prose-img:shadow-md
                 prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1"
-              dangerouslySetInnerHTML={{ __html: page.content }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.content) }}
             />
           </article>
         </div>

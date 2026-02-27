@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { stripHtml } from "@/lib/htmlUtils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, ArrowRight, FileX } from "lucide-react";
 import { format } from "date-fns";
@@ -178,7 +179,7 @@ export default function ListingPage({
                             {item.title}
                           </h3>
                           {item.excerpt && (
-                            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{item.excerpt}</p>
+                            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{stripHtml(item.excerpt, 150)}</p>
                           )}
                           <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary group-hover:gap-2 transition-all">
                             Read More <ArrowRight className="w-3.5 h-3.5" />
