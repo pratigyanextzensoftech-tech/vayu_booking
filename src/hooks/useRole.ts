@@ -14,16 +14,23 @@ export function useRole() {
     if (!user) { setRole(null); setPermissions([]); setLoading(false); return; }
 
     const fetchRoleAndPerms = async () => {
-      const [roleRes, permRes] = await Promise.all([
-        supabase.from("user_roles").select("role").eq("user_id", user.id).limit(1).single(),
-        supabase.from("role_permissions").select("role, module"),
-      ]);
+      // Use has_role RPC to determine role without needing direct table access
+      const roles: AppRole[] = ["admin", "editor", "author"];
+      const roleChecks = await Promise.all(
+        roles.map(async (r) => {
+          const { data } = await supabase.rpc("has_role", { _user_id: user.id, _role: r });
+          return data ? r : null;
+        })
+      );
+      const detectedRole = roleChecks.find((r) => r !== null) ?? null;
 
-      const userRole = (roleRes.data?.role as AppRole) ?? null;
+      const permRes = await supabase.from("role_permissions").select("role, module");
+
+      const userRole = detectedRole;
       setRole(userRole);
 
       if (userRole && permRes.data) {
-        const mods = permRes.data.filter(r => r.role === userRole).map(r => r.module);
+        const mods = permRes.data.filter((r: any) => r.role === userRole).map((r: any) => r.module);
         setPermissions(mods);
       } else {
         setPermissions([]);
