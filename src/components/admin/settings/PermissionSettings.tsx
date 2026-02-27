@@ -8,11 +8,14 @@ const MODULES = [
   { key: "dashboard", label: "Dashboard" },
   { key: "pages", label: "Page Management" },
   { key: "blogs", label: "Blog Management" },
+  { key: "offers", label: "Offer Management" },
+  { key: "testimonials", label: "Testimonial Management" },
   { key: "categories", label: "Categories" },
-  { key: "menus", label: "Menus" },
+  { key: "menus", label: "Menu Management" },
+  { key: "permissions", label: "Permissions" },
   { key: "leads", label: "Leads" },
   { key: "signatures", label: "Signature Forms" },
-  { key: "users", label: "Users" },
+  { key: "users", label: "User Management" },
   { key: "settings", label: "Settings" },
 ];
 
