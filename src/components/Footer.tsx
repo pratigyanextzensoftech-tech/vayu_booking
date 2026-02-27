@@ -10,15 +10,38 @@ const defaultQuickLinks = [
   { label: "Holidays", href: "/holidays" },
   { label: "Hotels", href: "/hotels" },
   { label: "Visa Services", href: "/visa" },
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
 ];
 
-const defaultPolicyLinks = [
+const defaultSupportLinks = [
+  { label: "Contact Us", href: "/contact" },
+  { label: "About Us", href: "/about" },
   { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms & Conditions", href: "/terms" },
   { label: "Refund Policy", href: "/refund-policy" },
 ];
+
+const defaultImportantLinks = [
+  { label: "Terms & Conditions", href: "/terms" },
+  { label: "Blogs", href: "/blogs" },
+  { label: "Offers", href: "/offers" },
+];
+
+type FooterLink = { label: string; href: string; target: string; icon?: ReturnType<typeof getIconForUrl> };
+
+function buildLinks(menu: ReturnType<ReturnType<typeof useMenus>["getMenuByLocation"]>, getTopItems: any, defaults: { label: string; href: string }[], withIcon = false): FooterLink[] {
+  if (menu) {
+    return getTopItems(menu).map((item: any) => ({
+      label: item.label,
+      href: item.url,
+      target: item.target,
+      ...(withIcon ? { icon: getIconForUrl(item.url, item.icon) } : {}),
+    }));
+  }
+  return defaults.map((l) => ({
+    ...l,
+    target: "_self",
+    ...(withIcon ? { icon: getIconForUrl(l.href) } : {}),
+  }));
+}
 
 export default function Footer() {
   const { getMenuByLocation, getTopItems } = useMenus();
@@ -26,32 +49,36 @@ export default function Footer() {
   const contactPhone = settings.contact_phone || "+91 12345 67890";
   const contactEmail = settings.contact_email || "info@vayubooking.com";
   const contactAddress = settings.contact_address || "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
-  const footerMenu = getMenuByLocation("footer");
-  const policiesMenu = getMenuByLocation("footer_policies");
 
-  const quickLinks = footerMenu
-    ? getTopItems(footerMenu).map((item) => ({
-        label: item.label,
-        href: item.url,
-        target: item.target,
-        icon: getIconForUrl(item.url, item.icon),
-      }))
-    : defaultQuickLinks.map((l) => ({ ...l, target: "_self", icon: getIconForUrl(l.href) }));
+  const quickLinks = buildLinks(getMenuByLocation("footer"), getTopItems, defaultQuickLinks, true);
+  const supportLinks = buildLinks(getMenuByLocation("footer_support"), getTopItems, defaultSupportLinks);
+  const importantLinks = buildLinks(getMenuByLocation("footer_important"), getTopItems, defaultImportantLinks);
 
-  const policyLinks = policiesMenu
-    ? getTopItems(policiesMenu).map((item) => ({
-        label: item.label,
-        href: item.url,
-        target: item.target,
-      }))
-    : defaultPolicyLinks.map((l) => ({ ...l, target: "_self" }));
+  const renderLinkList = (links: FooterLink[], withIcon = false) => (
+    <ul className="space-y-2.5">
+      {links.map((link) => (
+        <li key={link.href + link.label}>
+          <Link
+            to={link.href}
+            target={link.target === "_blank" ? "_blank" : undefined}
+            className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
+          >
+            {withIcon && link.icon ? (() => { const Icon = link.icon; return <Icon className="w-3.5 h-3.5 opacity-60" />; })() : (
+              <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
+            )}
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <footer className="bg-primary text-primary-foreground">
       <div className="container-site py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-2">
             <Link to="/" className="inline-block mb-4">
               <div className="bg-white rounded-xl px-3 py-2 inline-block">
                 <img src={logoImg} alt="Vayubooking" className="h-9 w-auto object-contain" />
@@ -60,7 +87,7 @@ export default function Footer() {
             <p className="text-primary-foreground/75 text-sm leading-relaxed mb-6">
               Your trusted travel partner for flights, holidays, hotels, and visa services. Making dreams a reality since 2015.
             </p>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 mb-6">
               {[
                 { icon: Facebook, href: "#" },
                 { icon: Twitter, href: "#" },
@@ -76,49 +103,8 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-          </div>
-
-          {/* Quick Links from DB */}
-          <div>
-            <h4 className="font-display font-semibold text-base mb-5 text-white">Quick Links</h4>
-            <ul className="space-y-2.5">
-              {quickLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <li key={link.href + link.label}>
-                    <Link
-                      to={link.href}
-                      target={link.target === "_blank" ? "_blank" : undefined}
-                      className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
-                    >
-                      <Icon className="w-3.5 h-3.5 opacity-60" />
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Policies */}
-          <div>
-            <h4 className="font-display font-semibold text-base mb-5 text-white">Policies</h4>
-            <ul className="space-y-2.5 mb-6">
-              {policyLinks.map((link) => (
-                <li key={link.href + link.label}>
-                  <Link
-                    to={link.href}
-                    target={link.target === "_blank" ? "_blank" : undefined}
-                    className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
             {settings.iata_code && (
-              <div className="p-4 rounded-xl bg-white/10 border border-white/20">
+              <div className="p-4 rounded-xl bg-white/10 border border-white/20 inline-block">
                 <p className="text-xs text-white/60 mb-1">IATA Accredited</p>
                 {settings.iata_url ? (
                   <a href={settings.iata_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-white hover:underline">
@@ -131,27 +117,36 @@ export default function Footer() {
             )}
           </div>
 
-          {/* Contact */}
+          {/* Quick Links */}
           <div>
-            <h4 className="font-display font-semibold text-base mb-5 text-white">Contact Us</h4>
-            <ul className="space-y-4">
+            <h4 className="font-display font-semibold text-base mb-5 text-white">Quick Links</h4>
+            {renderLinkList(quickLinks, true)}
+          </div>
+
+          {/* Support */}
+          <div>
+            <h4 className="font-display font-semibold text-base mb-5 text-white">Support</h4>
+            {renderLinkList(supportLinks)}
+          </div>
+
+          {/* Important Links + Contact */}
+          <div>
+            <h4 className="font-display font-semibold text-base mb-5 text-white">Important Links</h4>
+            {renderLinkList(importantLinks)}
+
+            <h4 className="font-display font-semibold text-base mb-4 mt-8 text-white">Contact Us</h4>
+            <ul className="space-y-3">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-white/60 mt-0.5 flex-shrink-0" />
-                <span className="text-sm text-primary-foreground/70">
-                  {contactAddress}
-                </span>
+                <span className="text-sm text-primary-foreground/70">{contactAddress}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-white/60 flex-shrink-0" />
-                <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">
-                  {contactPhone}
-                </a>
+                <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">{contactPhone}</a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-white/60 flex-shrink-0" />
-                <a href={`mailto:${contactEmail}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">
-                  {contactEmail}
-                </a>
+                <a href={`mailto:${contactEmail}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">{contactEmail}</a>
               </li>
             </ul>
           </div>
