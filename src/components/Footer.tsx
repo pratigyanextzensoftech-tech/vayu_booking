@@ -14,7 +14,7 @@ const defaultQuickLinks = [
   { label: "Contact Us", href: "/contact" },
 ];
 
-const policyLinks = [
+const defaultPolicyLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Refund Policy", href: "/refund-policy" },
@@ -27,6 +27,8 @@ export default function Footer() {
   const contactEmail = settings.contact_email || "info@vayubooking.com";
   const contactAddress = settings.contact_address || "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
   const footerMenu = getMenuByLocation("footer");
+  const policiesMenu = getMenuByLocation("footer_policies");
+
   const quickLinks = footerMenu
     ? getTopItems(footerMenu).map((item) => ({
         label: item.label,
@@ -35,6 +37,14 @@ export default function Footer() {
         icon: getIconForUrl(item.url, item.icon),
       }))
     : defaultQuickLinks.map((l) => ({ ...l, target: "_self", icon: getIconForUrl(l.href) }));
+
+  const policyLinks = policiesMenu
+    ? getTopItems(policiesMenu).map((item) => ({
+        label: item.label,
+        href: item.url,
+        target: item.target,
+      }))
+    : defaultPolicyLinks.map((l) => ({ ...l, target: "_self" }));
 
   return (
     <footer className="bg-primary text-primary-foreground">
@@ -95,9 +105,10 @@ export default function Footer() {
             <h4 className="font-display font-semibold text-base mb-5 text-white">Policies</h4>
             <ul className="space-y-2.5 mb-6">
               {policyLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.href + link.label}>
                   <Link
                     to={link.href}
+                    target={link.target === "_blank" ? "_blank" : undefined}
                     className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
