@@ -86,7 +86,8 @@ export default function DynamicPage() {
                 prose-p:text-foreground/85 prose-p:leading-relaxed
                 prose-a:text-primary prose-a:no-underline hover:prose-a:underline
                 prose-img:rounded-xl prose-img:shadow-md
-                prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1"
+                prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1
+                rich-content"
               dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.content) }}
             />
           </article>
