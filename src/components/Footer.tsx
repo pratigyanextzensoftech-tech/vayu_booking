@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Youtube, Linkedin, MessageCircle, type LucideIcon } from "lucide-react";
+import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Youtube, Linkedin, MessageCircle, Plus, Minus, type LucideIcon } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
@@ -63,6 +64,59 @@ function parseAddresses(raw: string, fallback: string): { label: string; address
     if (Array.isArray(parsed) && parsed.length > 0 && parsed.some((a: any) => a.address)) return parsed;
   } catch {}
   return [{ label: "", address: fallback, map_url: "" }];
+}
+
+function FooterLinkColumn({ title, links, colSpan = "lg:col-span-2" }: { title: string; links: FooterLink[]; colSpan?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={colSpan}>
+      {/* Desktop: always visible */}
+      <div className="hidden md:block">
+        <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
+          {title}
+          <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
+        </h4>
+        <ul className="space-y-3">
+          {links.map((link) => {
+            const Icon = link.icon;
+            return (
+              <li key={link.href + link.label}>
+                <Link to={link.href} target={link.target === "_blank" ? "_blank" : undefined} className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5">
+                  {Icon ? <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" /> : <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />}
+                  <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {/* Mobile: collapsible */}
+      <div className="md:hidden border-b border-white/10">
+        <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-4">
+          <h4 className="font-display font-bold text-white text-[15px] relative inline-block">
+            {title}
+            <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
+          </h4>
+          {open ? <Minus className="w-5 h-5 text-white/60" /> : <Plus className="w-5 h-5 text-white/60" />}
+        </button>
+        <div className={`overflow-hidden transition-all duration-300 ${open ? "max-h-96 pb-4" : "max-h-0"}`}>
+          <ul className="space-y-3">
+            {links.map((link) => {
+              const Icon = link.icon;
+              return (
+                <li key={link.href + link.label}>
+                  <Link to={link.href} target={link.target === "_blank" ? "_blank" : undefined} className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5">
+                    {Icon ? <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" /> : <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />}
+                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function Footer() {
@@ -140,92 +194,10 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2">
-            <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
-              Quick Links
-              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
-            </h4>
-            <ul className="space-y-3">
-              {quickLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <li key={link.href + link.label}>
-                    <Link
-                      to={link.href}
-                      target={link.target === "_blank" ? "_blank" : undefined}
-                      className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5"
-                    >
-                      {Icon ? (
-                        <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" />
-                      ) : (
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />
-                      )}
-                      <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div className="lg:col-span-3">
-            <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
-              Support
-              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
-            </h4>
-            <ul className="space-y-3">
-              {supportLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <li key={link.href + link.label}>
-                    <Link
-                      to={link.href}
-                      target={link.target === "_blank" ? "_blank" : undefined}
-                      className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5"
-                    >
-                      {Icon ? (
-                        <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" />
-                      ) : (
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />
-                      )}
-                      <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          {/* Important Links */}
-          <div className="lg:col-span-3">
-            <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
-              Important Links
-              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
-            </h4>
-            <ul className="space-y-3">
-              {importantLinks.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <li key={link.href + link.label}>
-                    <Link
-                      to={link.href}
-                      target={link.target === "_blank" ? "_blank" : undefined}
-                      className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5"
-                    >
-                      {Icon ? (
-                        <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" />
-                      ) : (
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />
-                      )}
-                      <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          {/* Link Columns - collapsible on mobile */}
+          <FooterLinkColumn title="Quick Links" links={quickLinks} />
+          <FooterLinkColumn title="Support" links={supportLinks} colSpan="lg:col-span-3" />
+          <FooterLinkColumn title="Important Links" links={importantLinks} colSpan="lg:col-span-3" />
         </div>
       </div>
 
