@@ -5,7 +5,7 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  base: "/new/",   // 👈 REQUIRED for subfolder hosting
+  // base: "/new/",   // 👈 uncomment for subfolder hosting in production
 
   server: {
     host: "::",
