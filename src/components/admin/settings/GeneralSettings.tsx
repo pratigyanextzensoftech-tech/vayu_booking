@@ -25,6 +25,7 @@ export default function GeneralSettings({ settings, onSave }: Props) {
     contact_phone: settings.contact_phone || "",
     contact_email: settings.contact_email || "",
     contact_address: settings.contact_address || "",
+    business_hours: settings.business_hours || "",
     iata_code: settings.iata_code || "",
     iata_url: settings.iata_url || "",
     footer_copyright: settings.footer_copyright || "© 2026 All rights reserved.",
@@ -85,6 +86,10 @@ export default function GeneralSettings({ settings, onSave }: Props) {
         <div className="space-y-1.5 sm:col-span-2">
           <Label>Address</Label>
           <Input value={form.contact_address} onChange={(e) => setForm({ ...form, contact_address: e.target.value })} placeholder="123, Street Name, City - 110001, Country" />
+        </div>
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label>Business Hours</Label>
+          <Input value={form.business_hours} onChange={(e) => setForm({ ...form, business_hours: e.target.value })} placeholder="Mon–Sat: 9 AM – 7 PM, Sun: 10 AM – 4 PM" />
         </div>
         <div className="space-y-1.5">
           <Label>IATA Code</Label>
