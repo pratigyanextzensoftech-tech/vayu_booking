@@ -35,7 +35,7 @@ export default function DynamicPage() {
         .from("pages")
         .select("*")
         .eq("slug", slug ?? "")
-        .eq("status", "published")
+        .in("status", ["published", "active"])
         .maybeSingle();
 
       if (error || !data) {
