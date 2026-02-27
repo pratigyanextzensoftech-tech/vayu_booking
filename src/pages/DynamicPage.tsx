@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Layout from "@/components/Layout";
 import NotFound from "./NotFound";
+import HeroBanner from "@/components/HeroBanner";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink,
-  BreadcrumbSeparator, BreadcrumbPage,
-} from "@/components/ui/breadcrumb";
-import { Home } from "lucide-react";
 
 type PageData = {
   id: string;
@@ -56,13 +52,14 @@ export default function DynamicPage() {
     return (
       <Layout>
         <div className="pt-20">
-          <Skeleton className="w-full h-64 md:h-80" />
-          <div className="container-site py-10 space-y-4">
+          <Skeleton className="w-full h-[340px] md:h-[420px]" />
+          <div className="container-site py-12 max-w-4xl space-y-4">
             <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-10 w-3/4" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-5/6" />
           </div>
         </div>
       </Layout>
@@ -73,44 +70,25 @@ export default function DynamicPage() {
 
   return (
     <Layout title={page.meta_title || page.title} description={page.meta_description || undefined}>
-      {/* Hero Banner */}
-      <section className="relative bg-brand-gradient pt-28 pb-16 md:pt-32 md:pb-20 overflow-hidden">
-        {page.image && (
-          <img src={page.image} alt={page.title} className="absolute inset-0 w-full h-full object-cover opacity-20" />
-        )}
-        <div className="relative container-site text-center">
-          <h1 className="font-display text-3xl md:text-5xl font-bold text-primary-foreground mb-4 animate-fade-in-up">
-            {page.title}
-          </h1>
-        </div>
-      </section>
+      <HeroBanner
+        title={page.title}
+        image={page.image}
+        breadcrumbs={[{ label: page.title }]}
+      />
 
-      {/* Breadcrumb */}
-      <div className="container-site py-4">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link to="/" className="flex items-center gap-1"><Home className="w-3.5 h-3.5" /> Home</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{page.title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div>
-
-      {/* Content */}
-      <section className="pb-16 md:pb-24 bg-background">
+      <section className="py-12 md:py-16 bg-background">
         <div className="container-site max-w-4xl">
-          {page.image && (
-            <div className="rounded-2xl overflow-hidden mb-8 shadow-md">
-              <img src={page.image} alt={page.title} className="w-full h-auto object-cover max-h-[480px]" />
-            </div>
-          )}
-          <div className="prose prose-lg max-w-none prose-headings:font-display prose-a:text-primary" dangerouslySetInnerHTML={{ __html: page.content }} />
+          <article className="bg-card rounded-2xl border border-border/60 shadow-sm p-6 md:p-10">
+            <div
+              className="prose prose-lg max-w-none
+                prose-headings:font-display prose-headings:text-foreground
+                prose-p:text-foreground/85 prose-p:leading-relaxed
+                prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                prose-img:rounded-xl prose-img:shadow-md
+                prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1"
+              dangerouslySetInnerHTML={{ __html: page.content }}
+            />
+          </article>
         </div>
       </section>
     </Layout>
