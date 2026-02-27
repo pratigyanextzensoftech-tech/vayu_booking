@@ -58,7 +58,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner /> 
-          <BrowserRouter basename="/new">
+          <BrowserRouter>
           <ScrollToTop />
           <BackToTop />
           <Routes>
