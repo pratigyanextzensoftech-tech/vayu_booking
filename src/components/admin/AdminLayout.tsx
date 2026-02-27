@@ -38,7 +38,7 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Manage Offer", icon: Gift, path: "/admin/offers", permission: "blogs",
+    label: "Manage Offer", icon: Gift, path: "/admin/offers", permission: "offers",
     children: [
       { label: "Offer List", icon: List, path: "/admin/offers" },
       { label: "Add New Offer", icon: PlusCircle, path: "/admin/offers/add" },
@@ -47,7 +47,7 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Manage Testimonial", icon: MessageCircle, path: "/admin/testimonials", permission: "blogs",
+    label: "Manage Testimonial", icon: MessageCircle, path: "/admin/testimonials", permission: "testimonials",
     children: [
       { label: "Testimonial List", icon: List, path: "/admin/testimonials" },
       { label: "Add Testimonial", icon: PlusCircle, path: "/admin/testimonials/add" },
@@ -57,9 +57,9 @@ const menuItems: MenuItem[] = [
     label: "Manage Menu", icon: MenuIcon, path: "/admin/menus", permission: "menus",
     children: [
       { label: "Menu List", icon: List, path: "/admin/menus" },
-      { label: "Permissions", icon: Shield, path: "/admin/permissions" },
     ],
   },
+  { label: "Permissions", icon: Shield, path: "/admin/permissions", permission: "permissions" },
   { label: "Leads", icon: MessageSquare, path: "/admin/leads", permission: "leads" },
   { label: "Signature Forms", icon: FileSignature, path: "/admin/signatures", permission: "signatures" },
   { label: "Users", icon: Users, path: "/admin/users", permission: "users" },
