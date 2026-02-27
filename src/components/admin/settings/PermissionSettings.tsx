@@ -6,16 +6,16 @@ import Swal from "sweetalert2";
 const ROLES = ["admin", "editor", "author"] as const;
 const MODULES = [
   { key: "dashboard", label: "Dashboard" },
-  { key: "pages", label: "Page Management" },
-  { key: "blogs", label: "Blog Management" },
-  { key: "offers", label: "Offer Management" },
-  { key: "testimonials", label: "Testimonial Management" },
+  { key: "pages", label: "Manage Page" },
+  { key: "blogs", label: "Manage Blog" },
+  { key: "offers", label: "Manage Offer" },
+  { key: "testimonials", label: "Manage Testimonial" },
   { key: "categories", label: "Categories" },
-  { key: "menus", label: "Menu Management" },
+  { key: "menus", label: "Manage Menu" },
   { key: "permissions", label: "Permissions" },
   { key: "leads", label: "Leads" },
   { key: "signatures", label: "Signature Forms" },
-  { key: "users", label: "User Management" },
+  { key: "users", label: "Users" },
   { key: "settings", label: "Settings" },
 ];
 
