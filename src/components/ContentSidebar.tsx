@@ -91,7 +91,7 @@ export default function ContentSidebar({
               {categories.map((cat) => (
                 <li key={cat.id}>
                   <Link
-                    to={`${basePath}?category=${cat.slug}`}
+                    to={`${basePath}/category/${cat.slug}`}
                     className="flex items-center justify-between py-2 px-3 rounded-lg text-sm text-foreground hover:bg-primary/5 hover:text-primary transition-colors group"
                   >
                     <span className="group-hover:translate-x-0.5 transition-transform">{cat.name}</span>
