@@ -11,6 +11,7 @@ interface Props {
 export default function HeaderFooterSettings({ settings, onSave }: Props) {
   const [form, setForm] = useState({
     header_script: settings.header_script || "",
+    body_script: settings.body_script || "",
     footer_script: settings.footer_script || "",
   });
   const [saving, setSaving] = useState(false);
@@ -39,6 +40,17 @@ export default function HeaderFooterSettings({ settings, onSave }: Props) {
             className="font-mono text-xs"
           />
           <p className="text-xs text-muted-foreground">Injected inside the &lt;head&gt; tag of every page.</p>
+        </div>
+        <div className="space-y-1.5">
+          <Label>Body Script</Label>
+          <Textarea
+            value={form.body_script}
+            onChange={(e) => setForm({ ...form, body_script: e.target.value })}
+            placeholder={'<script>...</script>'}
+            rows={5}
+            className="font-mono text-xs"
+          />
+          <p className="text-xs text-muted-foreground">Injected right after the opening &lt;body&gt; tag of every page.</p>
         </div>
         <div className="space-y-1.5">
           <Label>Footer Script</Label>
