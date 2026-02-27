@@ -177,7 +177,8 @@ export default function OfferDetail() {
                     prose-headings:font-display prose-headings:text-foreground
                     prose-p:text-foreground/85 prose-p:leading-relaxed
                     prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                    prose-img:rounded-xl prose-img:shadow-md"
+                    prose-img:rounded-xl prose-img:shadow-md
+                    rich-content"
                   dangerouslySetInnerHTML={{ __html: sanitizeHtml(offer.long_description) }}
                 />
               </div>
