@@ -27,7 +27,12 @@ const defaultImportantLinks = [
 
 type FooterLink = { label: string; href: string; target: string; icon?: ReturnType<typeof getIconForUrl> };
 
-function buildLinks(menu: ReturnType<ReturnType<typeof useMenus>["getMenuByLocation"]>, getTopItems: any, defaults: { label: string; href: string }[], withIcon = false): FooterLink[] {
+function buildLinks(
+  menu: ReturnType<ReturnType<typeof useMenus>["getMenuByLocation"]>,
+  getTopItems: any,
+  defaults: { label: string; href: string }[],
+  withIcon = false
+): FooterLink[] {
   if (menu) {
     return getTopItems(menu).map((item: any) => ({
       label: item.label,
@@ -43,123 +48,205 @@ function buildLinks(menu: ReturnType<ReturnType<typeof useMenus>["getMenuByLocat
   }));
 }
 
+const socialLinks = [
+  { icon: Facebook, href: "#", label: "Facebook" },
+  { icon: Twitter, href: "#", label: "Twitter" },
+  { icon: Instagram, href: "#", label: "Instagram" },
+  { icon: Youtube, href: "#", label: "Youtube" },
+];
+
 export default function Footer() {
   const { getMenuByLocation, getTopItems } = useMenus();
   const { settings } = useSettings();
   const contactPhone = settings.contact_phone || "+91 12345 67890";
   const contactEmail = settings.contact_email || "info@vayubooking.com";
-  const contactAddress = settings.contact_address || "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
+  const contactAddress =
+    settings.contact_address ||
+    "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
 
   const quickLinks = buildLinks(getMenuByLocation("footer"), getTopItems, defaultQuickLinks, true);
   const supportLinks = buildLinks(getMenuByLocation("footer_support"), getTopItems, defaultSupportLinks);
   const importantLinks = buildLinks(getMenuByLocation("footer_important"), getTopItems, defaultImportantLinks);
 
-  const renderLinkList = (links: FooterLink[], withIcon = false) => (
-    <ul className="space-y-2.5">
-      {links.map((link) => (
-        <li key={link.href + link.label}>
-          <Link
-            to={link.href}
-            target={link.target === "_blank" ? "_blank" : undefined}
-            className="text-sm text-primary-foreground/70 hover:text-white transition-colors flex items-center gap-2"
-          >
-            {withIcon && link.icon ? (() => { const Icon = link.icon; return <Icon className="w-3.5 h-3.5 opacity-60" />; })() : (
-              <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
-            )}
-            {link.label}
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-
   return (
-    <footer className="bg-primary text-primary-foreground">
-      <div className="container-site py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="inline-block mb-4">
-              <div className="bg-white rounded-xl px-3 py-2 inline-block">
-                <img src={logoImg} alt="Vayubooking" className="h-9 w-auto object-contain" />
+    <footer className="relative bg-primary text-primary-foreground overflow-hidden">
+      {/* Top accent bar */}
+      <div className="h-1 bg-gradient-to-r from-accent via-primary-foreground/20 to-accent" />
+
+      {/* Main footer */}
+      <div className="container-site pt-14 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-10">
+
+          {/* Brand Column */}
+          <div className="lg:col-span-4">
+            <Link to="/" className="inline-block mb-5">
+              <div className="bg-white rounded-2xl px-4 py-2.5 inline-flex items-center shadow-lg shadow-black/10">
+                <img src={logoImg} alt="Vayubooking" className="h-10 w-auto object-contain" />
               </div>
             </Link>
-            <p className="text-primary-foreground/75 text-sm leading-relaxed mb-6">
-              Your trusted travel partner for flights, holidays, hotels, and visa services. Making dreams a reality since 2015.
+            <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-xs">
+              Your trusted travel partner for flights, holidays, hotels, and visa services.
+              Making dreams a reality since 2015.
             </p>
-            <div className="flex items-center gap-3 mb-6">
-              {[
-                { icon: Facebook, href: "#" },
-                { icon: Twitter, href: "#" },
-                { icon: Instagram, href: "#" },
-                { icon: Youtube, href: "#" },
-              ].map(({ icon: Icon, href }, i) => (
+
+            {/* Social Icons */}
+            <div className="flex items-center gap-2.5 mb-6">
+              {socialLinks.map(({ icon: Icon, href, label }, i) => (
                 <a
                   key={i}
                   href={href}
-                  className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-primary-foreground/70 hover:text-white hover:bg-white/20 transition-all duration-200"
+                  aria-label={label}
+                  className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-white hover:bg-white/25 hover:scale-110 transition-all duration-200"
                 >
                   <Icon className="w-4 h-4" />
                 </a>
               ))}
             </div>
+
+            {/* IATA Badge */}
             {settings.iata_code && (
-              <div className="p-4 rounded-xl bg-white/10 border border-white/20 inline-block">
-                <p className="text-xs text-white/60 mb-1">IATA Accredited</p>
-                {settings.iata_url ? (
-                  <a href={settings.iata_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-white hover:underline">
-                    License No: {settings.iata_code}
-                  </a>
-                ) : (
-                  <p className="text-sm font-semibold text-white">License No: {settings.iata_code}</p>
-                )}
+              <div className="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm">
+                <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+                  <span className="text-xs font-black text-white">✈</span>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">IATA Accredited</p>
+                  {settings.iata_url ? (
+                    <a
+                      href={settings.iata_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-bold text-white hover:underline"
+                    >
+                      License No: {settings.iata_code}
+                    </a>
+                  ) : (
+                    <p className="text-sm font-bold text-white">License No: {settings.iata_code}</p>
+                  )}
+                </div>
               </div>
             )}
           </div>
 
           {/* Quick Links */}
-          <div>
-            <h4 className="font-display font-semibold text-base mb-5 text-white">Quick Links</h4>
-            {renderLinkList(quickLinks, true)}
+          <div className="lg:col-span-2">
+            <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
+              Quick Links
+              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
+            </h4>
+            <ul className="space-y-3">
+              {quickLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <li key={link.href + link.label}>
+                    <Link
+                      to={link.href}
+                      target={link.target === "_blank" ? "_blank" : undefined}
+                      className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5"
+                    >
+                      {Icon ? (
+                        <Icon className="w-4 h-4 text-white/40 group-hover:text-accent transition-colors" />
+                      ) : (
+                        <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />
+                      )}
+                      <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
           {/* Support */}
-          <div>
-            <h4 className="font-display font-semibold text-base mb-5 text-white">Support</h4>
-            {renderLinkList(supportLinks)}
+          <div className="lg:col-span-2">
+            <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
+              Support
+              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
+            </h4>
+            <ul className="space-y-3">
+              {supportLinks.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link
+                    to={link.href}
+                    target={link.target === "_blank" ? "_blank" : undefined}
+                    className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />
+                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Important Links + Contact */}
-          <div>
-            <h4 className="font-display font-semibold text-base mb-5 text-white">Important Links</h4>
-            {renderLinkList(importantLinks)}
+          <div className="lg:col-span-4">
+            <h4 className="font-display font-bold text-white text-[15px] mb-5 relative inline-block">
+              Important Links
+              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
+            </h4>
+            <ul className="space-y-3 mb-8">
+              {importantLinks.map((link) => (
+                <li key={link.href + link.label}>
+                  <Link
+                    to={link.href}
+                    target={link.target === "_blank" ? "_blank" : undefined}
+                    className="group text-sm text-white/65 hover:text-white transition-all duration-200 flex items-center gap-2.5"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-white/40 group-hover:bg-accent transition-colors" />
+                    <span className="group-hover:translate-x-0.5 transition-transform duration-200">{link.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
-            <h4 className="font-display font-semibold text-base mb-4 mt-8 text-white">Contact Us</h4>
-            <ul className="space-y-3">
+            {/* Contact Info */}
+            <h4 className="font-display font-bold text-white text-[15px] mb-4 relative inline-block">
+              Contact Us
+              <span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-accent rounded-full" />
+            </h4>
+            <ul className="space-y-3.5">
               <li className="flex items-start gap-3">
-                <MapPin className="w-4 h-4 text-white/60 mt-0.5 flex-shrink-0" />
-                <span className="text-sm text-primary-foreground/70">{contactAddress}</span>
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4 text-white/60" />
+                </div>
+                <span className="text-sm text-white/65 leading-relaxed">{contactAddress}</span>
               </li>
               <li className="flex items-center gap-3">
-                <Phone className="w-4 h-4 text-white/60 flex-shrink-0" />
-                <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">{contactPhone}</a>
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <Phone className="w-4 h-4 text-white/60" />
+                </div>
+                <a
+                  href={`tel:${contactPhone.replace(/\s/g, "")}`}
+                  className="text-sm text-white/65 hover:text-white transition-colors"
+                >
+                  {contactPhone}
+                </a>
               </li>
               <li className="flex items-center gap-3">
-                <Mail className="w-4 h-4 text-white/60 flex-shrink-0" />
-                <a href={`mailto:${contactEmail}`} className="text-sm text-primary-foreground/70 hover:text-white transition-colors">{contactEmail}</a>
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-4 h-4 text-white/60" />
+                </div>
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="text-sm text-white/65 hover:text-white transition-colors"
+                >
+                  {contactEmail}
+                </a>
               </li>
             </ul>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/15">
+      {/* Bottom Bar */}
+      <div className="border-t border-white/10">
         <div className="container-site py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-primary-foreground/50 text-center">
+          <p className="text-xs text-white/45">
             © {new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved.
           </p>
-          <p className="text-xs text-primary-foreground/50">
-            we for vayu! ✈️
+          <p className="text-xs text-white/45 flex items-center gap-1">
+            we for vayu! <span className="text-sm">✈️</span>
           </p>
         </div>
       </div>
