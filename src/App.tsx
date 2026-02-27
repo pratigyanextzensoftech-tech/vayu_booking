@@ -42,6 +42,8 @@ import Testimonials from "./pages/admin/Testimonials";
 import AddTestimonial from "./pages/admin/AddTestimonial";
 import Permissions from "./pages/admin/Permissions";
 import DynamicPage from "./pages/DynamicPage";
+import BlogDetail from "./pages/BlogDetail";
+import OfferDetail from "./pages/OfferDetail";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -93,6 +95,8 @@ const App = () => (
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/page/:slug" element={<DynamicPage />} />
+            <Route path="/blog/:slug" element={<BlogDetail />} />
+            <Route path="/offer/:slug" element={<OfferDetail />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
