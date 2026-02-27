@@ -57,14 +57,21 @@ const SOCIAL_CONFIG: { key: string; icon: LucideIcon; label: string }[] = [
   { key: "social_whatsapp", icon: MessageCircle, label: "WhatsApp" },
 ];
 
+function parseAddresses(raw: string, fallback: string): { label: string; address: string; map_url: string }[] {
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0 && parsed.some((a: any) => a.address)) return parsed;
+  } catch {}
+  return [{ label: "", address: fallback, map_url: "" }];
+}
+
 export default function Footer() {
   const { getMenuByLocation, getTopItems } = useMenus();
   const { settings } = useSettings();
   const contactPhone = settings.contact_phone || "+91 12345 67890";
   const contactEmail = settings.contact_email || "info@vayubooking.com";
-  const contactAddress =
-    settings.contact_address ||
-    "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
+  const fallbackAddress = settings.contact_address || "123, Travel Tower, Connaught Place, New Delhi - 110001, India";
+  const addresses = parseAddresses(settings.addresses_json || "[]", fallbackAddress);
 
   const socialLinks = SOCIAL_CONFIG.filter(
     (s) => settings[s.key + "_enabled"] !== "false" && settings[s.key]
@@ -97,12 +104,23 @@ export default function Footer() {
 
             {/* Contact Info under logo */}
             <ul className="space-y-3">
-              <li className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <MapPin className="w-4 h-4 text-white/60" />
-                </div>
-                <span className="text-sm text-white/65 leading-relaxed">{contactAddress}</span>
-              </li>
+              {addresses.map((addr, idx) => (
+                <li key={idx} className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <MapPin className="w-4 h-4 text-white/60" />
+                  </div>
+                  <div>
+                    {addr.label && <span className="text-[10px] uppercase tracking-wider text-white/40 font-semibold block mb-0.5">{addr.label}</span>}
+                    {addr.map_url ? (
+                      <a href={addr.map_url} target="_blank" rel="noopener noreferrer" className="text-sm text-white/65 hover:text-white transition-colors leading-relaxed">
+                        {addr.address}
+                      </a>
+                    ) : (
+                      <span className="text-sm text-white/65 leading-relaxed">{addr.address}</span>
+                    )}
+                  </div>
+                </li>
+              ))}
               <li className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center flex-shrink-0">
                   <Phone className="w-4 h-4 text-white/60" />
