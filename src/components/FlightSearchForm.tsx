@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel, User, Mail, Phone, Armchair } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import FlatpickrInput from "@/components/FlatpickrInput";
@@ -60,6 +61,7 @@ function CabinClassDropdown({ value, onChange }: { value: string; onChange: (v: 
 }
 
 export default function FlightSearchForm({ compact = false }: FlightSearchFormProps) {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<"flights" | "hotels">("flights");
   const [tripType, setTripType] = useState<"one-way" | "round" | "multi-city">("round");
   const [from, setFrom] = useState("");
@@ -144,48 +146,67 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
+
+    let depDate = departure;
+    let retDate: string | null = null;
+    let fromCity = from;
+    let toCity = to;
+    let fromIataCode = fromIata;
+    let toIataCode = toIata;
+
     if (tripType === "multi-city") {
-      await submit({
-        type: "flight",
-        name: contactName.trim(),
-        email: contactEmail.trim(),
-        phone: contactPhone,
-        trip_type: "multi-city",
-        from_city: multiLegs[0].from,
-        to_city: multiLegs[multiLegs.length - 1].to,
-        departure_date: multiLegs[0].date,
-        return_date: null,
-        adults,
-        children,
-        infants,
-        cabin_class: cabinClass,
-        message: multiLegs.map((l, i) => `Leg ${i + 1}: ${l.from} → ${l.to} on ${l.date}`).join(" | "),
-      });
-    } else {
-      let depDate = departure;
-      let retDate: string | null = null;
-      if (tripType === "round" && dateRange.includes(" to ")) {
-        const [start, end] = dateRange.split(" to ");
-        depDate = start;
-        retDate = end;
-      }
-      await submit({
-        type: "flight",
-        name: contactName.trim(),
-        email: contactEmail.trim(),
-        phone: contactPhone,
-        trip_type: tripType,
-        from_city: from,
-        to_city: to,
-        departure_date: depDate,
-        return_date: retDate,
-        adults,
-        children,
-        infants,
-        cabin_class: cabinClass,
-      });
+      fromCity = multiLegs[0].from;
+      toCity = multiLegs[multiLegs.length - 1].to;
+      depDate = multiLegs[0].date;
+    } else if (tripType === "round" && dateRange.includes(" to ")) {
+      const [start, end] = dateRange.split(" to ");
+      depDate = start;
+      retDate = end;
     }
-    showSuccess();
+
+    // Store search data for loader & results pages
+    const searchPayload = {
+      from_city: fromCity,
+      to_city: toCity,
+      from_iata: fromIataCode,
+      to_iata: toIataCode,
+      departure_date: depDate,
+      return_date: retDate,
+      adults,
+      children,
+      infants,
+      passengers: adults + children + infants,
+      cabin_class: cabinClass,
+      trip_type: tripType,
+      contact_name: contactName.trim(),
+      contact_email: contactEmail.trim(),
+      contact_phone: contactPhone,
+    };
+    sessionStorage.setItem("flight_search", JSON.stringify(searchPayload));
+
+    // Submit enquiry in background (don't await)
+    const enquiryData: any = {
+      type: "flight",
+      name: contactName.trim(),
+      email: contactEmail.trim(),
+      phone: contactPhone,
+      trip_type: tripType,
+      from_city: fromCity,
+      to_city: toCity,
+      departure_date: depDate,
+      return_date: retDate,
+      adults,
+      children,
+      infants,
+      cabin_class: cabinClass,
+    };
+    if (tripType === "multi-city") {
+      enquiryData.message = multiLegs.map((l, i) => `Leg ${i + 1}: ${l.from} → ${l.to} on ${l.date}`).join(" | ");
+    }
+    submit(enquiryData);
+
+    // Navigate to loading page
+    navigate("/flight-search-loading");
   };
 
   const swapCities = () => {
