@@ -46,6 +46,7 @@ import Permissions from "./pages/admin/Permissions";
 import DynamicPage from "./pages/DynamicPage";
 import BlogDetail from "./pages/BlogDetail";
 import BlogListing from "./pages/BlogListing";
+import BlogPage from "./pages/Blog";
 import OfferDetail from "./pages/OfferDetail";
 import OfferListing from "./pages/OfferListing";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -100,6 +101,7 @@ const App = () => (
               <Route path="permissions" element={<Permissions />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
+            <Route path="/blog" element={<BlogPage />} />
             <Route path="/blogs" element={<BlogListing />} />
             <Route path="/blogs/category/:categorySlug" element={<BlogListing />} />
             <Route path="/blog-detail/:slug" element={<BlogDetail />} />
