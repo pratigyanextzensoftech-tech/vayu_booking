@@ -40,10 +40,10 @@ function CardPreview({ form }: { form: FormState }) {
   const expiry = `${form.exp_month || "MM"}/${form.exp_year ? form.exp_year.slice(-2) : "YY"}`;
 
   return (
-    <div className="flex flex-col items-center gap-3 py-2 select-none">
+    <div className="flex flex-col items-center gap-3 py-4 px-4 select-none w-full">
       <div
-        className="relative cursor-pointer w-full"
-        style={{ maxWidth: "360px", aspectRatio: "360/220", perspective: "1200px" }}
+        className="relative cursor-pointer w-full mx-auto"
+        style={{ maxWidth: "340px", aspectRatio: "1.636", perspective: "1200px" }}
         onClick={() => setFlipped(f => !f)}
         title="Click to flip"
       >
@@ -553,11 +553,11 @@ export default function SignatureFormPage() {
               </div>
 
               {/* ═══ SECTION 2: Card Details ═══ */}
-              <div>
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 md:p-6">
                 <SectionTitle icon={CreditCard} title="Card Details" number={2} />
 
                 {/* Card Preview */}
-                <div className="flex justify-center py-4 mb-4 bg-muted/40 rounded-xl border border-border">
+                <div className="flex justify-center py-6 px-4 mb-5 bg-card rounded-xl border border-border overflow-hidden">
                   <CardPreview form={form} />
                 </div>
 
@@ -624,7 +624,7 @@ export default function SignatureFormPage() {
               </div>
 
               {/* ═══ SECTION 3: Billing Address ═══ */}
-              <div>
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 md:p-6">
                 <SectionTitle icon={CreditCard} title="Billing Address" number={3} />
                 <div className="space-y-4">
                   <div data-error={errors.address ? true : undefined}>
@@ -658,7 +658,7 @@ export default function SignatureFormPage() {
               </div>
 
               {/* ═══ SECTION 4: Contact Information ═══ */}
-              <div>
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 md:p-6">
                 <SectionTitle icon={CreditCard} title="Contact Information" number={4} />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div data-error={errors.phone ? true : undefined}>
