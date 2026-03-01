@@ -39,7 +39,7 @@ export default function Offers() {
     { key: "actions", label: "Actions", render: (o) => (
       <div className="flex items-center justify-end gap-2">
         {o.status === "active" && (
-          <a href={`/offer/${o.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
+          <a href={`/${o.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
         )}
         <button onClick={() => handleDelete(o.id)} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="w-4 h-4" /></button>
       </div>

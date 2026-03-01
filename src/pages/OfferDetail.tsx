@@ -218,7 +218,7 @@ export default function OfferDetail() {
               image: o.image,
               date: o.created_at,
             }))}
-            basePath="/offer"
+            basePath=""
             highlightBox={{ title: "Active Offers", count: activeCount }}
           />
         </div>

@@ -206,7 +206,7 @@ export default function BlogDetail() {
             {/* Prev / Next */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {prevBlog ? (
-                <Link to={`/blog/${prevBlog.slug}`} className="group flex items-center gap-3 bg-card border border-border/60 rounded-2xl p-4 shadow-sm hover:border-primary/40 transition-colors">
+                <Link to={`/${prevBlog.slug}`} className="group flex items-center gap-3 bg-card border border-border/60 rounded-2xl p-4 shadow-sm hover:border-primary/40 transition-colors">
                   <ChevronLeft className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground font-medium">Previous</p>
@@ -215,7 +215,7 @@ export default function BlogDetail() {
                 </Link>
               ) : <div />}
               {nextBlog && (
-                <Link to={`/blog/${nextBlog.slug}`} className="group flex items-center justify-end gap-3 bg-card border border-border/60 rounded-2xl p-4 shadow-sm hover:border-primary/40 transition-colors text-right">
+                <Link to={`/${nextBlog.slug}`} className="group flex items-center justify-end gap-3 bg-card border border-border/60 rounded-2xl p-4 shadow-sm hover:border-primary/40 transition-colors text-right">
                   <div className="min-w-0">
                     <p className="text-xs text-muted-foreground font-medium">Next</p>
                     <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">{nextBlog.title}</p>
@@ -237,7 +237,7 @@ export default function BlogDetail() {
               image: p.featured_image,
               date: p.created_at,
             }))}
-            basePath="/blog"
+            basePath=""
             searchQuery={sidebarSearch}
             onSearchChange={setSidebarSearch}
           />
@@ -253,7 +253,7 @@ export default function BlogDetail() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {related.map((post) => (
-                <Link key={post.id} to={`/blog/${post.slug}`} className="group">
+                <Link key={post.id} to={`/${post.slug}`} className="group">
                   <Card className="rounded-2xl overflow-hidden border-border/60 shadow-sm card-lift h-full">
                     <div className="relative overflow-hidden">
                       {post.featured_image ? (
