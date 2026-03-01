@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown } from "lucide-react";
+import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown, Headset, ArrowRight } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
@@ -141,21 +141,25 @@ export default function Header() {
           </nav>
 
           {/* CTA */}
-          <div className="hidden lg:flex items-center gap-4 flex-shrink-0">
+          <div className="hidden lg:flex items-center gap-5 flex-shrink-0">
             <a
               href={`tel:${contactPhone.replace(/\s/g, "")}`}
-              className="flex items-center gap-2.5 text-sm font-semibold transition-all duration-200 text-foreground hover:text-primary group"
+              className="flex items-center gap-3 group transition-all duration-200"
             >
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                <Phone className="w-4 h-4 text-primary" />
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/15 transition-colors flex-shrink-0">
+                <Headset className="w-5 h-5 text-primary" />
               </div>
-              <span>{contactPhone}</span>
+              <div className="leading-tight">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">24/7 Support</p>
+                <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{contactPhone}</p>
+              </div>
             </a>
             <Link
               to="/contact"
-              className="px-6 py-2.5 rounded-full font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"
             >
               Free Enquiry
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -207,12 +211,20 @@ export default function Header() {
                 })}
               </div>
             ))}
-            <div className="mt-3 pt-3 border-t border-border flex flex-col gap-2">
-              <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="flex items-center gap-2 px-4 py-2 text-sm text-foreground/70">
-                <Phone className="w-4 h-4" /> {contactPhone}
+            <div className="mt-3 pt-3 border-t border-border flex flex-col gap-3">
+              <a href={`tel:${contactPhone.replace(/\s/g, "")}`} className="flex items-center gap-3 px-4 py-2 group">
+                <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Headset className="w-4 h-4 text-primary" />
+                </div>
+                <div className="leading-tight">
+                  <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">24/7 Support</p>
+                  <p className="text-sm font-bold text-foreground">{contactPhone}</p>
+                  <p className="text-[10px] text-muted-foreground">Call us anytime for instant assistance</p>
+                </div>
               </a>
-              <Link to="/contact" className="mx-4 py-3 rounded-xl font-semibold text-sm text-center bg-cta-gradient text-cta-foreground shadow-cta">
+              <Link to="/contact" className="mx-4 py-3 rounded-full font-semibold text-sm text-center bg-cta-gradient text-cta-foreground shadow-cta inline-flex items-center justify-center gap-1.5">
                 Free Enquiry
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
