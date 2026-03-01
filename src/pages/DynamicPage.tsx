@@ -121,17 +121,31 @@ export default function DynamicPage() {
 
       <section className="py-12 md:py-16 bg-background">
         <div className="container-site max-w-4xl">
-          <article className="bg-card rounded-2xl border border-border/60 shadow-sm p-6 md:p-10">
-            <div
-              className="prose prose-lg max-w-none
-                prose-headings:font-display prose-headings:text-foreground
-                prose-p:text-foreground/85 prose-p:leading-relaxed
-                prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                prose-img:rounded-xl prose-img:shadow-md
-                prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1
-                rich-content"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.content) }}
-            />
+          <article className="bg-card rounded-2xl border border-border/60 shadow-sm overflow-hidden">
+            {page.image && (
+              <img
+                src={page.image}
+                alt={page.title}
+                className="w-full h-auto max-h-[480px] object-cover"
+                loading="eager"
+              />
+            )}
+            <div className="p-6 md:p-10">
+              <h1 className="font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-foreground leading-tight mb-6">
+                {page.title}
+              </h1>
+              <hr className="border-border/60 mb-6" />
+              <div
+                className="prose prose-lg max-w-none
+                  prose-headings:font-display prose-headings:text-foreground
+                  prose-p:text-foreground/85 prose-p:leading-relaxed
+                  prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                  prose-img:rounded-xl prose-img:shadow-md
+                  prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1
+                  rich-content"
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(page.content) }}
+              />
+            </div>
           </article>
         </div>
       </section>
