@@ -101,11 +101,11 @@ const App = () => (
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/blogs" element={<BlogListing />} />
-            <Route path="/blog/category/:categorySlug" element={<BlogListing />} />
-            <Route path="/blog/:slug" element={<BlogDetail />} />
+            <Route path="/blogs/category/:categorySlug" element={<BlogListing />} />
+            <Route path="/blog-detail/:slug" element={<BlogDetail />} />
             <Route path="/offers" element={<OfferListing />} />
-            <Route path="/offer/category/:categorySlug" element={<OfferListing />} />
-            <Route path="/offer/:slug" element={<OfferDetail />} />
+            <Route path="/offers/category/:categorySlug" element={<OfferListing />} />
+            <Route path="/offer-detail/:slug" element={<OfferDetail />} />
             <Route path="/:slug" element={<DynamicPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

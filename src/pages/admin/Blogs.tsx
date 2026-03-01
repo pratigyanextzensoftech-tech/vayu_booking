@@ -185,7 +185,7 @@ export default function Blogs() {
     { key: "actions", label: "Actions", render: (b) => (
       <div className="flex items-center justify-end gap-2">
         {(b.status === "active" || b.status === "published") && (
-          <a href={`/blog/${b.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
+          <a href={`/${b.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
         )}
         <button onClick={() => setEditingBlog(b)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"><Edit className="w-4 h-4" /></button>
         <button onClick={() => handleDelete(b.id)} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="w-4 h-4" /></button>
