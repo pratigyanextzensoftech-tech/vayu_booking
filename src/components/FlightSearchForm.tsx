@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Search, ArrowLeftRight, Users, ChevronDown, Plane, Hotel, User, Mail, Phone, Armchair } from "lucide-react";
 import { useEnquirySubmit } from "@/hooks/useEnquiry";
 import FlatpickrInput from "@/components/FlatpickrInput";
-import AirportAutocomplete from "@/components/AirportAutocomplete";
+import AirportAutocomplete, { type Airport } from "@/components/AirportAutocomplete";
 import PhoneInput from "@/components/PhoneInput";
 import Swal from "sweetalert2";
 
@@ -64,6 +64,8 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   const [tripType, setTripType] = useState<"one-way" | "round" | "multi-city">("round");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [fromIata, setFromIata] = useState("");
+  const [toIata, setToIata] = useState("");
   const [departure, setDeparture] = useState("");
   const [returnDate, setReturnDate] = useState("");
   const [dateRange, setDateRange] = useState("");
@@ -187,9 +189,12 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   };
 
   const swapCities = () => {
-    const tmp = from;
+    const tmpVal = from;
+    const tmpIata = fromIata;
     setFrom(to);
-    setTo(tmp);
+    setFromIata(toIata);
+    setTo(tmpVal);
+    setToIata(tmpIata);
   };
 
   const totalPassengers = adults + children + infants;
@@ -358,11 +363,15 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                   <div className="pt-5 pb-1 px-0">
                     <AirportAutocomplete
                       value={from}
-                      onChange={(val) => setFrom(val)}
+                      onChange={(val, airport) => {
+                        setFrom(val);
+                        setFromIata(airport?.iata_code || "");
+                      }}
                       placeholder="Departure city or airport"
                       icon="departure"
                       hasError={!!errors.from}
                       compact
+                      excludeIata={toIata}
                     />
                   </div>
                   {errors.from && <p className="text-destructive text-xs px-3 pb-1">{errors.from}</p>}
@@ -381,11 +390,15 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                   <div className="pt-5 pb-1 px-0">
                     <AirportAutocomplete
                       value={to}
-                      onChange={(val) => setTo(val)}
+                      onChange={(val, airport) => {
+                        setTo(val);
+                        setToIata(airport?.iata_code || "");
+                      }}
                       placeholder="Arrival city or airport"
                       icon="arrival"
                       hasError={!!errors.to}
                       compact
+                      excludeIata={fromIata}
                     />
                   </div>
                   {errors.to && <p className="text-destructive text-xs px-3 pb-1">{errors.to}</p>}
