@@ -174,18 +174,41 @@ export default function BlogDetail() {
         <div className="container-site grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Main Content */}
           <article className="lg:col-span-2 space-y-8">
-            {/* Content Card */}
-            <div className="bg-card rounded-2xl border border-border/60 shadow-sm p-6 md:p-10">
-              <div
-                className="prose prose-lg max-w-none
-                  prose-headings:font-display prose-headings:text-foreground
-                  prose-p:text-foreground/85 prose-p:leading-relaxed
-                  prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                  prose-img:rounded-xl prose-img:shadow-md
-                  prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1
-                  rich-content"
-                dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.long_description || blog.content) }}
-              />
+            {/* Featured Image & Title */}
+            <div className="bg-card rounded-2xl border border-border/60 shadow-sm overflow-hidden">
+              {blog.featured_image && (
+                <img
+                  src={blog.featured_image}
+                  alt={blog.title}
+                  className="w-full h-auto max-h-[480px] object-cover"
+                  loading="eager"
+                />
+              )}
+              <div className="p-6 md:p-10">
+                <h1 className="font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-foreground leading-tight mb-4">
+                  {blog.title}
+                </h1>
+                {blog.sub_title && (
+                  <p className="text-lg text-muted-foreground mb-4">{blog.sub_title}</p>
+                )}
+                <div className="flex items-center gap-4 text-sm text-muted-foreground mb-6">
+                  {blog.added_by && (
+                    <span className="flex items-center gap-1.5"><User className="w-4 h-4" /> {blog.added_by}</span>
+                  )}
+                  <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {format(new Date(blog.created_at), "MMMM dd, yyyy")}</span>
+                </div>
+                <hr className="border-border/60 mb-6" />
+                <div
+                  className="prose prose-lg max-w-none
+                    prose-headings:font-display prose-headings:text-foreground
+                    prose-p:text-foreground/85 prose-p:leading-relaxed
+                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                    prose-img:rounded-xl prose-img:shadow-md
+                    prose-blockquote:border-primary/40 prose-blockquote:bg-muted/30 prose-blockquote:rounded-r-xl prose-blockquote:py-1
+                    rich-content"
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.long_description || blog.content) }}
+                />
+              </div>
             </div>
 
             {/* Tags & Share */}
