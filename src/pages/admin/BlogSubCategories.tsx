@@ -51,7 +51,7 @@ export default function BlogSubCategories() {
     { key: "slug", label: "Slug", hidden: "md", render: (s) => <span className="text-muted-foreground">/{s.slug}</span>, searchable: (s) => s.slug },
     { key: "actions", label: "Actions", render: (s) => (
       <div className="flex items-center justify-end gap-2">
-        <a href={`/blogs/category/${s.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
+        <a href={`/blog?category=${s.slug}`} target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg text-muted-foreground hover:text-accent hover:bg-accent/10 transition-colors"><ExternalLink className="w-4 h-4" /></a>
         <button onClick={() => handleEdit(s)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"><Edit className="w-4 h-4" /></button>
         <button onClick={() => handleDelete(s.id)} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"><Trash2 className="w-4 h-4" /></button>
       </div>

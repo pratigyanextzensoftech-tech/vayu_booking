@@ -103,10 +103,8 @@ const App = () => (
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blogs" element={<BlogListing />} />
-            <Route path="/blogs/category/:categorySlug" element={<BlogListing />} />
             <Route path="/blog-detail/:slug" element={<BlogDetail />} />
             <Route path="/offers" element={<OfferListing />} />
-            <Route path="/offers/category/:categorySlug" element={<OfferListing />} />
             <Route path="/offer-detail/:slug" element={<OfferDetail />} />
             <Route path="/:slug" element={<DynamicPage />} />
             <Route path="*" element={<NotFound />} />
