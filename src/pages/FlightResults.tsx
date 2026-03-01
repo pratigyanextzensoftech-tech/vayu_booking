@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Plane, Clock, ArrowRight, Filter, ChevronDown, ChevronUp, Luggage, Shield, ArrowUpDown, Loader2, AlertCircle, SlidersHorizontal, X } from "lucide-react";
+import { Plane, Clock, ArrowRight, Filter, ChevronDown, ChevronUp, Luggage, Shield, ArrowUpDown, Loader2, AlertCircle, SlidersHorizontal, X, Phone } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Slider } from "@/components/ui/slider";
+import { useSettings } from "@/hooks/useSettings";
 
 interface Flight {
   id: string;
@@ -74,6 +75,7 @@ function parseTime(t: string): number {
 }
 
 export default function FlightResults() {
+  const { settings } = useSettings();
   const navigate = useNavigate();
   const [flights, setFlights] = useState<Flight[]>([]);
   const [loading, setLoading] = useState(true);
@@ -408,7 +410,7 @@ export default function FlightResults() {
               ) : (
                 <div className="space-y-3">
                   {sortedFlights.map((flight, idx) => (
-                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} />
+                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} />
                   ))}
                 </div>
               )}
@@ -420,7 +422,7 @@ export default function FlightResults() {
   );
 }
 
-function FlightCard({ flight, searchData, index }: { flight: Flight; searchData: SearchData; index: number }) {
+function FlightCard({ flight, searchData, index, phone }: { flight: Flight; searchData: SearchData; index: number; phone: string }) {
   const [expanded, setExpanded] = useState(false);
   const color = getAirlineColor(flight.airline_code);
 
@@ -487,6 +489,15 @@ function FlightCard({ flight, searchData, index }: { flight: Flight; searchData:
             <button className="btn-cta text-sm px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap">
               Select Flight
             </button>
+            {phone && (
+              <a
+                href={`tel:${phone.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-700 text-white transition-colors whitespace-nowrap"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                Call Now
+              </a>
+            )}
           </div>
         </div>
 
