@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, useParams, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Layout from "@/components/Layout";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,8 +31,8 @@ type Category = { id: string; name: string; slug: string; count: number };
 type RecentPost = { id: string; title: string; slug: string; featured_image: string | null; created_at: string };
 
 export default function BlogPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const queryCat = searchParams.get("category") || "";
+  const { categorySlug } = useParams<{ categorySlug?: string }>();
+  const queryCat = categorySlug || "";
 
   const [allBlogs, setAllBlogs] = useState<Blog[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -377,7 +377,7 @@ export default function BlogPage() {
                     {categories.map((cat) => (
                       <li key={cat.id}>
                         <Link
-                          to={`/blog?category=${cat.slug}`}
+                          to={`/blog/category/${cat.slug}`}
                           className={`flex items-center justify-between py-2 px-3 rounded-lg text-sm transition-colors group ${
                             queryCat === cat.slug
                               ? "bg-primary/10 text-primary font-semibold"

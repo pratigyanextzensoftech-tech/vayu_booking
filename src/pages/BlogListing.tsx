@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import ListingPage, { ListingItem, ListingCategory } from "@/components/ListingPage";
 
@@ -7,8 +7,7 @@ const PAGE_SIZE = 8;
 
 export default function BlogListing() {
   const { categorySlug } = useParams<{ categorySlug?: string }>();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const queryCat = categorySlug || searchParams.get("category") || "";
+  const queryCat = categorySlug || "";
 
   const [allBlogs, setAllBlogs] = useState<any[]>([]);
   const [categories, setCategories] = useState<ListingCategory[]>([]);
