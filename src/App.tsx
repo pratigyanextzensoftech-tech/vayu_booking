@@ -100,13 +100,13 @@ const App = () => (
               <Route path="permissions" element={<Permissions />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
-            <Route path="/page/:slug" element={<DynamicPage />} />
             <Route path="/blogs" element={<BlogListing />} />
             <Route path="/blog/category/:categorySlug" element={<BlogListing />} />
             <Route path="/blog/:slug" element={<BlogDetail />} />
             <Route path="/offers" element={<OfferListing />} />
             <Route path="/offer/category/:categorySlug" element={<OfferListing />} />
             <Route path="/offer/:slug" element={<OfferDetail />} />
+            <Route path="/:slug" element={<DynamicPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
