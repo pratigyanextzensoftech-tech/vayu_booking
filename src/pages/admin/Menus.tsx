@@ -75,7 +75,7 @@ export default function Menus() {
     setItemSourceId(id);
     if (addSource === "page") {
       const p = pages.find(pg => pg.id === id);
-      if (p) { setItemLabel(p.title); setItemUrl(`/page/${p.slug}`); }
+      if (p) { setItemLabel(p.title); setItemUrl(`/${p.slug}`); }
     } else if (addSource === "category") {
       const c = categories.find(ct => ct.id === id);
       if (c) { setItemLabel(c.name); setItemUrl(`/blog/category/${c.slug}`); }
@@ -311,7 +311,7 @@ export default function Menus() {
                   </div>
                   <div>
                     <label className="text-xs font-medium text-foreground mb-1 block">URL</label>
-                    <input type="text" placeholder="/page/slug or https://..." value={itemUrl} onChange={e => setItemUrl(e.target.value)} className="form-input text-sm" />
+                    <input type="text" placeholder="/slug or https://..." value={itemUrl} onChange={e => setItemUrl(e.target.value)} className="form-input text-sm" />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-foreground mb-1 block">Icon</label>
@@ -415,7 +415,7 @@ export default function Menus() {
                               onClick={async () => {
                                 if (!selectedMenu) return;
                                 await supabase.from("menu_items").insert({
-                                  menu_id: selectedMenu, label: p.title, url: `/page/${p.slug}`,
+                                  menu_id: selectedMenu, label: p.title, url: `/${p.slug}`,
                                   target: "_self", sort_order: items.length, source_type: "page", source_id: p.id
                                 });
                                 fetchItems(selectedMenu);
