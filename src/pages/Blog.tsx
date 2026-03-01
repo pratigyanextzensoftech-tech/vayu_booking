@@ -230,7 +230,7 @@ export default function BlogPage() {
                   {paged.map((blog) => {
                     const catName = getCategoryName(blog.category_id);
                     return (
-                      <Link key={blog.id} to={`/${blog.slug}`} className="group">
+                      <Link key={blog.id} to={`/blog/${blog.slug}`} className="group">
                         <Card className="rounded-2xl overflow-hidden border-border/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
                           {/* Image */}
                           <div className="relative overflow-hidden aspect-[16/10]">
@@ -399,7 +399,7 @@ export default function BlogPage() {
             {/* Featured Post */}
             {featuredPost && (
               <Card className="rounded-2xl border-0 overflow-hidden shadow-md">
-                <Link to={`/${featuredPost.slug}`} className="group block">
+                <Link to={`/blog/${featuredPost.slug}`} className="group block">
                   <div className="relative">
                     {featuredPost.featured_image ? (
                       <img
@@ -434,7 +434,7 @@ export default function BlogPage() {
                   </h3>
                   <div className="space-y-4">
                     {recentPosts.map((post) => (
-                      <Link key={post.id} to={`/${post.slug}`} className="flex gap-3 group">
+                      <Link key={post.id} to={`/blog/${post.slug}`} className="flex gap-3 group">
                         {post.featured_image ? (
                           <img
                             src={post.featured_image}

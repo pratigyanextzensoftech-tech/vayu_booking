@@ -215,7 +215,7 @@ export default function OffersPage() {
                   {paged.map((offer) => {
                     const catName = getCategoryName(offer.category_id);
                     return (
-                      <Link key={offer.id} to={`/${offer.slug}`} className="group">
+                      <Link key={offer.id} to={`/offer/${offer.slug}`} className="group">
                         <Card className="rounded-2xl overflow-hidden border-border/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
                           <div className="relative overflow-hidden aspect-[16/10]">
                             {offer.image ? (
@@ -392,7 +392,7 @@ export default function OffersPage() {
                   </h3>
                   <div className="space-y-4">
                     {recentOffers.map((item) => (
-                      <Link key={item.id} to={`/${item.slug}`} className="flex gap-3 group">
+                      <Link key={item.id} to={`/offer/${item.slug}`} className="flex gap-3 group">
                         {item.image ? (
                           <img
                             src={item.image}
