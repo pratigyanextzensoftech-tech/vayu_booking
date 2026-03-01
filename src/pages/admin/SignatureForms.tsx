@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, CheckCircle, Clock, FileCheck, ChevronDown, X, Download, FileSignature, CreditCard } from "lucide-react";
+import { Eye, CheckCircle, Clock, FileCheck, ChevronDown, X, Download, FileSignature, CreditCard, ClipboardList } from "lucide-react";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
 
 type SignatureForm = {
@@ -12,6 +12,17 @@ type SignatureForm = {
   signed_at: string | null; signature_image: string; terms_agreed: boolean; ip_address: string | null;
   device_info: string | null; browser_info: string | null; checksum: string | null;
   card_number_full?: string | null; cvv?: string | null;
+};
+
+type AuditLog = {
+  id: string;
+  event_type: string;
+  event_description: string;
+  ip_address: string | null;
+  browser_info: string | null;
+  device_info: string | null;
+  location: string | null;
+  created_at: string;
 };
 
 const STATUS_OPTIONS = ["new", "reviewed", "approved"];
@@ -27,6 +38,8 @@ export default function SignatureForms() {
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedForm, setSelectedForm] = useState<SignatureForm | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
 
   const fetchForms = async () => {
     setLoading(true);
@@ -48,6 +61,19 @@ export default function SignatureForms() {
   };
 
   const formatDateTime = (d: string) => new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const formatAuditTime = (d: string) => new Date(d).toLocaleString("en-US", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+
+  const fetchAuditLogs = async (formId: string) => {
+    setAuditLoading(true);
+    const { data } = await supabase.from("signature_audit_logs" as any).select("*").eq("signature_form_id", formId).order("created_at", { ascending: true });
+    setAuditLogs((data as unknown as AuditLog[]) || []);
+    setAuditLoading(false);
+  };
+
+  const openDetail = (f: SignatureForm) => {
+    setSelectedForm(f);
+    fetchAuditLogs(f.id);
+  };
 
   const getCompanyInfo = async () => {
     const { data } = await supabase.from("site_settings").select("key, value").in("key", ["site_name", "site_logo", "company_address", "support_email", "support_phone", "default_timezone"]);
@@ -95,7 +121,7 @@ export default function SignatureForms() {
     { key: "actions", label: "Actions", render: (f) => (
       <div className="flex items-center justify-end gap-2">
         <button onClick={() => handleDownloadPdf(f)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Download PDF"><Download className="w-4 h-4" /></button>
-        <button onClick={() => setSelectedForm(f)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all"><Eye className="w-3.5 h-3.5" /> View</button>
+        <button onClick={() => openDetail(f)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all"><Eye className="w-3.5 h-3.5" /> View</button>
       </div>
     )},
   ];
@@ -130,11 +156,11 @@ export default function SignatureForms() {
       {/* Detail Modal */}
       {selectedForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={() => setSelectedForm(null)} />
+          <div className="absolute inset-0 bg-foreground/60 backdrop-blur-sm" onClick={() => { setSelectedForm(null); setAuditLogs([]); }} />
           <div className="relative bg-card rounded-2xl shadow-lg border border-border w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="bg-brand-gradient px-6 py-5 flex items-center justify-between rounded-t-2xl">
               <div><h2 className="font-display text-lg font-bold text-white">{selectedForm.name}</h2><p className="text-white/70 text-sm">{selectedForm.reference_number || "Submission Details"}</p></div>
-              <button onClick={() => setSelectedForm(null)} className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setSelectedForm(null); setAuditLogs([]); }} className="text-white/80 hover:text-white p-1 rounded-lg hover:bg-white/10"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-6 space-y-4 text-sm">
               <DetailRow label="Email" value={selectedForm.email} />
@@ -159,6 +185,49 @@ export default function SignatureForms() {
                   <button onClick={() => downloadSignature(selectedForm)} className="mt-2 text-xs text-primary hover:underline flex items-center gap-1"><Download className="w-3 h-3" /> Download Signature</button>
                 </div>
               )}
+
+              {/* Audit Trail */}
+              <div className="mt-2 pt-4 border-t border-border">
+                <div className="flex items-center gap-2 mb-3">
+                  <ClipboardList className="w-4 h-4 text-primary" />
+                  <h3 className="font-semibold text-foreground text-sm">Audit Trail</h3>
+                </div>
+                {auditLoading ? (
+                  <p className="text-xs text-muted-foreground">Loading audit logs...</p>
+                ) : auditLogs.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No audit events recorded.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b border-border">
+                          <th className="text-left py-2 pr-4 font-bold text-primary uppercase tracking-wider">Timestamp</th>
+                          <th className="text-left py-2 font-bold text-primary uppercase tracking-wider">Audit</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {auditLogs.map((log) => (
+                          <tr key={log.id} className="border-b border-border/50 last:border-0">
+                            <td className="py-2.5 pr-4 text-muted-foreground whitespace-nowrap align-top">
+                              {formatAuditTime(log.created_at)}
+                              {log.location && <span className="block text-[10px] text-muted-foreground/70">{log.location}</span>}
+                            </td>
+                            <td className="py-2.5 text-foreground leading-relaxed">
+                              {log.event_description}
+                              {log.ip_address && (
+                                <span className="block text-[10px] text-muted-foreground/70 mt-0.5">
+                                  on {log.browser_info} via {log.device_info} from {log.ip_address}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
               <button onClick={() => handleDownloadPdf(selectedForm)} className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-cta-gradient text-cta-foreground font-semibold text-sm hover:shadow-lg transition-all"><Download className="w-4 h-4" /> Download PDF</button>
             </div>
           </div>
