@@ -31,10 +31,10 @@ Requirements:
 - Duration should be realistic for the distance
 - Mix of non-stop and 1-stop flights (more non-stop for short routes)
 - For 1-stop flights, include a realistic layover airport and layover duration
-- Prices in INR (₹), realistic for the route and cabin class
-- Domestic routes: ₹3,000-₹15,000 for economy
-- International short-haul: ₹12,000-₹35,000 for economy  
-- International long-haul: ₹30,000-₹85,000 for economy
+- Prices in USD ($), realistic for the route and cabin class
+- Domestic routes: $40-$200 for economy
+- International short-haul: $150-$450 for economy  
+- International long-haul: $400-$1,200 for economy
 - Business class: 3-5x economy price
 - First class: 5-8x economy price
 - Mix of refundable and non-refundable
@@ -53,7 +53,7 @@ Return ONLY a valid JSON array, no markdown, no explanation. Each object must ha
   "stop_airport": "string or null",
   "stop_city": "string or null",
   "layover_duration": "string or null",
-  "price": number (in INR, no symbol),
+  "price": number (in USD, no symbol),
   "refundable": boolean,
   "cabin_baggage": "string (e.g. 7 kg)",
   "checkin_baggage": "string (e.g. 15 kg or 23 kg)",

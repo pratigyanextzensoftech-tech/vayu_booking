@@ -191,7 +191,7 @@ export default function FlightResults() {
     setter(arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val]);
   };
 
-  const formatPrice = (price: number) => `₹${price.toLocaleString("en-IN")}`;
+  const formatPrice = (price: number) => `$${price.toLocaleString("en-US")}`;
 
   if (!searchData) return null;
 
@@ -483,7 +483,7 @@ function FlightCard({ flight, searchData, index, phone }: { flight: Flight; sear
           {/* Price + CTA */}
           <div className="flex items-center justify-between md:flex-col md:items-end gap-2 md:w-[160px] flex-shrink-0">
             <div className="text-right">
-              <p className="text-2xl font-display font-bold text-primary">₹{flight.price.toLocaleString("en-IN")}</p>
+              <p className="text-2xl font-display font-bold text-primary">${flight.price.toLocaleString("en-US")}</p>
               <p className="text-xs text-muted-foreground">per person</p>
             </div>
             <button className="btn-cta text-sm px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap">
