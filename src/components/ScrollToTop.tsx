@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 export default function ScrollToTop() {
   const { pathname, search, hash } = useLocation();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
@@ -15,8 +15,9 @@ export default function ScrollToTop() {
       document.body.scrollTop = 0;
     };
 
-    const timeouts = [0, 60, 180, 320].map((ms) => window.setTimeout(forceTop, ms));
+    forceTop();
     const raf = requestAnimationFrame(forceTop);
+    const timeouts = [0, 60, 180, 320].map((ms) => window.setTimeout(forceTop, ms));
     const onLoad = () => forceTop();
 
     window.addEventListener("load", onLoad);
@@ -54,5 +55,6 @@ export default function ScrollToTop() {
 
   return null;
 }
+
 
 
