@@ -21,7 +21,7 @@ export default function Header() {
   const location = useLocation();
   const { getMenuByLocation, getTopItems, getChildren } = useMenus();
   const { settings } = useSettings();
-  const contactPhone = settings.contact_phone || "+91 12345 67890";
+  const contactPhone = settings.contact_phone || "+1 888-269-9567";
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
