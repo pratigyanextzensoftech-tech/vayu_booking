@@ -8,6 +8,8 @@ import BackToTop from "./components/BackToTop";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import FlightsPage from "./pages/Flights";
+import FlightSearchLoading from "./pages/FlightSearchLoading";
+import FlightResults from "./pages/FlightResults";
 import HolidaysPage from "./pages/Holidays";
 import VisaPage from "./pages/Visa";
 import HotelsPage from "./pages/Hotels";
@@ -66,6 +68,8 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/flights" element={<FlightsPage />} />
+            <Route path="/flight-search-loading" element={<FlightSearchLoading />} />
+            <Route path="/flight-results" element={<FlightResults />} />
             <Route path="/holidays" element={<HolidaysPage />} />
             <Route path="/visa" element={<VisaPage />} />
             <Route path="/hotels" element={<HotelsPage />} />
