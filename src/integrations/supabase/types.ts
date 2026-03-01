@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      airports: {
+        Row: {
+          airport_name: string
+          city_name: string
+          country_name: string
+          created_at: string
+          iata_code: string
+          icao_code: string | null
+          id: number
+          latitude: number | null
+          longitude: number | null
+          status: number
+          timezone: string | null
+        }
+        Insert: {
+          airport_name: string
+          city_name: string
+          country_name: string
+          created_at?: string
+          iata_code: string
+          icao_code?: string | null
+          id?: never
+          latitude?: number | null
+          longitude?: number | null
+          status?: number
+          timezone?: string | null
+        }
+        Update: {
+          airport_name?: string
+          city_name?: string
+          country_name?: string
+          created_at?: string
+          iata_code?: string
+          icao_code?: string | null
+          id?: never
+          latitude?: number | null
+          longitude?: number | null
+          status?: number
+          timezone?: string | null
+        }
+        Relationships: []
+      }
       blog_categories: {
         Row: {
           created_at: string
@@ -757,6 +799,20 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      search_airports: {
+        Args: { result_limit?: number; search_query: string }
+        Returns: {
+          airport_name: string
+          city_name: string
+          country_name: string
+          iata_code: string
+          icao_code: string
+          id: number
+          latitude: number
+          longitude: number
+          timezone: string
+        }[]
       }
     }
     Enums: {
