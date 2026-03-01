@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
-import { Plane, Clock, ArrowRight, Filter, ChevronDown, ChevronUp, Luggage, Shield, ArrowUpDown, Loader2, AlertCircle, SlidersHorizontal, X, Phone } from "lucide-react";
+import { Plane, Clock, ArrowRight, Filter, ChevronDown, ChevronUp, Luggage, Shield, ArrowUpDown, Loader2, AlertCircle, SlidersHorizontal, X, Phone, Headset, ArrowRightCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Slider } from "@/components/ui/slider";
 import { useSettings } from "@/hooks/useSettings";
@@ -410,8 +410,41 @@ export default function FlightResults() {
               ) : (
                 <div className="space-y-3">
                   {sortedFlights.map((flight, idx) => (
-                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} />
+                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} />
                   ))}
+
+                  {/* Premium Support Bar */}
+                  {(settings.contact_phone) && (
+                    <div className="mt-6 bg-gradient-to-r from-primary/5 via-background to-cta/5 border border-border rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 p-5 md:p-6">
+                      <div className="flex flex-col md:flex-row items-center gap-5 md:gap-8">
+                        {/* Left: Support info */}
+                        <div className="flex items-center gap-4 flex-1 text-center md:text-left">
+                          <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                            <Headset className="w-7 h-7 text-primary" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">24/7 Customer Support</p>
+                            <a
+                              href={`tel:${settings.contact_phone.replace(/\s+/g, "")}`}
+                              className="text-xl md:text-2xl font-display font-bold text-primary hover:underline"
+                            >
+                              {settings.contact_phone}
+                            </a>
+                            <p className="text-xs text-muted-foreground mt-0.5">Call us anytime for instant assistance</p>
+                          </div>
+                        </div>
+
+                        {/* Right: Free Enquiry button */}
+                        <a
+                          href="/contact"
+                          className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-cta to-cta/85 text-white font-semibold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 whitespace-nowrap w-full md:w-auto justify-center"
+                        >
+                          Free Enquiry
+                          <ArrowRightCircle className="w-4 h-4" />
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </main>
@@ -422,7 +455,7 @@ export default function FlightResults() {
   );
 }
 
-function FlightCard({ flight, searchData, index, phone }: { flight: Flight; searchData: SearchData; index: number; phone: string }) {
+function FlightCard({ flight, searchData, index }: { flight: Flight; searchData: SearchData; index: number }) {
   const [expanded, setExpanded] = useState(false);
   const color = getAirlineColor(flight.airline_code);
 
@@ -489,15 +522,6 @@ function FlightCard({ flight, searchData, index, phone }: { flight: Flight; sear
             <button className="btn-cta text-sm px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap">
               Select Flight
             </button>
-            {phone && (
-              <a
-                href={`tel:${phone.replace(/\s+/g, "")}`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-green-600 hover:bg-green-700 text-white transition-colors whitespace-nowrap"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                Call Now
-              </a>
-            )}
           </div>
         </div>
 
