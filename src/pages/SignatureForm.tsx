@@ -884,9 +884,9 @@ export default function SignatureFormPage() {
                   />
                   <span className="text-sm text-foreground leading-relaxed">
                     I agree to the{" "}
-                    <a href="/page/terms-conditions" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Terms & Conditions</a>
+                    <a href="/terms-conditions" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Terms & Conditions</a>
                     {" "}and{" "}
-                    <a href="/page/privacy-policy" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Privacy Policy</a>
+                    <a href="/privacy-policy" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Privacy Policy</a>
                     {" "}of Vayubooking. <span className="text-destructive">*</span>
                   </span>
                 </label>
