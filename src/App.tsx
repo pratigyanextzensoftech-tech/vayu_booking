@@ -102,6 +102,7 @@ const App = () => (
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
             <Route path="/blogs" element={<BlogListing />} />
             <Route path="/blog-detail/:slug" element={<BlogDetail />} />
             <Route path="/offers" element={<OfferListing />} />
