@@ -120,7 +120,7 @@ export default function DynamicPage() {
       />
 
       <section className="py-12 md:py-16 bg-background">
-        <div className="container-site max-w-4xl">
+        <div className="container-site">
           <article className="bg-card rounded-2xl border border-border/60 shadow-sm overflow-hidden">
             {page.image && (
               <img
