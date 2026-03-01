@@ -74,7 +74,7 @@ export default function ListingPage({
   notFound,
 }: ListingPageProps) {
   const label = type === "blog" ? "Blog" : "Offers";
-  const basePath = type === "blog" ? "/blog" : "/offer";
+  const basePath = "";
   const totalPages = Math.ceil(totalCount / pageSize);
 
   const heroTitle = activeCategory

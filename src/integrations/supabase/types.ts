@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      airports: {
+        Row: {
+          airport_name: string
+          city_name: string
+          country_name: string
+          created_at: string
+          iata_code: string
+          icao_code: string | null
+          id: number
+          latitude: number | null
+          longitude: number | null
+          status: number
+          timezone: string | null
+        }
+        Insert: {
+          airport_name: string
+          city_name: string
+          country_name: string
+          created_at?: string
+          iata_code: string
+          icao_code?: string | null
+          id?: never
+          latitude?: number | null
+          longitude?: number | null
+          status?: number
+          timezone?: string | null
+        }
+        Update: {
+          airport_name?: string
+          city_name?: string
+          country_name?: string
+          created_at?: string
+          iata_code?: string
+          icao_code?: string | null
+          id?: never
+          latitude?: number | null
+          longitude?: number | null
+          status?: number
+          timezone?: string | null
+        }
+        Relationships: []
+      }
       blog_categories: {
         Row: {
           created_at: string
@@ -504,6 +546,53 @@ export type Database = {
         }
         Relationships: []
       }
+      signature_audit_logs: {
+        Row: {
+          browser_info: string | null
+          created_at: string
+          device_info: string | null
+          event_description: string
+          event_type: string
+          id: string
+          ip_address: string | null
+          location: string | null
+          reference_number: string | null
+          signature_form_id: string | null
+        }
+        Insert: {
+          browser_info?: string | null
+          created_at?: string
+          device_info?: string | null
+          event_description: string
+          event_type: string
+          id?: string
+          ip_address?: string | null
+          location?: string | null
+          reference_number?: string | null
+          signature_form_id?: string | null
+        }
+        Update: {
+          browser_info?: string | null
+          created_at?: string
+          device_info?: string | null
+          event_description?: string
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          location?: string | null
+          reference_number?: string | null
+          signature_form_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signature_audit_logs_signature_form_id_fkey"
+            columns: ["signature_form_id"]
+            isOneToOne: false
+            referencedRelation: "signature_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signature_forms: {
         Row: {
           address: string | null
@@ -710,6 +799,20 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      search_airports: {
+        Args: { result_limit?: number; search_query: string }
+        Returns: {
+          airport_name: string
+          city_name: string
+          country_name: string
+          iata_code: string
+          icao_code: string
+          id: number
+          latitude: number
+          longitude: number
+          timezone: string
+        }[]
       }
     }
     Enums: {

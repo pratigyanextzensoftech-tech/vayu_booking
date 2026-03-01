@@ -151,38 +151,58 @@ export default function OfferDetail() {
         <div className="container-site grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Main */}
           <article className="lg:col-span-2 space-y-6">
-            {/* Coupon Code */}
-            {offer.coupon_code && (
-              <div className="p-5 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                    <Tag className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground font-medium">Use Coupon Code</p>
-                    <p className="text-xl font-extrabold text-primary tracking-widest">{offer.coupon_code}</p>
-                  </div>
-                </div>
-                <Button onClick={handleCopy} variant="outline" className="rounded-xl gap-2 border-primary/30 hover:bg-primary hover:text-primary-foreground transition-all">
-                  {copied ? <><Check className="w-4 h-4" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Code</>}
-                </Button>
-              </div>
-            )}
-
-            {/* Content Card */}
-            {offer.long_description && (
-              <div className="bg-card rounded-2xl border border-border/60 shadow-sm p-6 md:p-10">
-                <div
-                  className="prose prose-lg max-w-none
-                    prose-headings:font-display prose-headings:text-foreground
-                    prose-p:text-foreground/85 prose-p:leading-relaxed
-                    prose-a:text-primary prose-a:no-underline hover:prose-a:underline
-                    prose-img:rounded-xl prose-img:shadow-md
-                    rich-content"
-                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(offer.long_description) }}
+            {/* Image + Title + Content Card */}
+            <div className="bg-card rounded-2xl border border-border/60 shadow-sm overflow-hidden">
+              {offer.image && (
+                <img
+                  src={offer.image}
+                  alt={offer.name}
+                  className="w-full h-auto max-h-[480px] object-cover"
+                  loading="eager"
                 />
+              )}
+              <div className="p-6 md:p-10">
+                <h1 className="font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-foreground leading-tight mb-4">
+                  {offer.name}
+                </h1>
+                {offer.short_description && (
+                  <p className="text-lg text-muted-foreground mb-4">{offer.short_description}</p>
+                )}
+
+                {/* Coupon Code */}
+                {offer.coupon_code && (
+                  <div className="p-5 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <Tag className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground font-medium">Use Coupon Code</p>
+                        <p className="text-xl font-extrabold text-primary tracking-widest">{offer.coupon_code}</p>
+                      </div>
+                    </div>
+                    <Button onClick={handleCopy} variant="outline" className="rounded-xl gap-2 border-primary/30 hover:bg-primary hover:text-primary-foreground transition-all">
+                      {copied ? <><Check className="w-4 h-4" /> Copied!</> : <><Copy className="w-4 h-4" /> Copy Code</>}
+                    </Button>
+                  </div>
+                )}
+
+                {offer.long_description && (
+                  <>
+                    <hr className="border-border/60 mb-6" />
+                    <div
+                      className="prose prose-lg max-w-none
+                        prose-headings:font-display prose-headings:text-foreground
+                        prose-p:text-foreground/85 prose-p:leading-relaxed
+                        prose-a:text-primary prose-a:no-underline hover:prose-a:underline
+                        prose-img:rounded-xl prose-img:shadow-md
+                        rich-content"
+                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(offer.long_description) }}
+                    />
+                  </>
+                )}
               </div>
-            )}
+            </div>
 
             {/* CTA & Share */}
             <div className="bg-card rounded-2xl border border-border/60 shadow-sm p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
@@ -218,7 +238,7 @@ export default function OfferDetail() {
               image: o.image,
               date: o.created_at,
             }))}
-            basePath="/offer"
+            basePath=""
             highlightBox={{ title: "Active Offers", count: activeCount }}
           />
         </div>

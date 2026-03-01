@@ -8,6 +8,8 @@ import BackToTop from "./components/BackToTop";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import FlightsPage from "./pages/Flights";
+import FlightSearchLoading from "./pages/FlightSearchLoading";
+import FlightResults from "./pages/FlightResults";
 import HolidaysPage from "./pages/Holidays";
 import VisaPage from "./pages/Visa";
 import HotelsPage from "./pages/Hotels";
@@ -46,8 +48,10 @@ import Permissions from "./pages/admin/Permissions";
 import DynamicPage from "./pages/DynamicPage";
 import BlogDetail from "./pages/BlogDetail";
 import BlogListing from "./pages/BlogListing";
+import BlogPage from "./pages/Blog";
 import OfferDetail from "./pages/OfferDetail";
 import OfferListing from "./pages/OfferListing";
+import OffersPage from "./pages/Offers";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -64,6 +68,8 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/flights" element={<FlightsPage />} />
+            <Route path="/flight-search-loading" element={<FlightSearchLoading />} />
+            <Route path="/flight-results" element={<FlightResults />} />
             <Route path="/holidays" element={<HolidaysPage />} />
             <Route path="/visa" element={<VisaPage />} />
             <Route path="/hotels" element={<HotelsPage />} />
@@ -100,13 +106,15 @@ const App = () => (
               <Route path="permissions" element={<Permissions />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
-            <Route path="/page/:slug" element={<DynamicPage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
             <Route path="/blogs" element={<BlogListing />} />
-            <Route path="/blog/category/:categorySlug" element={<BlogListing />} />
             <Route path="/blog/:slug" element={<BlogDetail />} />
+            <Route path="/offer" element={<OffersPage />} />
+            <Route path="/offer/category/:categorySlug" element={<OffersPage />} />
             <Route path="/offers" element={<OfferListing />} />
-            <Route path="/offer/category/:categorySlug" element={<OfferListing />} />
             <Route path="/offer/:slug" element={<OfferDetail />} />
+            <Route path="/:slug" element={<DynamicPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
