@@ -80,7 +80,7 @@ export default function DynamicPage() {
         .maybeSingle();
 
       if (offerData) {
-        navigate(`/offer-detail/${slug}`, { replace: true });
+        navigate(`/offer/${slug}`, { replace: true });
         return;
       }
 
