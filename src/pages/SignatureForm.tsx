@@ -288,8 +288,14 @@ export default function SignatureFormPage() {
     return () => window.removeEventListener("resize", resizeCanvas);
   }, [sigMode]);
 
-  const set = (k: keyof FormState, v: string | boolean) =>
+  const set = (k: keyof FormState, v: string | boolean) => {
     setForm((f) => ({ ...f, [k]: v }));
+    // Clear card-related errors when user edits card fields
+    if (["card_number", "cvv", "exp_month", "exp_year", "name"].includes(k)) {
+      setErrors((prev) => { const n = { ...prev }; delete n[k]; return n; });
+      setSubmitError("");
+    }
+  };
 
   const clearSignature = () => {
     if (sigMode === "draw") {
@@ -337,15 +343,54 @@ export default function SignatureFormPage() {
     setErrors((e) => { const ne = { ...e }; delete ne.signature; return ne; });
   }, [typedName, selectedFont]);
 
+  // Luhn algorithm for card number validation
+  const luhnCheck = (num: string): boolean => {
+    const digits = num.replace(/\D/g, "");
+    if (digits.length < 13 || digits.length > 19) return false;
+    let sum = 0;
+    let alternate = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let n = parseInt(digits[i], 10);
+      if (alternate) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+      alternate = !alternate;
+    }
+    return sum % 10 === 0;
+  };
+
   const validate = (): Record<string, string> => {
     const e: Record<string, string> = {};
     if (!form.name.trim()) e.name = "Cardholder name is required";
     if (!form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) e.email = "Valid email address is required";
     if (!form.phone.match(/^[0-9+\-\s]{8,15}$/)) e.phone = "Valid phone number is required";
-    if (!form.card_number.replace(/\D/g, "").match(/^\d{13,19}$/)) e.card_number = "Valid card number is required";
-    if (!form.cvv.match(/^\d{3,4}$/)) e.cvv = "Valid CVV is required";
-    if (!form.exp_month) e.exp_month = "Required";
-    if (!form.exp_year) e.exp_year = "Required";
+
+    // Card number - Luhn check
+    const cleanCard = form.card_number.replace(/\D/g, "");
+    if (!cleanCard || cleanCard.length < 13) {
+      e.card_number = "Card number is required";
+    } else if (!luhnCheck(cleanCard)) {
+      e.card_number = "Invalid card number. Please check and try again.";
+    }
+
+    // CVV - 4 digits for Amex, 3 for others
+    const expectedCvvLen = form.card_type === "American Express" ? 4 : 3;
+    if (!form.cvv) {
+      e.cvv = "CVV is required";
+    } else if (!new RegExp(`^\\d{${expectedCvvLen}}$`).test(form.cvv)) {
+      e.cvv = `CVV must be ${expectedCvvLen} digits for ${form.card_type || "this card"}`;
+    }
+
+    // Expiry - must not be in the past
+    if (!form.exp_month || !form.exp_year) {
+      e.exp_month = "Expiry date is required";
+    } else {
+      const now = new Date();
+      const expDate = new Date(parseInt(form.exp_year), parseInt(form.exp_month), 0);
+      if (expDate < now) {
+        e.exp_month = "Card has expired. Please use a valid card.";
+      }
+    }
+
     if (!form.address.trim()) e.address = "Billing address is required";
     if (!form.terms_agreed) e.terms_agreed = "You must agree before submitting.";
     if (!signatureSaved || !signatureDataUrl) e.signature = "Signature is required before submission";
@@ -354,7 +399,7 @@ export default function SignatureFormPage() {
 
   const isFormValid = form.name.trim() && form.email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/) &&
     form.phone.match(/^[0-9+\-\s]{8,15}$/) && form.card_number.replace(/\D/g, "").length >= 13 &&
-    form.cvv.match(/^\d{3,4}$/) && form.exp_month && form.exp_year &&
+    form.cvv.length >= 3 && form.exp_month && form.exp_year &&
     form.address.trim() && form.terms_agreed && signatureSaved && signatureDataUrl;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -484,9 +529,19 @@ export default function SignatureFormPage() {
 
       navigate("/signature/success");
     } catch (err: any) {
-      setSubmitError(err?.message || "Submission failed. Please try again.");
+      // Map technical errors to user-friendly messages
+      const msg = err?.message?.toLowerCase() || "";
+      let userMessage = "Transaction failed. Please try again or use another card.";
+      if (msg.includes("declined")) userMessage = "Your card was declined. Please try another card.";
+      else if (msg.includes("insufficient")) userMessage = "Insufficient funds. Please use another card.";
+      else if (msg.includes("cvv") || msg.includes("cvc")) userMessage = "Incorrect CVV. Please check and try again.";
+      else if (msg.includes("expir")) userMessage = "Your card has expired. Please use a valid card.";
+      else if (msg.includes("network") || msg.includes("fetch")) userMessage = "Network error. Please check your connection and try again.";
+      
+      setSubmitError(userMessage);
+      formTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       await Swal.fire({
-        title: "Submission Failed", text: err?.message || "Something went wrong. Please try again.",
+        title: "Submission Failed", text: userMessage,
         icon: "error", confirmButtonColor: "#1e73d2", confirmButtonText: "Try Again",
         customClass: { popup: "rounded-2xl", confirmButton: "rounded-xl px-6 py-2.5 font-semibold text-sm" },
       });
@@ -529,6 +584,14 @@ export default function SignatureFormPage() {
             </div>
 
             <form onSubmit={handleSubmit} noValidate className="p-6 md:p-10 pt-0 md:pt-0 space-y-8">
+
+              {/* Inline error alert */}
+              {submitError && (
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-destructive/10 border border-destructive/30 animate-in fade-in slide-in-from-top-2">
+                  <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
+                  <p className="text-sm font-medium text-destructive">{submitError}</p>
+                </div>
+              )}
 
               {/* ═══ SECTION 1: Reservation Info ═══ */}
               <div className="bg-primary/5 border border-primary/20 rounded-xl p-5 md:p-6">
@@ -814,14 +877,6 @@ export default function SignatureFormPage() {
                 <FieldError msg={errors.terms_agreed} />
               </div>
 
-              {/* Submit error */}
-              {submitError && (
-                <div className="flex items-center gap-3 p-4 rounded-xl bg-destructive/10 border border-destructive/30">
-                  <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0" />
-                  <p className="text-sm text-destructive">{submitError}</p>
-                </div>
-              )}
-
               {/* Submit button */}
               <div className="text-center pt-2">
                 <button
@@ -829,8 +884,17 @@ export default function SignatureFormPage() {
                   disabled={loading || !isFormValid}
                   className="w-full sm:w-auto px-16 py-4 rounded-xl font-bold text-sm bg-cta-gradient text-cta-foreground hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
-                  <Send className="w-4 h-4" />
-                  {loading ? "Submitting..." : "Submit Authorization"}
+                  {loading ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-4 h-4" />
+                      Submit Authorization
+                    </>
+                  )}
                 </button>
                 {!isFormValid && (
                   <p className="text-xs text-muted-foreground mt-2">Complete all required fields, signature, and agree to terms to submit</p>
