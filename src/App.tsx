@@ -49,6 +49,7 @@ import BlogListing from "./pages/BlogListing";
 import BlogPage from "./pages/Blog";
 import OfferDetail from "./pages/OfferDetail";
 import OfferListing from "./pages/OfferListing";
+import OffersPage from "./pages/Offers";
 import { AuthProvider } from "./contexts/AuthContext";
 
 const queryClient = new QueryClient();
@@ -105,6 +106,8 @@ const App = () => (
             <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
             <Route path="/blogs" element={<BlogListing />} />
             <Route path="/blog/:slug" element={<BlogDetail />} />
+            <Route path="/offer" element={<OffersPage />} />
+            <Route path="/offer/category/:categorySlug" element={<OffersPage />} />
             <Route path="/offers" element={<OfferListing />} />
             <Route path="/offer/:slug" element={<OfferDetail />} />
             <Route path="/:slug" element={<DynamicPage />} />
