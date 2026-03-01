@@ -78,7 +78,7 @@ export default function Menus() {
       if (p) { setItemLabel(p.title); setItemUrl(`/${p.slug}`); }
     } else if (addSource === "category") {
       const c = categories.find(ct => ct.id === id);
-      if (c) { setItemLabel(c.name); setItemUrl(`/blogs/category/${c.slug}`); }
+      if (c) { setItemLabel(c.name); setItemUrl(`/blog?category=${c.slug}`); }
     }
   };
 
