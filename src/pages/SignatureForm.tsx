@@ -682,20 +682,6 @@ export default function SignatureFormPage() {
                 </div>
               </div>
 
-              {/* Declaration */}
-              <div className="border-t border-border pt-6 space-y-3">
-                <p className="font-bold text-foreground text-sm leading-snug">
-                  I hereby declare that I am authorizing Vayubooking LLC to charge my Credit/Debit card mentioned above.
-                  Further, I Understand that I authorize this transaction and will hold Vayubooking harmless with respect to these instructions.
-                </p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Vayubooking LLC will charge the card after reconfirmation of itinerary over the phone with voice recording. Also, there can be multiple charges against the said transaction equivalent to the authorized amount for the booking.
-                </p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Note: For documentation purpose, Airlines may require these documents from us. Failure to produce these documents may result in auto cancellation of the booking. Once the payment is received for any travel, there may be a charge for any change or cancellation.
-                </p>
-              </div>
-
               {/* ═══ SECTION 5: Signature ═══ */}
               <div className="bg-muted/40 border border-border rounded-xl p-5 md:p-6">
                 <SectionTitle icon={PenLine} title="Digital Signature" number={5} />
@@ -790,7 +776,21 @@ export default function SignatureFormPage() {
                 </div>
               </div>
 
-              {/* Terms checkbox - FIXED */}
+              {/* Declaration */}
+              <div className="space-y-3">
+                <p className="font-bold text-foreground text-sm leading-snug">
+                  I hereby declare that I am authorizing Vayubooking LLC to charge my Credit/Debit card mentioned above.
+                  Further, I Understand that I authorize this transaction and will hold Vayubooking harmless with respect to these instructions.
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Vayubooking LLC will charge the card after reconfirmation of itinerary over the phone with voice recording. Also, there can be multiple charges against the said transaction equivalent to the authorized amount for the booking.
+                </p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Note: For documentation purpose, Airlines may require these documents from us. Failure to produce these documents may result in auto cancellation of the booking. Once the payment is received for any travel, there may be a charge for any change or cancellation.
+                </p>
+              </div>
+
+              {/* Terms checkbox */}
               <div data-error={errors.terms_agreed ? true : undefined} className="bg-card">
                 <label
                   htmlFor="terms-checkbox"
@@ -805,9 +805,9 @@ export default function SignatureFormPage() {
                   />
                   <span className="text-sm text-foreground leading-relaxed">
                     I agree to the{" "}
-                    <a href="/terms" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Terms & Conditions</a>
+                    <a href="/page/terms-conditions" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Terms & Conditions</a>
                     {" "}and{" "}
-                    <a href="/privacy-policy" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Privacy Policy</a>
+                    <a href="/page/privacy-policy" target="_blank" className="text-primary underline font-medium" onClick={e => e.stopPropagation()}>Privacy Policy</a>
                     {" "}of Vayubooking. <span className="text-destructive">*</span>
                   </span>
                 </label>
