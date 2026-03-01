@@ -141,17 +141,19 @@ export default function Header() {
           </nav>
 
           {/* CTA */}
-          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
+          <div className="hidden lg:flex items-center gap-4 flex-shrink-0">
             <a
               href={`tel:${contactPhone.replace(/\s/g, "")}`}
-              className="flex items-center gap-2 text-sm font-medium transition-colors text-foreground/70 hover:text-primary"
+              className="flex items-center gap-2.5 text-sm font-semibold transition-all duration-200 text-foreground hover:text-primary group"
             >
-              <Phone className="w-4 h-4" />
-              <span className="hidden xl:inline">{contactPhone}</span>
+              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                <Phone className="w-4 h-4 text-primary" />
+              </div>
+              <span>{contactPhone}</span>
             </a>
             <Link
               to="/contact"
-              className="px-4 xl:px-5 py-2.5 rounded-xl font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 transition-all duration-200 whitespace-nowrap"
+              className="px-6 py-2.5 rounded-full font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"
             >
               Free Enquiry
             </Link>
