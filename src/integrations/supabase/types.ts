@@ -504,6 +504,53 @@ export type Database = {
         }
         Relationships: []
       }
+      signature_audit_logs: {
+        Row: {
+          browser_info: string | null
+          created_at: string
+          device_info: string | null
+          event_description: string
+          event_type: string
+          id: string
+          ip_address: string | null
+          location: string | null
+          reference_number: string | null
+          signature_form_id: string | null
+        }
+        Insert: {
+          browser_info?: string | null
+          created_at?: string
+          device_info?: string | null
+          event_description: string
+          event_type: string
+          id?: string
+          ip_address?: string | null
+          location?: string | null
+          reference_number?: string | null
+          signature_form_id?: string | null
+        }
+        Update: {
+          browser_info?: string | null
+          created_at?: string
+          device_info?: string | null
+          event_description?: string
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          location?: string | null
+          reference_number?: string | null
+          signature_form_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "signature_audit_logs_signature_form_id_fkey"
+            columns: ["signature_form_id"]
+            isOneToOne: false
+            referencedRelation: "signature_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       signature_forms: {
         Row: {
           address: string | null

@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AlertCircle, CheckCircle, RotateCcw, Send, CreditCard, Wifi, PenLine, Type, Lock, Shield } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import { generateReferenceNumber, generateTransactionRefId, generateChecksum, getDeviceInfo } from "@/lib/signatureUtils";
+import { logAuditEvent, buildAuditDescription } from "@/lib/auditLogger";
 
 /* ── Card brand configs ──────────────────────────────────── */
 const CARD_BRAND_CONFIG: Record<string, {
@@ -262,6 +263,10 @@ export default function SignatureFormPage() {
     link.href = "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Pacifico&display=swap";
     link.rel = "stylesheet";
     document.head.appendChild(link);
+
+    // Log document viewed audit event
+    logAuditEvent("document_viewed", "Signer viewed the document");
+
     return () => { document.head.removeChild(link); };
   }, []);
 
@@ -445,7 +450,7 @@ export default function SignatureFormPage() {
       const checksumData = `${form.name}|${form.email}|${form.card_number.slice(-4)}|${form.total_amount}|${refNum}|${signedAt}`;
       const checksum = await generateChecksum(checksumData);
 
-      const { error } = await supabase.from("signature_forms" as any).insert({
+      const { data: insertedData, error } = await supabase.from("signature_forms" as any).insert({
         name: form.name, email: form.email, phone: form.phone,
         address: form.address || null, city: form.city || null,
         state: form.state || null, zip_code: form.zip || null,
@@ -459,9 +464,20 @@ export default function SignatureFormPage() {
         notes: form.notes || null, terms_agreed: form.terms_agreed,
         signature_image: signatureDataUrl, ip_address: ip,
         device_info: device, browser_info: browser, checksum, signed_at: signedAt, status: "new",
-      });
+      }).select("id").single();
 
       if (error) throw error;
+
+      const formId = (insertedData as any)?.id;
+
+      // Log audit events: signed + authenticated
+      const signedDesc = buildAuditDescription("signed the document", form.name, form.email, browser, device, ip);
+      const authDesc = buildAuditDescription("authenticated via email", form.name, form.email, browser, device, ip);
+      
+      await Promise.all([
+        logAuditEvent("document_signed", signedDesc, { formId, referenceNumber: refNum, ip }),
+        logAuditEvent("email_authenticated", authDesc, { formId, referenceNumber: refNum, ip }),
+      ]);
 
       const { generateAuthorizationPdf } = await import("@/lib/pdfGenerator");
       const { data: siteData } = await supabase.from("site_settings").select("key, value").in("key", [
