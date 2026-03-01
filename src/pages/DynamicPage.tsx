@@ -67,7 +67,7 @@ export default function DynamicPage() {
 
       if (blogData) {
         // Redirect to BlogDetail component via internal route
-        navigate(`/blog-detail/${slug}`, { replace: true });
+        navigate(`/blog/${slug}`, { replace: true });
         return;
       }
 

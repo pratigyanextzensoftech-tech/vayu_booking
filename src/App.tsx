@@ -104,7 +104,7 @@ const App = () => (
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
             <Route path="/blogs" element={<BlogListing />} />
-            <Route path="/blog-detail/:slug" element={<BlogDetail />} />
+            <Route path="/blog/:slug" element={<BlogDetail />} />
             <Route path="/offers" element={<OfferListing />} />
             <Route path="/offer-detail/:slug" element={<OfferDetail />} />
             <Route path="/:slug" element={<DynamicPage />} />
