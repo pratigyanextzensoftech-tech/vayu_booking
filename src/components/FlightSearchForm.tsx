@@ -292,11 +292,13 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                   >
                     {tripType === t && <span className="w-2 h-2 rounded-full bg-primary" />}
                   </span>
-                  <span
-                    className={`text-sm font-medium ${tripType === t ? "text-foreground" : "text-muted-foreground"}`}
-                  >
-                    {t === "one-way" ? "One-Way" : "Round-Trip"}
-                  </span>
+                 <span
+  className={`text-sm font-medium whitespace-nowrap sm:whitespace-normal ${
+    tripType === t ? "text-foreground" : "text-muted-foreground"
+  }`}
+>
+  {t === "one-way" ? "One-Way" : "Round-Trip"}
+</span>
                 </label>
               ))}
               <button
@@ -308,7 +310,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
                     : "text-primary/70 hover:text-primary hover:underline"
                 }`}
               >
-                Multi-City Flights
+                Multi-City
               </button>
             </div>
             <CabinClassDropdown value={cabinClass} onChange={setCabinClass} />
