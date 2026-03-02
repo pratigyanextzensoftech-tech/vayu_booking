@@ -67,7 +67,7 @@ export default function Header() {
         <div className="flex items-center justify-between h-16 lg:h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center flex-shrink-0">
-            <img src={logoImg} alt="Vayubooking - we for vayu!" className="h-9 lg:h-12 w-auto object-contain" />
+            <img src={logoImg} alt="Vayubooking - we for vayu!" className="h-11 md:h-12 lg:h-14 w-auto object-contain" />
           </Link>
 
           {/* Desktop Nav */}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import flatpickr from "flatpickr";
 import "flatpickr/dist/flatpickr.min.css";
 import { Calendar } from "lucide-react";
@@ -30,6 +30,12 @@ export default function FlatpickrInput({
 }: FlatpickrInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const fpRef = useRef<flatpickr.Instance | null>(null);
+  const onChangeRef = useRef(onChange);
+
+  // Keep onChange ref current to avoid stale closures in flatpickr
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (!inputRef.current) return;
@@ -51,13 +57,13 @@ export default function FlatpickrInput({
             const dd = String(d.getDate()).padStart(2, "0");
             return `${y}-${m}-${dd}`;
           };
-          onChange(`${fmt(dates[0])} to ${fmt(dates[1])}`);
+          onChangeRef.current(`${fmt(dates[0])} to ${fmt(dates[1])}`);
         } else if (mode === "single" && dates[0]) {
           const date = dates[0];
           const y = date.getFullYear();
           const m = String(date.getMonth() + 1).padStart(2, "0");
           const d = String(date.getDate()).padStart(2, "0");
-          onChange(`${y}-${m}-${d}`);
+          onChangeRef.current(`${y}-${m}-${d}`);
         }
       },
     });
