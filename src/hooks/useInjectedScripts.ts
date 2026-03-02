@@ -36,40 +36,46 @@ export function useInjectedScripts() {
         clearMarker(markerId);
         if (!html.trim()) return;
 
-        // Use a temporary container to parse the raw HTML
+        // Parse the raw HTML in a temporary container
         const tmp = document.createElement("div");
         tmp.innerHTML = html;
 
+        // We'll collect all live nodes into a DocumentFragment
         const fragment = document.createDocumentFragment();
+
         Array.from(tmp.childNodes).forEach((node) => {
           if (node.nodeType === Node.ELEMENT_NODE) {
-            (node as HTMLElement).setAttribute("data-injected", markerId);
+            const el = node as HTMLElement;
+            const tag = el.tagName.toLowerCase();
+
+            if (tag === "script") {
+              // Scripts must be re-created to execute
+              const s = document.createElement("script");
+              Array.from(el.attributes).forEach((attr) => s.setAttribute(attr.name, attr.value));
+              s.setAttribute("data-injected", markerId);
+              s.textContent = el.textContent;
+              fragment.appendChild(s);
+            } else if (tag === "style") {
+              // Style tags need to be cloned live
+              const style = document.createElement("style");
+              Array.from(el.attributes).forEach((attr) => style.setAttribute(attr.name, attr.value));
+              style.setAttribute("data-injected", markerId);
+              style.textContent = el.textContent;
+              fragment.appendChild(style);
+            } else {
+              // Regular elements (a, noscript, meta, link, div, img, etc.)
+              el.setAttribute("data-injected", markerId);
+              fragment.appendChild(el.cloneNode(true));
+            }
+          } else {
+            fragment.appendChild(node.cloneNode(true));
           }
-          fragment.appendChild(node.cloneNode(true));
         });
 
-        // For script tags we need special handling — just setting innerHTML
-        // won't execute them. Re-create each <script> so the browser runs it.
-        const wrapper = document.createElement("div");
-        wrapper.setAttribute("data-injected", markerId);
-        wrapper.style.display = "none";
-        wrapper.innerHTML = html;
-
-        // Pull out scripts, clone them as live script elements
-        const scripts = wrapper.querySelectorAll("script");
-        scripts.forEach((orig) => {
-          const s = document.createElement("script");
-          // Copy attributes
-          Array.from(orig.attributes).forEach((attr) => s.setAttribute(attr.name, attr.value));
-          s.textContent = orig.textContent;
-          orig.replaceWith(s);
-        });
-
-        // For non-script elements (meta, noscript, link, style etc.) keep as-is
         if (position === "afterbegin") {
-          parent.insertBefore(wrapper, parent.firstChild);
+          parent.insertBefore(fragment, parent.firstChild);
         } else {
-          parent.appendChild(wrapper);
+          parent.appendChild(fragment);
         }
       };
 
