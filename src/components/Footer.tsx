@@ -245,8 +245,11 @@ export default function Footer() {
           <p className="text-xs text-white/45">
             © {new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved.
           </p>
-          <p className="text-xs text-white/45 flex items-center gap-1">
-            we for vayu! <span className="text-sm">✈️</span>
+          <p className="text-xs text-white/45">
+            Developed and Designed By{" "}
+            <a href="https://nextzensoftech.com/" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-colors underline underline-offset-2">
+              Nextzen Softech
+            </a>
           </p>
         </div>
       </div>
