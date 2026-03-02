@@ -241,7 +241,7 @@ export default function FlightSearchForm({ compact = false }: FlightSearchFormPr
   };
 
   const updateLeg = (idx: number, field: "from" | "to" | "date", value: string) => {
-    setMultiLegs(multiLegs.map((l, i) => (i === idx ? { ...l, [field]: value } : l)));
+    setMultiLegs(prev => prev.map((l, i) => (i === idx ? { ...l, [field]: value } : l)));
   };
 
   return (

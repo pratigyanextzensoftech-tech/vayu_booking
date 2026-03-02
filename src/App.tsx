@@ -37,6 +37,7 @@ import AdminUsers from "./pages/admin/Users";
 import AdminSettings from "./pages/admin/Settings";
 import Offers from "./pages/admin/Offers";
 import AddOffer from "./pages/admin/AddOffer";
+import EditOffer from "./pages/admin/EditOffer";
 import OfferCategories from "./pages/admin/OfferCategories";
 import AddOfferCategory from "./pages/admin/AddOfferCategory";
 import Testimonials from "./pages/admin/Testimonials";
@@ -89,6 +90,7 @@ const App = () => (
               <Route path="blog-sub-categories/add" element={<AddBlogSubCategory />} />
               <Route path="offers" element={<Offers />} />
               <Route path="offers/add" element={<AddOffer />} />
+              <Route path="offers/edit/:id" element={<EditOffer />} />
               <Route path="offer-categories" element={<OfferCategories />} />
               <Route path="offer-categories/add" element={<AddOfferCategory />} />
               <Route path="testimonials" element={<Testimonials />} />
