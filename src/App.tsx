@@ -14,10 +14,7 @@ import HolidaysPage from "./pages/Holidays";
 import VisaPage from "./pages/Visa";
 import HotelsPage from "./pages/Hotels";
 import ContactPage from "./pages/Contact";
-import AboutPage from "./pages/About";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsPage from "./pages/Terms";
-import RefundPolicy from "./pages/RefundPolicy";
+import AboutPage from "./pages/About";   
 import SignatureFormPage from "./pages/SignatureForm";
 import SignatureSuccess from "./pages/SignatureSuccess";
 import VerifySignature from "./pages/VerifySignature";
@@ -62,7 +59,8 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner /> 
-         <BrowserRouter basename="/new">
+          {/* <BrowserRouter basename="/new">  */}
+         <BrowserRouter>
           <ScrollToTop />
           <BackToTop />
           <Routes>
@@ -74,10 +72,7 @@ const App = () => (
             <Route path="/visa" element={<VisaPage />} />
             <Route path="/hotels" element={<HotelsPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/about" element={<AboutPage />} />   
             <Route path="/signature" element={<SignatureFormPage />} />
             <Route path="/signature/success" element={<SignatureSuccess />} />
             <Route path="/admin/login" element={<AdminLogin />} />

@@ -16,7 +16,7 @@ export default function PhoneInput({ value, onChange, onValidityChange, hasError
         onChangeNumber={onChange}
         onChangeValidity={(valid) => onValidityChange?.(valid)}
         initOptions={{
-          initialCountry: "auto",
+          initialCountry: "us",
           geoIpLookup: (callback) => {
             fetch("https://ipapi.co/json/")
               .then((res) => res.json())

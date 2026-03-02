@@ -27,9 +27,10 @@ export default function ContactPage() {
 
   // Use first address with a map_url for the embedded map, fallback to default
   const mapAddress = addresses.find((a) => a.map_url) || null;
-  const mapEmbedUrl = mapAddress?.map_url?.includes("google.com/maps/embed")
+  const mapEmbedUrl = mapAddress?.map_url?.includes("google.com/maps/embed") 
+
     ? mapAddress.map_url
-    : "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3501.9084607438893!2d77.21667831508296!3d28.631959582411748!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd5b347eb62d%3A0x37205b715389640!2sConnaught%20Place%2C%20New%20Delhi%2C%20Delhi%20110001!5e0!3m2!1sen!2sin!4v1623481234567!5m2!1sen!2sin";
+    : "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3110.4904910805135!2d-90.74374198803747!3d38.77538865377548!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x87ded1ccdeb2d8d7%3A0xae8553ccce99ec8d!2s207%20Kerry%20Downs%20Dr%2C%20Dardenne%20Prairie%2C%20MO%2063368%2C%20USA!5e0!3m2!1sen!2sin!4v1772431203317!5m2!1sen!2sin";
 
   return (
     <Layout
