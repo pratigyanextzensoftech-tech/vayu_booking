@@ -153,7 +153,7 @@ function CardPreview({ form }: { form: FormState }) {
   );
 }
 
-const CURRENCIES = ["USD - US Dollar", "INR - Indian Rupee", "AED - UAE Dirham", "EUR - Euro", "GBP - British Pound", "SGD - Singapore Dollar"];
+const CURRENCIES = ["USD - US Dollar", "CAD - Canadian Dollar", "INR - Indian Rupee", "AED - UAE Dirham", "EUR - Euro", "GBP - British Pound", "SGD - Singapore Dollar"];
 const CARD_TYPES = ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "JCB", "UnionPay"];
 const MONTHS = ["01","02","03","04","05","06","07","08","09","10","11","12"];
 const YEARS = Array.from({ length: 15 }, (_, i) => String(new Date().getFullYear() + i));
