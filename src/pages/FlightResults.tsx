@@ -480,7 +480,7 @@ export default function FlightResults() {
                     </div>
                   )}
                   {sortedFlights.map((flight, idx) => (
-                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} />
+                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} isFallback={isFallback} />
                   ))}
 
                   {/* Premium Support Bar */}
