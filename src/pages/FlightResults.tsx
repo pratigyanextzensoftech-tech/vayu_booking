@@ -102,9 +102,60 @@ export default function FlightResults() {
     fetchFlights(data);
   }, [navigate]);
 
+  const [isFallback, setIsFallback] = useState(false);
+
+  const generateFallbackFlights = (data: SearchData): Flight[] => {
+    const airlines = [
+      { name: "Air India", code: "AI", prefix: "AI" },
+      { name: "Emirates", code: "EK", prefix: "EK" },
+      { name: "United Airlines", code: "UA", prefix: "UA" },
+      { name: "Delta Air Lines", code: "DL", prefix: "DL" },
+      { name: "British Airways", code: "BA", prefix: "BA" },
+      { name: "Lufthansa", code: "LH", prefix: "LH" },
+      { name: "Qatar Airways", code: "QR", prefix: "QR" },
+      { name: "Singapore Airlines", code: "SQ", prefix: "SQ" },
+      { name: "Turkish Airlines", code: "TK", prefix: "TK" },
+      { name: "American Airlines", code: "AA", prefix: "AA" },
+      { name: "IndiGo", code: "6E", prefix: "6E" },
+      { name: "Air Canada", code: "AC", prefix: "AC" },
+    ];
+    const times = ["01:30","05:15","06:45","08:20","09:50","11:10","13:00","14:30","16:15","18:00","20:30","22:45"];
+    const durations = ["8h 30m","10h 15m","12h 45m","14h 20m","16h 50m","9h 10m","11h 00m","13h 30m","15h 15m","7h 45m","17h 20m","19h 00m"];
+    const arrTimes = ["14:00","18:30","22:00","05:40","08:10","22:20","02:00","06:00","09:30","03:45","15:50","19:45"];
+    const aircraft = ["Boeing 777-300ER","Airbus A380","Boeing 787-9","Airbus A350-900","Boeing 737 MAX","Airbus A321neo"];
+    const stops = [0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0];
+    const stopAirports = [null,null,"DXB","LHR",null,"DOH",null,"IST","FRA",null,"SIN",null];
+    const stopCities = [null,null,"Dubai","London",null,"Doha",null,"Istanbul","Frankfurt",null,"Singapore",null];
+    const layovers = [null,null,"2h 15m","3h 00m",null,"1h 45m",null,"2h 30m","2h 00m",null,"3h 15m",null];
+
+    const cabin = data.cabin_class?.toLowerCase() || "economy";
+    const priceMultiplier = cabin.includes("business") ? 3.5 : cabin.includes("first") ? 6 : 1;
+    const basePrices = [320,450,380,520,610,490,350,580,420,290,680,550];
+
+    return airlines.map((al, i) => ({
+      id: `fallback-${i}`,
+      airline: al.name,
+      airline_code: al.code,
+      flight_number: `${al.prefix}-${1000 + Math.floor(Math.random() * 9000)}`,
+      departure_time: times[i],
+      arrival_time: arrTimes[i],
+      duration: durations[i],
+      stops: stops[i],
+      stop_airport: stopAirports[i],
+      stop_city: stopCities[i],
+      layover_duration: layovers[i],
+      price: Math.round(basePrices[i] * priceMultiplier),
+      refundable: i % 3 === 0,
+      cabin_baggage: "7 kg",
+      checkin_baggage: cabin.includes("economy") ? "23 kg" : "32 kg",
+      aircraft: aircraft[i % aircraft.length],
+    }));
+  };
+
   const fetchFlights = async (data: SearchData) => {
     setLoading(true);
     setError("");
+    setIsFallback(false);
     try {
       const { data: result, error: fnError } = await supabase.functions.invoke("generate-flights", {
         body: {
@@ -136,7 +187,14 @@ export default function FlightResults() {
       }
     } catch (err: any) {
       console.error("Error fetching flights:", err);
-      setError(err?.message || "Failed to fetch flights. Please try again.");
+      // Use fallback data for credit/rate-limit errors or edge function failures
+      const fallback = generateFallbackFlights(data);
+      setFlights(fallback);
+      setIsFallback(true);
+      const prices = fallback.map(f => f.price);
+      const mp = Math.max(...prices);
+      setMaxPrice(mp);
+      setPriceRange([0, mp]);
     } finally {
       setLoading(false);
     }
