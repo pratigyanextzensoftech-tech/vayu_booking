@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, CheckCircle, Clock, FileCheck, ChevronDown, X, Download, FileSignature, CreditCard, ClipboardList } from "lucide-react";
+import { Eye, CheckCircle, Clock, FileCheck, ChevronDown, X, Download, FileSignature, CreditCard, ClipboardList, Trash2 } from "lucide-react";
+import Swal from "sweetalert2";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
 
 type SignatureForm = {
@@ -90,6 +91,23 @@ export default function SignatureForms() {
     await generateAuthorizationPdf(d, company, true);
   };
 
+  const handleDelete = async (id: string) => {
+    const result = await Swal.fire({
+      title: "Delete Signature?",
+      text: "This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "hsl(0, 84%, 60%)",
+      confirmButtonText: "Yes, delete",
+    });
+    if (!result.isConfirmed) return;
+    const { error } = await supabase.from("signature_forms").delete().eq("id", id);
+    if (!error) {
+      setForms(prev => prev.filter(f => f.id !== id));
+      if (selectedForm?.id === id) setSelectedForm(null);
+    }
+  };
+
   const downloadSignature = (form: SignatureForm) => {
     const a = document.createElement("a"); a.href = form.signature_image; a.download = `signature_${form.name.replace(/\s+/g, "_")}.png`; a.click();
   };
@@ -120,6 +138,7 @@ export default function SignatureForms() {
     }},
     { key: "actions", label: "Actions", render: (f) => (
       <div className="flex items-center justify-end gap-2">
+        <button onClick={() => handleDelete(f.id)} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Delete"><Trash2 className="w-4 h-4" /></button>
         <button onClick={() => handleDownloadPdf(f)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Download PDF"><Download className="w-4 h-4" /></button>
         <button onClick={() => openDetail(f)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all"><Eye className="w-3.5 h-3.5" /> View</button>
       </div>
