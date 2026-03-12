@@ -126,7 +126,7 @@ export default function EmailNotificationSettings({ settings, onSave }: Props) {
             <Send className="w-3.5 h-3.5 text-primary" /> Sender Configuration
           </Label>
           <p className="text-xs text-muted-foreground">
-            Set the "From" name and email for all outgoing notification emails. The email domain must be verified in your email service (Resend).
+            Set the "From" name and email for all outgoing notification emails. The email domain must be verified in your email service (Gmail SMTP).
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
