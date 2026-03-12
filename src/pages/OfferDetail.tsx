@@ -131,7 +131,7 @@ export default function OfferDetail() {
   if (notFound || !offer) return <NotFound />;
 
   return (
-    <Layout title={offer.name} description={offer.short_description || undefined}>
+    <Layout title={offer.name} description={offer.short_description || undefined} ogImage={offer.image || undefined}>
       <HeroBanner
         title={offer.name}
         subtitle={offer.short_description}

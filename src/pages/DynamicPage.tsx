@@ -112,7 +112,7 @@ export default function DynamicPage() {
   if (notFound || !page) return <NotFound />;
 
   return (
-    <Layout title={page.meta_title || page.title} description={page.meta_description || undefined}>
+    <Layout title={page.meta_title || page.title} description={page.meta_description || undefined} ogImage={page.image || undefined}>
       <HeroBanner
         title={page.title}
         image={page.image}
