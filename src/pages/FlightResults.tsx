@@ -466,7 +466,7 @@ export default function FlightResults() {
                           </div>
                           <div>
                             <p className="font-semibold text-amber-900 dark:text-amber-200 text-sm">Call Us for Exact Pricing & Best Deals</p>
-                            <p className="text-amber-700 dark:text-amber-400 text-xs mt-0.5">Prices shown are indicative. Our agents can find you even better fares!</p>
+                            <p className="text-amber-700 dark:text-amber-400 text-xs mt-0.5">Contact our agents for the best fares and availability!</p>
                           </div>
                         </div>
                         {settings.contact_phone && (
