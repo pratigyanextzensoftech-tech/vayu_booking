@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ChevronDown, Eye, X, Download, MessageSquare, Trash2 } from "lucide-react";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
+import Swal from "sweetalert2";
 
 type Lead = {
   id: string; name: string; email: string; phone: string | null; type: string; status: string;
