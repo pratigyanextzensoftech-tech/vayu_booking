@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import Layout from "@/components/Layout";
 import FlightSearchForm from "@/components/FlightSearchForm";
 import HeroSlider from "@/components/HeroSlider";
@@ -31,10 +31,14 @@ import "swiper/css";
 // @ts-ignore
 import "swiper/css/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
-import baliImg from "@/assets/dest-bali.jpg";
-import dubaiImg from "@/assets/dest-dubai.jpg";
-import santoriniImg from "@/assets/dest-santorini.jpg";
-import maldivesImg from "@/assets/dest-maldives.jpg";
+
+// Lazy-load destination images (below fold)
+const destImages = {
+  bali: () => import("@/assets/dest-bali.jpg"),
+  dubai: () => import("@/assets/dest-dubai.jpg"),
+  santorini: () => import("@/assets/dest-santorini.jpg"),
+  maldives: () => import("@/assets/dest-maldives.jpg"),
+};
 
 const popularRoutes = [
   {
