@@ -5,8 +5,8 @@ const SCRIPT_KEYS = ["header_script", "body_script", "footer_script"] as const;
 
 /**
  * Fetches header/body/footer scripts from site_settings and injects them
- * into the DOM. Cleans up previous injections before re-injecting so
- * there's no duplication when the admin updates values.
+ * into the DOM. Defers injection until after initial paint to avoid
+ * blocking FCP/LCP.
  */
 export function useInjectedScripts() {
   const [ready, setReady] = useState(false);
@@ -15,6 +15,17 @@ export function useInjectedScripts() {
     let cancelled = false;
 
     const inject = async () => {
+      // Defer script injection to after initial paint
+      await new Promise<void>((resolve) => {
+        if ("requestIdleCallback" in window) {
+          (window as any).requestIdleCallback(() => resolve(), { timeout: 3000 });
+        } else {
+          setTimeout(resolve, 2000);
+        }
+      });
+
+      if (cancelled) return;
+
       const { data } = await supabase
         .from("site_settings")
         .select("key, value")
@@ -36,11 +47,9 @@ export function useInjectedScripts() {
         clearMarker(markerId);
         if (!html.trim()) return;
 
-        // Parse the raw HTML in a temporary container
         const tmp = document.createElement("div");
         tmp.innerHTML = html;
 
-        // We'll collect all live nodes into a DocumentFragment
         const fragment = document.createDocumentFragment();
 
         Array.from(tmp.childNodes).forEach((node) => {
@@ -49,21 +58,18 @@ export function useInjectedScripts() {
             const tag = el.tagName.toLowerCase();
 
             if (tag === "script") {
-              // Scripts must be re-created to execute
               const s = document.createElement("script");
               Array.from(el.attributes).forEach((attr) => s.setAttribute(attr.name, attr.value));
               s.setAttribute("data-injected", markerId);
               s.textContent = el.textContent;
               fragment.appendChild(s);
             } else if (tag === "style") {
-              // Style tags need to be cloned live
               const style = document.createElement("style");
               Array.from(el.attributes).forEach((attr) => style.setAttribute(attr.name, attr.value));
               style.setAttribute("data-injected", markerId);
               style.textContent = el.textContent;
               fragment.appendChild(style);
             } else {
-              // Regular elements (a, noscript, meta, link, div, img, etc.)
               el.setAttribute("data-injected", markerId);
               fragment.appendChild(el.cloneNode(true));
             }
@@ -79,21 +85,18 @@ export function useInjectedScripts() {
         }
       };
 
-      // Header → <head>
       if (map.header_script) {
         injectNodes(map.header_script, document.head, "beforeend", "header_script");
       } else {
         clearMarker("header_script");
       }
 
-      // Body → right after <body> opening
       if (map.body_script) {
         injectNodes(map.body_script, document.body, "afterbegin", "body_script");
       } else {
         clearMarker("body_script");
       }
 
-      // Footer → before </body>
       if (map.footer_script) {
         injectNodes(map.footer_script, document.body, "beforeend", "footer_script");
       } else {
@@ -105,8 +108,6 @@ export function useInjectedScripts() {
 
     inject();
 
-    // Re-inject whenever settings change (realtime not enabled on this table,
-    // so we poll on visibility change as a lightweight refresh).
     const onVisChange = () => {
       if (document.visibilityState === "visible") inject();
     };
