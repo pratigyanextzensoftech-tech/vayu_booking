@@ -585,10 +585,12 @@ function FlightCard({ flight, searchData, index, phone, isFallback = false }: { 
 
           {/* Price + CTA */}
           <div className="flex items-center justify-between md:flex-col md:items-end gap-2 md:w-[180px] flex-shrink-0">
-            <div className="text-right">
-              <p className="text-2xl font-display font-bold text-primary">${flight.price.toLocaleString("en-US")}</p>
-              <p className="text-xs text-muted-foreground">per person</p>
-            </div>
+            {!isFallback && (
+              <div className="text-right">
+                <p className="text-2xl font-display font-bold text-primary">${flight.price.toLocaleString("en-US")}</p>
+                <p className="text-xs text-muted-foreground">per person</p>
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <button className="btn-cta text-sm px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap">
                 Select Flight
