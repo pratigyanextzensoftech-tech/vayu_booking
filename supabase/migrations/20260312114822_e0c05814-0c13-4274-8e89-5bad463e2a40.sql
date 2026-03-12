@@ -1,0 +1,1 @@
+CREATE POLICY "Authenticated users can delete signature forms" ON public.signature_forms FOR DELETE TO authenticated USING (true);
