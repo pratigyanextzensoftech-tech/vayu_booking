@@ -44,6 +44,23 @@ export default function Leads() {
     setUpdatingId(null);
   };
 
+  const handleDelete = async (id: string) => {
+    const result = await Swal.fire({
+      title: "Delete Lead?",
+      text: "This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "hsl(0, 84%, 60%)",
+      confirmButtonText: "Yes, delete",
+    });
+    if (!result.isConfirmed) return;
+    const { error } = await supabase.from("enquiries").delete().eq("id", id);
+    if (!error) {
+      setLeads(prev => prev.filter(l => l.id !== id));
+      if (selected?.id === id) setSelected(null);
+    }
+  };
+
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
   const exportCSV = () => {
