@@ -150,7 +150,7 @@ export default function BlogDetail() {
   if (notFound || !blog) return <NotFound />;
 
   return (
-    <Layout title={blog.meta_title || blog.title} description={blog.meta_description || blog.short_description || undefined}>
+    <Layout title={blog.meta_title || blog.title} description={blog.meta_description || blog.short_description || undefined} ogImage={blog.featured_image || undefined}>
       <HeroBanner
         title={blog.title}
         subtitle={blog.sub_title}
