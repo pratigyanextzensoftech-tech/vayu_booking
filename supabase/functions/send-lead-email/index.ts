@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.10";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,26 +29,22 @@ async function sendEmail({
   html: string;
   smtp: SmtpConfig;
 }) {
-  const client = new SmtpClient();
-
-  // Always use connectTLS for Gmail SMTP (port 465 implicit TLS)
-  // The smtp@v0.7.0 library's plain connect() doesn't support STARTTLS
-  await client.connectTLS({
-    hostname: smtp.host,
-    port: smtp.encryption === "starttls" ? 465 : smtp.port,
-    username: smtp.username,
-    password: smtp.password,
+  const transporter = nodemailer.createTransport({
+    host: smtp.host,
+    port: smtp.port,
+    secure: smtp.port === 465,
+    auth: {
+      user: smtp.username,
+      pass: smtp.password,
+    },
   });
 
-  await client.send({
+  await transporter.sendMail({
     from,
     to: to.join(","),
     subject,
-    content: html,
-    html: true,
+    html,
   });
-
-  await client.close();
 }
 
 function formatDate(d: string | null) {
