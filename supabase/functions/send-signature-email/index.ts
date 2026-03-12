@@ -33,21 +33,14 @@ async function sendEmailViaSMTP({
 }) {
   const client = new SmtpClient();
 
-  if (smtp.encryption === "tls") {
-    await client.connectTLS({
-      hostname: smtp.host,
-      port: smtp.port,
-      username: smtp.username,
-      password: smtp.password,
-    });
-  } else {
-    await client.connect({
-      hostname: smtp.host,
-      port: smtp.port,
-      username: smtp.username,
-      password: smtp.password,
-    });
-  }
+  // Always use connectTLS for Gmail SMTP (port 465 implicit TLS)
+  // The smtp@v0.7.0 library's plain connect() doesn't support STARTTLS
+  await client.connectTLS({
+    hostname: smtp.host,
+    port: smtp.encryption === "starttls" ? 465 : smtp.port,
+    username: smtp.username,
+    password: smtp.password,
+  });
 
   const smtpAttachments = attachments?.map((att) => ({
     filename: att.filename,
