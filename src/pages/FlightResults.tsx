@@ -447,18 +447,6 @@ export default function FlightResults() {
                   <Loader2 className="w-10 h-10 text-primary animate-spin mb-4" />
                   <p className="text-muted-foreground font-medium">Loading flight results...</p>
                 </div>
-              ) : error ? (
-                <div className="flex flex-col items-center justify-center py-20 text-center">
-                  <AlertCircle className="w-12 h-12 text-destructive mb-4" />
-                  <h3 className="font-display font-bold text-foreground mb-2">Something went wrong</h3>
-                  <p className="text-muted-foreground text-sm mb-4 max-w-md">{error}</p>
-                  <button
-                    onClick={() => searchData && fetchFlights(searchData)}
-                    className="btn-primary"
-                  >
-                    Try Again
-                  </button>
-                </div>
               ) : sortedFlights.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
                   <Plane className="w-12 h-12 text-muted-foreground mb-4" />
@@ -467,6 +455,30 @@ export default function FlightResults() {
                 </div>
               ) : (
                 <div className="space-y-3">
+                  {isFallback && (
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 md:p-5 mb-4">
+                      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center flex-shrink-0">
+                            <Phone className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-amber-900 dark:text-amber-200 text-sm">Call Us for Exact Pricing & Best Deals</p>
+                            <p className="text-amber-700 dark:text-amber-400 text-xs mt-0.5">Prices shown are indicative. Our agents can find you even better fares!</p>
+                          </div>
+                        </div>
+                        {settings.contact_phone && (
+                          <a
+                            href={`tel:${settings.contact_phone.replace(/\s/g, "")}`}
+                            className="flex-shrink-0 inline-flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-2.5 rounded-xl transition-colors text-sm"
+                          >
+                            <Phone className="w-4 h-4" />
+                            {settings.contact_phone}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   {sortedFlights.map((flight, idx) => (
                     <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} />
                   ))}
