@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
+import { SmtpClient } from "https://deno.land/x/smtp@v0.7.0/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,71 +25,36 @@ async function sendEmailViaSMTP({
   smtpUser: string;
   smtpPass: string;
 }) {
-  const boundary = `boundary_${crypto.randomUUID().replace(/-/g, "")}`;
+  const client = new SmtpClient();
 
-  let rawEmail = "";
-  rawEmail += `From: ${from}\r\n`;
-  rawEmail += `To: ${to.join(", ")}\r\n`;
-  rawEmail += `Subject: ${subject}\r\n`;
-  rawEmail += `MIME-Version: 1.0\r\n`;
-  rawEmail += `Content-Type: multipart/mixed; boundary="${boundary}"\r\n\r\n`;
-  rawEmail += `--${boundary}\r\n`;
-  rawEmail += `Content-Type: text/html; charset="UTF-8"\r\n`;
-  rawEmail += `Content-Transfer-Encoding: 7bit\r\n\r\n`;
-  rawEmail += `${html}\r\n`;
-
-  if (attachments && attachments.length > 0) {
-    for (const att of attachments) {
-      rawEmail += `--${boundary}\r\n`;
-      rawEmail += `Content-Type: application/pdf; name="${att.filename}"\r\n`;
-      rawEmail += `Content-Disposition: attachment; filename="${att.filename}"\r\n`;
-      rawEmail += `Content-Transfer-Encoding: base64\r\n\r\n`;
-      rawEmail += `${att.content}\r\n`;
-    }
-  }
-
-  rawEmail += `--${boundary}--\r\n`;
-
-  const rawBase64 = base64Encode(new TextEncoder().encode(rawEmail))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: Deno.env.get("GMAIL_CLIENT_ID") || "",
-      client_secret: Deno.env.get("GMAIL_CLIENT_SECRET") || "",
-      refresh_token: Deno.env.get("GMAIL_REFRESH_TOKEN") || "",
-      grant_type: "refresh_token",
-    }),
+  await client.connectTLS({
+    hostname: "smtp.gmail.com",
+    port: 465,
+    username: smtpUser,
+    password: smtpPass,
   });
 
-  if (!tokenRes.ok) {
-    const err = await tokenRes.text();
-    throw new Error(`Failed to get Gmail access token: ${err}`);
-  }
+  // Build attachment objects for the SMTP client
+  const smtpAttachments = attachments?.map((att) => ({
+    filename: att.filename,
+    content: att.content,
+    encoding: "base64" as const,
+    contentType: "application/pdf",
+  }));
 
-  const { access_token } = await tokenRes.json();
+  await client.send({
+    from,
+    to: to.join(","),
+    subject,
+    content: html,
+    html: true,
+    ...(smtpAttachments && smtpAttachments.length > 0
+      ? { attachments: smtpAttachments }
+      : {}),
+  });
 
-  const res = await fetch(
-    `https://gmail.googleapis.com/gmail/v1/users/me/messages/send`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${access_token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ raw: rawBase64 }),
-    }
-  );
-
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(`Gmail API error: ${JSON.stringify(data)}`);
-  }
-  return data;
+  await client.close();
+  return { success: true };
 }
 
 serve(async (req) => {
@@ -98,11 +63,10 @@ serve(async (req) => {
   }
 
   try {
-    const GMAIL_CLIENT_ID = Deno.env.get("GMAIL_CLIENT_ID");
-    const GMAIL_CLIENT_SECRET = Deno.env.get("GMAIL_CLIENT_SECRET");
-    const GMAIL_REFRESH_TOKEN = Deno.env.get("GMAIL_REFRESH_TOKEN");
-    if (!GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN) {
-      throw new Error("Gmail SMTP credentials are not configured (GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN)");
+    const GMAIL_USER = Deno.env.get("GMAIL_USER");
+    const GMAIL_APP_PASSWORD = Deno.env.get("GMAIL_APP_PASSWORD");
+    if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
+      throw new Error("Gmail SMTP credentials are not configured (GMAIL_USER, GMAIL_APP_PASSWORD)");
     }
 
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
@@ -138,7 +102,7 @@ serve(async (req) => {
 
     const companyName = settings.site_name || "Vayubooking LLC";
     const senderName = settings.sender_name || companyName;
-    const senderEmail = settings.sender_email || "no-reply@nextzensoftech.com";
+    const senderEmail = settings.sender_email || GMAIL_USER;
     const fromField = `${senderName} <${senderEmail}>`;
 
     const formattedAmount = total_amount ? `${currency || ""} ${total_amount}` : "N/A";
@@ -149,9 +113,6 @@ serve(async (req) => {
       ? new Date(signed_at).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })
       : "N/A";
     const pdfFilename = `${companyName.replace(/\s+/g, "_")}_${reference_number || "Form"}.pdf`;
-
-    const smtpUser = senderEmail;
-    const smtpPass = ""; // Not used for OAuth flow
 
     // --- HTML for customer ---
     const customerHtml = `
@@ -231,18 +192,18 @@ serve(async (req) => {
     // 1. Send masked PDF to customer
     if (customer_pdf_base64 && email) {
       try {
-        const data = await sendEmailViaSMTP({
+        await sendEmailViaSMTP({
           from: fromField,
           to: [email],
           subject: `Your Authorization Confirmation — ${reference_number || ""}`,
           html: customerHtml,
           attachments: [{ filename: pdfFilename, content: customer_pdf_base64 }],
-          smtpUser,
-          smtpPass,
+          smtpUser: GMAIL_USER,
+          smtpPass: GMAIL_APP_PASSWORD,
         });
-        results.push(`customer_email_sent: ${data.id}`);
+        results.push("customer_email_sent");
       } catch (err) {
-        console.error("Gmail customer email error:", err);
+        console.error("Gmail SMTP customer email error:", err);
         results.push(`customer_email_failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -250,18 +211,18 @@ serve(async (req) => {
     // 2. Send full PDF to admin emails
     if (admin_pdf_base64 && adminEmails.length > 0) {
       try {
-        const data = await sendEmailViaSMTP({
+        await sendEmailViaSMTP({
           from: fromField,
           to: adminEmails,
           subject: `New Signature Form: ${name} — ${reference_number || "No Ref"}`,
           html: adminHtml,
           attachments: [{ filename: pdfFilename, content: admin_pdf_base64 }],
-          smtpUser,
-          smtpPass,
+          smtpUser: GMAIL_USER,
+          smtpPass: GMAIL_APP_PASSWORD,
         });
-        results.push(`admin_email_sent: ${data.id}`);
+        results.push("admin_email_sent");
       } catch (err) {
-        console.error("Gmail admin email error:", err);
+        console.error("Gmail SMTP admin email error:", err);
         results.push(`admin_email_failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
