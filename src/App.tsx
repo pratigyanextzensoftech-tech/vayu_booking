@@ -44,6 +44,7 @@ import AddOfferCategory from "./pages/admin/AddOfferCategory";
 import Testimonials from "./pages/admin/Testimonials";
 import AddTestimonial from "./pages/admin/AddTestimonial";
 import Permissions from "./pages/admin/Permissions";
+import MyProfile from "./pages/admin/MyProfile";
 import DynamicPage from "./pages/DynamicPage";
 import BlogDetail from "./pages/BlogDetail";
 import BlogListing from "./pages/BlogListing";
@@ -103,6 +104,7 @@ const App = () => (
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="permissions" element={<Permissions />} />
+              <Route path="my-profile" element={<MyProfile />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/blog" element={<BlogPage />} />
