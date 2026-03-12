@@ -5,8 +5,11 @@ import { useRole } from "@/hooks/useRole";
 import {
   LayoutDashboard, FileText, PenLine, Menu as MenuIcon, Users,
   FileSignature, MessageSquare, Settings, LogOut, ChevronLeft, ChevronRight, PanelLeft,
-  ChevronDown, List, PlusCircle, Tag, Gift, MessageCircle, Shield
+  ChevronDown, List, PlusCircle, Tag, Gift, MessageCircle, Shield, UserCircle
 } from "lucide-react";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import logoImg from "@/assets/logo.png";
 
 type MenuItem = {
