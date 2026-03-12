@@ -338,22 +338,24 @@ export default function FlightResults() {
                   </button>
                 </div>
 
-                {/* Price */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-semibold text-foreground mb-3">Price Range</h4>
-                  <Slider
-                    min={0}
-                    max={maxPrice}
-                    step={500}
-                    value={priceRange}
-                    onValueChange={(v) => setPriceRange(v as [number, number])}
-                    className="mb-2"
-                  />
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>{formatPrice(priceRange[0])}</span>
-                    <span>{formatPrice(priceRange[1])}</span>
+                {/* Price - hidden in fallback mode */}
+                {!isFallback && (
+                  <div className="mb-6">
+                    <h4 className="text-sm font-semibold text-foreground mb-3">Price Range</h4>
+                    <Slider
+                      min={0}
+                      max={maxPrice}
+                      step={500}
+                      value={priceRange}
+                      onValueChange={(v) => setPriceRange(v as [number, number])}
+                      className="mb-2"
+                    />
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{formatPrice(priceRange[0])}</span>
+                      <span>{formatPrice(priceRange[1])}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Stops */}
                 <div className="mb-6">
