@@ -104,6 +104,7 @@ const App = () => (
               <Route path="users" element={<AdminUsers />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="permissions" element={<Permissions />} />
+              <Route path="my-profile" element={<MyProfile />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/blog" element={<BlogPage />} />
