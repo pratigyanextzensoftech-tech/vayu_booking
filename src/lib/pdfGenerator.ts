@@ -190,7 +190,7 @@ export async function generateAuthorizationPdf(data: PdfFormData, company: Compa
   // Logo centered
   if (company.logoDataUrl) {
     try {
-      doc.addImage(company.logoDataUrl, "PNG", W / 2 - 22, y, 44, 17);
+      doc.addImage(company.logoDataUrl, "PNG", W / 2 - 30, y, 60, 23);
       y += 22;
     } catch { y += 4; }
   } else {
