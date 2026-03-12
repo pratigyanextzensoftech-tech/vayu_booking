@@ -97,25 +97,31 @@ export default function Layout({ children, title, description, canonicalUrl, ogI
       setJsonLd("org-jsonld", orgSchema);
     }
 
-    // Google Analytics
+    // Google Analytics — defer to avoid blocking
     if (seo.google_analytics_id && !document.getElementById("ga-script")) {
-      const s1 = document.createElement("script");
-      s1.id = "ga-script";
-      s1.async = true;
-      s1.src = `https://www.googletagmanager.com/gtag/js?id=${seo.google_analytics_id}`;
-      document.head.appendChild(s1);
-      const s2 = document.createElement("script");
-      s2.id = "ga-config";
-      s2.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${seo.google_analytics_id}');`;
-      document.head.appendChild(s2);
+      setTimeout(() => {
+        if (document.getElementById("ga-script")) return;
+        const s1 = document.createElement("script");
+        s1.id = "ga-script";
+        s1.async = true;
+        s1.src = `https://www.googletagmanager.com/gtag/js?id=${seo.google_analytics_id}`;
+        document.head.appendChild(s1);
+        const s2 = document.createElement("script");
+        s2.id = "ga-config";
+        s2.textContent = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${seo.google_analytics_id}');`;
+        document.head.appendChild(s2);
+      }, 3000);
     }
 
-    // Google Tag Manager
+    // Google Tag Manager — defer to avoid blocking
     if (seo.google_tag_manager_id && !document.getElementById("gtm-script")) {
-      const s = document.createElement("script");
-      s.id = "gtm-script";
-      s.textContent = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${seo.google_tag_manager_id}');`;
-      document.head.appendChild(s);
+      setTimeout(() => {
+        if (document.getElementById("gtm-script")) return;
+        const s = document.createElement("script");
+        s.id = "gtm-script";
+        s.textContent = `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${seo.google_tag_manager_id}');`;
+        document.head.appendChild(s);
+      }, 3000);
     }
   }, [title, description, ogImage, keywords, seo]);
 
