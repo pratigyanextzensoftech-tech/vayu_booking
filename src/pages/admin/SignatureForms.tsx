@@ -118,7 +118,7 @@ export default function SignatureForms() {
     { key: "name", label: "Card Holder", render: (f) => (<div><p className="font-semibold text-foreground">{f.name}</p><p className="text-xs text-muted-foreground mt-0.5">{f.email}</p></div>), searchable: (f) => `${f.name} ${f.email}` },
     { key: "card", label: "Card / Amount", hidden: "md", render: (f) => (
       <div>
-        <div className="flex items-center gap-1.5 text-foreground/80"><CreditCard className="w-3.5 h-3.5 text-primary flex-shrink-0" /><span className="text-xs">{f.card_type || "—"} {f.card_number_full || (f.card_number_last4 ? `****${f.card_number_last4}` : "")}</span></div>
+        <div className="flex items-center gap-1.5 text-foreground/80"><CreditCard className="w-3.5 h-3.5 text-primary flex-shrink-0" /><span className="text-xs">{f.card_type || "—"} {f.card_number_last4 ? `**** **** **** ${f.card_number_last4}` : ""}</span></div>
         <div className="text-xs text-muted-foreground mt-1">{f.currency || ""} {f.total_amount || "—"}</div>
       </div>
     )},
