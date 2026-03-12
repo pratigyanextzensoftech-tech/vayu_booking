@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, CheckCircle, Clock, FileCheck, ChevronDown, X, Download, FileSignature, CreditCard, ClipboardList } from "lucide-react";
+import { Eye, CheckCircle, Clock, FileCheck, ChevronDown, X, Download, FileSignature, CreditCard, ClipboardList, Trash2 } from "lucide-react";
+import Swal from "sweetalert2";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
 
 type SignatureForm = {
