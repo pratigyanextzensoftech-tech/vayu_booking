@@ -1,0 +1,1 @@
+CREATE POLICY "Authenticated users can delete enquiries" ON public.enquiries FOR DELETE TO authenticated USING (true);
