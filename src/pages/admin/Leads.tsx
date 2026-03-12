@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronDown, Eye, X, Download, MessageSquare } from "lucide-react";
+import { ChevronDown, Eye, X, Download, MessageSquare, Trash2 } from "lucide-react";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
 
 type Lead = {
