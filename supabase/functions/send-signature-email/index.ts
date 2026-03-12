@@ -8,33 +8,47 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+interface SmtpConfig {
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+  encryption: string;
+}
+
 async function sendEmailViaSMTP({
   from,
   to,
   subject,
   html,
   attachments,
-  smtpUser,
-  smtpPass,
+  smtp,
 }: {
   from: string;
   to: string[];
   subject: string;
   html: string;
   attachments?: { filename: string; content: string }[];
-  smtpUser: string;
-  smtpPass: string;
+  smtp: SmtpConfig;
 }) {
   const client = new SmtpClient();
 
-  await client.connectTLS({
-    hostname: "smtp.gmail.com",
-    port: 465,
-    username: smtpUser,
-    password: smtpPass,
-  });
+  if (smtp.encryption === "tls") {
+    await client.connectTLS({
+      hostname: smtp.host,
+      port: smtp.port,
+      username: smtp.username,
+      password: smtp.password,
+    });
+  } else {
+    await client.connect({
+      hostname: smtp.host,
+      port: smtp.port,
+      username: smtp.username,
+      password: smtp.password,
+    });
+  }
 
-  // Build attachment objects for the SMTP client
   const smtpAttachments = attachments?.map((att) => ({
     filename: att.filename,
     content: att.content,
@@ -63,12 +77,6 @@ serve(async (req) => {
   }
 
   try {
-    const GMAIL_USER = Deno.env.get("GMAIL_USER");
-    const GMAIL_APP_PASSWORD = Deno.env.get("GMAIL_APP_PASSWORD");
-    if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
-      throw new Error("Gmail SMTP credentials are not configured (GMAIL_USER, GMAIL_APP_PASSWORD)");
-    }
-
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) throw new Error("Supabase config missing");
@@ -84,16 +92,32 @@ serve(async (req) => {
       customer_pdf_base64, admin_pdf_base64,
     } = body;
 
-    // Fetch settings
+    // Fetch settings including SMTP config
     const { data: settingsData } = await supabase
       .from("site_settings")
       .select("key, value")
-      .in("key", ["notification_emails_signature", "site_name", "sender_email", "sender_name"]);
+      .in("key", [
+        "notification_emails_signature", "site_name", "sender_email", "sender_name",
+        "smtp_host", "smtp_port", "smtp_username", "smtp_password", "smtp_encryption",
+      ]);
 
     const settings: Record<string, string> = {};
     settingsData?.forEach((r: { key: string; value: string | null }) => {
       if (r.value) settings[r.key] = r.value;
     });
+
+    // Build SMTP config from DB settings, fallback to env vars
+    const smtpConfig: SmtpConfig = {
+      host: settings.smtp_host || "smtp.gmail.com",
+      port: parseInt(settings.smtp_port || "465", 10),
+      username: settings.smtp_username || Deno.env.get("GMAIL_USER") || "",
+      password: settings.smtp_password || Deno.env.get("GMAIL_APP_PASSWORD") || "",
+      encryption: settings.smtp_encryption || "tls",
+    };
+
+    if (!smtpConfig.username || !smtpConfig.password) {
+      throw new Error("SMTP credentials are not configured. Please set them in Settings → Email Notifications.");
+    }
 
     const adminEmails = (settings.notification_emails_signature || "")
       .split(",")
@@ -102,7 +126,7 @@ serve(async (req) => {
 
     const companyName = settings.site_name || "Vayubooking LLC";
     const senderName = settings.sender_name || companyName;
-    const senderEmail = settings.sender_email || GMAIL_USER;
+    const senderEmail = settings.sender_email || smtpConfig.username;
     const fromField = `${senderName} <${senderEmail}>`;
 
     const formattedAmount = total_amount ? `${currency || ""} ${total_amount}` : "N/A";
@@ -114,7 +138,6 @@ serve(async (req) => {
       : "N/A";
     const pdfFilename = `${companyName.replace(/\s+/g, "_")}_${reference_number || "Form"}.pdf`;
 
-    // --- HTML for customer ---
     const customerHtml = `
       <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:640px;margin:0 auto;background:#f8fafc;">
         <div style="background:linear-gradient(135deg,#1666c3 0%,#0d4a8b 100%);padding:28px 32px;border-radius:12px 12px 0 0;">
@@ -146,7 +169,6 @@ serve(async (req) => {
         </div>
       </div>`;
 
-    // --- HTML for admin ---
     const adminHtml = `
       <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:640px;margin:0 auto;background:#f8fafc;">
         <div style="background:linear-gradient(135deg,#1666c3 0%,#0d4a8b 100%);padding:28px 32px;border-radius:12px 12px 0 0;">
@@ -198,12 +220,11 @@ serve(async (req) => {
           subject: `Your Authorization Confirmation — ${reference_number || ""}`,
           html: customerHtml,
           attachments: [{ filename: pdfFilename, content: customer_pdf_base64 }],
-          smtpUser: GMAIL_USER,
-          smtpPass: GMAIL_APP_PASSWORD,
+          smtp: smtpConfig,
         });
         results.push("customer_email_sent");
       } catch (err) {
-        console.error("Gmail SMTP customer email error:", err);
+        console.error("SMTP customer email error:", err);
         results.push(`customer_email_failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -217,12 +238,11 @@ serve(async (req) => {
           subject: `New Signature Form: ${name} — ${reference_number || "No Ref"}`,
           html: adminHtml,
           attachments: [{ filename: pdfFilename, content: admin_pdf_base64 }],
-          smtpUser: GMAIL_USER,
-          smtpPass: GMAIL_APP_PASSWORD,
+          smtp: smtpConfig,
         });
         results.push("admin_email_sent");
       } catch (err) {
-        console.error("Gmail SMTP admin email error:", err);
+        console.error("SMTP admin email error:", err);
         results.push(`admin_email_failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     }

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { X, Plus, Mail, Send } from "lucide-react";
+import { X, Plus, Mail, Send, Server, Eye, EyeOff } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Props {
   settings: Record<string, string>;
@@ -93,6 +94,12 @@ function EmailTagInput({
 export default function EmailNotificationSettings({ settings, onSave }: Props) {
   const [senderEmail, setSenderEmail] = useState(settings.sender_email || "");
   const [senderName, setSenderName] = useState(settings.sender_name || "");
+  const [smtpHost, setSmtpHost] = useState(settings.smtp_host || "smtp.gmail.com");
+  const [smtpPort, setSmtpPort] = useState(settings.smtp_port || "465");
+  const [smtpUsername, setSmtpUsername] = useState(settings.smtp_username || "");
+  const [smtpPassword, setSmtpPassword] = useState(settings.smtp_password || "");
+  const [smtpEncryption, setSmtpEncryption] = useState(settings.smtp_encryption || "tls");
+  const [showPassword, setShowPassword] = useState(false);
   const [leadEmails, setLeadEmails] = useState<string[]>(parseEmails(settings.notification_emails_leads || ""));
   const [signatureEmails, setSignatureEmails] = useState<string[]>(parseEmails(settings.notification_emails_signature || ""));
   const [saving, setSaving] = useState(false);
@@ -102,6 +109,11 @@ export default function EmailNotificationSettings({ settings, onSave }: Props) {
     await onSave({
       sender_email: senderEmail,
       sender_name: senderName,
+      smtp_host: smtpHost,
+      smtp_port: smtpPort,
+      smtp_username: smtpUsername,
+      smtp_password: smtpPassword,
+      smtp_encryption: smtpEncryption,
       notification_emails_leads: leadEmails.join(","),
       notification_emails_signature: signatureEmails.join(","),
     });
@@ -115,18 +127,92 @@ export default function EmailNotificationSettings({ settings, onSave }: Props) {
           <Mail className="w-5 h-5 text-primary" /> Email Notifications
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Configure sender identity and notification recipients.
+          Configure SMTP server, sender identity, and notification recipients.
         </p>
       </div>
 
       <div className="space-y-6">
+        {/* SMTP Configuration */}
+        <div className="space-y-3">
+          <Label className="text-sm font-semibold flex items-center gap-1.5">
+            <Server className="w-3.5 h-3.5 text-primary" /> SMTP Configuration
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Enter your SMTP server details. For Gmail, use smtp.gmail.com with port 465 (TLS) and an App Password.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">SMTP Host</Label>
+              <Input
+                value={smtpHost}
+                onChange={e => setSmtpHost(e.target.value)}
+                placeholder="e.g. smtp.gmail.com"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">SMTP Port</Label>
+              <Input
+                value={smtpPort}
+                onChange={e => setSmtpPort(e.target.value)}
+                placeholder="e.g. 465"
+              />
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">SMTP Username</Label>
+              <Input
+                value={smtpUsername}
+                onChange={e => setSmtpUsername(e.target.value)}
+                placeholder="e.g. your-email@gmail.com"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">SMTP Password / App Password</Label>
+              <div className="relative">
+                <Input
+                  type={showPassword ? "text" : "password"}
+                  value={smtpPassword}
+                  onChange={e => setSmtpPassword(e.target.value)}
+                  placeholder="Enter app password"
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">Encryption</Label>
+              <Select value={smtpEncryption} onValueChange={setSmtpEncryption}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="tls">TLS (Port 465)</SelectItem>
+                  <SelectItem value="starttls">STARTTLS (Port 587)</SelectItem>
+                  <SelectItem value="none">None (Port 25)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-border" />
+
         {/* Sender Config */}
         <div className="space-y-2">
           <Label className="text-sm font-semibold flex items-center gap-1.5">
-            <Send className="w-3.5 h-3.5 text-primary" /> Sender Configuration
+            <Send className="w-3.5 h-3.5 text-primary" /> Sender Identity
           </Label>
           <p className="text-xs text-muted-foreground">
-            Set the "From" name and email for all outgoing notification emails. The email domain must be verified in your email service (Gmail SMTP).
+            Set the "From" name and email for all outgoing notification emails.
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
