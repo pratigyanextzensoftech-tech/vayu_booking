@@ -100,9 +100,14 @@ export default function Leads() {
       </div>
     )},
     { key: "actions", label: "Actions", render: (l) => (
-      <button onClick={() => setSelected(l)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all ml-auto">
-        <Eye className="w-3.5 h-3.5" /> View
-      </button>
+      <div className="flex items-center gap-2 justify-end">
+        <button onClick={() => setSelected(l)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all">
+          <Eye className="w-3.5 h-3.5" /> View
+        </button>
+        <button onClick={() => handleDelete(l.id)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all">
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
     )},
   ];
 
