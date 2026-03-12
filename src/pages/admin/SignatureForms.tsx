@@ -91,6 +91,23 @@ export default function SignatureForms() {
     await generateAuthorizationPdf(d, company, true);
   };
 
+  const handleDelete = async (id: string) => {
+    const result = await Swal.fire({
+      title: "Delete Signature?",
+      text: "This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "hsl(0, 84%, 60%)",
+      confirmButtonText: "Yes, delete",
+    });
+    if (!result.isConfirmed) return;
+    const { error } = await supabase.from("signature_forms").delete().eq("id", id);
+    if (!error) {
+      setForms(prev => prev.filter(f => f.id !== id));
+      if (selectedForm?.id === id) setSelectedForm(null);
+    }
+  };
+
   const downloadSignature = (form: SignatureForm) => {
     const a = document.createElement("a"); a.href = form.signature_image; a.download = `signature_${form.name.replace(/\s+/g, "_")}.png`; a.click();
   };
