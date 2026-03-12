@@ -2,3 +2,6 @@ project_id = "qgteozrljyorgynffomh"
 
 [functions.send-signature-email]
 verify_jwt = false
+
+[functions.send-lead-email]
+verify_jwt = false

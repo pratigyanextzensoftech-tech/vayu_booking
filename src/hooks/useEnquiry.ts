@@ -38,6 +38,12 @@ export function useEnquirySubmit() {
     try {
       const { error } = await supabase.from("enquiries").insert([data]);
       if (error) throw error;
+
+      // Send email notifications (fire-and-forget)
+      supabase.functions.invoke("send-lead-email", { body: data }).catch((err) => {
+        console.error("Failed to send lead email:", err);
+      });
+
       toast({
         title: "Enquiry submitted successfully!",
         description: "Our team will contact you within 24 hours.",
