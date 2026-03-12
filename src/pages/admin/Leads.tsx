@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { ChevronDown, Eye, X, Download, MessageSquare } from "lucide-react";
+import { ChevronDown, Eye, X, Download, MessageSquare, Trash2 } from "lucide-react";
 import AdminDataTable, { Column } from "@/components/admin/AdminDataTable";
+import Swal from "sweetalert2";
 
 type Lead = {
   id: string; name: string; email: string; phone: string | null; type: string; status: string;
@@ -43,6 +44,23 @@ export default function Leads() {
     setUpdatingId(null);
   };
 
+  const handleDelete = async (id: string) => {
+    const result = await Swal.fire({
+      title: "Delete Lead?",
+      text: "This action cannot be undone.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "hsl(0, 84%, 60%)",
+      confirmButtonText: "Yes, delete",
+    });
+    if (!result.isConfirmed) return;
+    const { error } = await supabase.from("enquiries").delete().eq("id", id);
+    if (!error) {
+      setLeads(prev => prev.filter(l => l.id !== id));
+      if (selected?.id === id) setSelected(null);
+    }
+  };
+
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
   const exportCSV = () => {
@@ -82,9 +100,14 @@ export default function Leads() {
       </div>
     )},
     { key: "actions", label: "Actions", render: (l) => (
-      <button onClick={() => setSelected(l)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all ml-auto">
-        <Eye className="w-3.5 h-3.5" /> View
-      </button>
+      <div className="flex items-center gap-2 justify-end">
+        <button onClick={() => setSelected(l)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all">
+          <Eye className="w-3.5 h-3.5" /> View
+        </button>
+        <button onClick={() => handleDelete(l.id)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-destructive/10 text-destructive hover:bg-destructive hover:text-destructive-foreground transition-all">
+          <Trash2 className="w-3.5 h-3.5" />
+        </button>
+      </div>
     )},
   ];
 
