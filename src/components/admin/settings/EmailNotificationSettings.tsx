@@ -202,18 +202,6 @@ export default function EmailNotificationSettings({ settings, onSave }: Props) {
               </Select>
             </div>
           </div>
-        </div>
-
-        <div className="border-t border-border" />
-
-        {/* Sender Config */}
-        <div className="space-y-2">
-          <Label className="text-sm font-semibold flex items-center gap-1.5">
-            <Send className="w-3.5 h-3.5 text-primary" /> Sender Identity
-          </Label>
-          <p className="text-xs text-muted-foreground">
-            Set the "From" name and email for all outgoing notification emails.
-          </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Sender Name</Label>
