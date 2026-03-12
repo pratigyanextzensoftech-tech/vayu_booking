@@ -338,22 +338,24 @@ export default function FlightResults() {
                   </button>
                 </div>
 
-                {/* Price */}
-                <div className="mb-6">
-                  <h4 className="text-sm font-semibold text-foreground mb-3">Price Range</h4>
-                  <Slider
-                    min={0}
-                    max={maxPrice}
-                    step={500}
-                    value={priceRange}
-                    onValueChange={(v) => setPriceRange(v as [number, number])}
-                    className="mb-2"
-                  />
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>{formatPrice(priceRange[0])}</span>
-                    <span>{formatPrice(priceRange[1])}</span>
+                {/* Price - hidden in fallback mode */}
+                {!isFallback && (
+                  <div className="mb-6">
+                    <h4 className="text-sm font-semibold text-foreground mb-3">Price Range</h4>
+                    <Slider
+                      min={0}
+                      max={maxPrice}
+                      step={500}
+                      value={priceRange}
+                      onValueChange={(v) => setPriceRange(v as [number, number])}
+                      className="mb-2"
+                    />
+                    <div className="flex justify-between text-xs text-muted-foreground">
+                      <span>{formatPrice(priceRange[0])}</span>
+                      <span>{formatPrice(priceRange[1])}</span>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Stops */}
                 <div className="mb-6">
@@ -464,7 +466,7 @@ export default function FlightResults() {
                           </div>
                           <div>
                             <p className="font-semibold text-amber-900 dark:text-amber-200 text-sm">Call Us for Exact Pricing & Best Deals</p>
-                            <p className="text-amber-700 dark:text-amber-400 text-xs mt-0.5">Prices shown are indicative. Our agents can find you even better fares!</p>
+                            <p className="text-amber-700 dark:text-amber-400 text-xs mt-0.5">Contact our agents for the best fares and availability!</p>
                           </div>
                         </div>
                         {settings.contact_phone && (
@@ -480,7 +482,7 @@ export default function FlightResults() {
                     </div>
                   )}
                   {sortedFlights.map((flight, idx) => (
-                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} />
+                    <FlightCard key={flight.id} flight={flight} searchData={searchData} index={idx} phone={settings.contact_phone || ""} isFallback={isFallback} />
                   ))}
 
                   {/* Premium Support Bar */}
@@ -525,7 +527,7 @@ export default function FlightResults() {
   );
 }
 
-function FlightCard({ flight, searchData, index, phone }: { flight: Flight; searchData: SearchData; index: number; phone: string }) {
+function FlightCard({ flight, searchData, index, phone, isFallback = false }: { flight: Flight; searchData: SearchData; index: number; phone: string; isFallback?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const color = getAirlineColor(flight.airline_code);
 
@@ -585,10 +587,12 @@ function FlightCard({ flight, searchData, index, phone }: { flight: Flight; sear
 
           {/* Price + CTA */}
           <div className="flex items-center justify-between md:flex-col md:items-end gap-2 md:w-[180px] flex-shrink-0">
-            <div className="text-right">
-              <p className="text-2xl font-display font-bold text-primary">${flight.price.toLocaleString("en-US")}</p>
-              <p className="text-xs text-muted-foreground">per person</p>
-            </div>
+            {!isFallback && (
+              <div className="text-right">
+                <p className="text-2xl font-display font-bold text-primary">${flight.price.toLocaleString("en-US")}</p>
+                <p className="text-xs text-muted-foreground">per person</p>
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <button className="btn-cta text-sm px-5 py-2.5 rounded-xl font-semibold whitespace-nowrap">
                 Select Flight
