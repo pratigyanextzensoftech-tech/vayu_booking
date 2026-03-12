@@ -525,7 +525,7 @@ export default function FlightResults() {
   );
 }
 
-function FlightCard({ flight, searchData, index, phone }: { flight: Flight; searchData: SearchData; index: number; phone: string }) {
+function FlightCard({ flight, searchData, index, phone, isFallback = false }: { flight: Flight; searchData: SearchData; index: number; phone: string; isFallback?: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const color = getAirlineColor(flight.airline_code);
 
