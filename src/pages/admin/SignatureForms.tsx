@@ -138,9 +138,9 @@ export default function SignatureForms() {
     }},
     { key: "actions", label: "Actions", render: (f) => (
       <div className="flex items-center justify-end gap-2">
-        <button onClick={() => handleDelete(f.id)} className="p-2 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Delete"><Trash2 className="w-4 h-4" /></button>
         <button onClick={() => handleDownloadPdf(f)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Download PDF"><Download className="w-4 h-4" /></button>
         <button onClick={() => openDetail(f)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all"><Eye className="w-3.5 h-3.5" /> View</button>
+        <button onClick={() => handleDelete(f.id)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-destructive/10 text-destructive hover:bg-destructive hover:text-white transition-all"><Trash2 className="w-3.5 h-3.5" /> Delete</button>
       </div>
     )},
   ];
