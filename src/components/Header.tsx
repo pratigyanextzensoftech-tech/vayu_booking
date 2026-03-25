@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown, Headset, ArrowRight } from "lucide-react";
+import CurrencySelector from "@/components/CurrencySelector";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
@@ -142,6 +143,7 @@ export default function Header() {
 
           {/* CTA */}
           <div className="hidden lg:flex items-center gap-5 flex-shrink-0">
+            <CurrencySelector />
             <a
               href={`tel:${contactPhone.replace(/\s/g, "")}`}
               className="flex items-center gap-3 group transition-all duration-200"
@@ -154,6 +156,12 @@ export default function Header() {
                 <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{contactPhone}</p>
               </div>
             </a>
+            <Link
+              to="/customer/login"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
+            >
+              Login
+            </Link>
             <Link
               to="/contact"
               className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"

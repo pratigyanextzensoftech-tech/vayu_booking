@@ -229,6 +229,99 @@ export type Database = {
           },
         ]
       }
+      bookings: {
+        Row: {
+          amount: number
+          booking_date: string
+          booking_id: string
+          booking_type: string
+          created_at: string
+          currency: string
+          details: Json | null
+          from_location: string | null
+          id: string
+          notes: string | null
+          passengers: number | null
+          payment_status: string
+          return_date: string | null
+          status: string
+          to_location: string | null
+          travel_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          booking_date?: string
+          booking_id: string
+          booking_type?: string
+          created_at?: string
+          currency?: string
+          details?: Json | null
+          from_location?: string | null
+          id?: string
+          notes?: string | null
+          passengers?: number | null
+          payment_status?: string
+          return_date?: string | null
+          status?: string
+          to_location?: string | null
+          travel_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          booking_date?: string
+          booking_id?: string
+          booking_type?: string
+          created_at?: string
+          currency?: string
+          details?: Json | null
+          from_location?: string | null
+          id?: string
+          notes?: string | null
+          passengers?: number | null
+          payment_status?: string
+          return_date?: string | null
+          status?: string
+          to_location?: string | null
+          travel_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      currency_rates: {
+        Row: {
+          currency_code: string
+          currency_name: string
+          id: string
+          is_active: boolean
+          rate_to_inr: number
+          symbol: string
+          updated_at: string
+        }
+        Insert: {
+          currency_code: string
+          currency_name: string
+          id?: string
+          is_active?: boolean
+          rate_to_inr?: number
+          symbol: string
+          updated_at?: string
+        }
+        Update: {
+          currency_code?: string
+          currency_name?: string
+          id?: string
+          is_active?: boolean
+          rate_to_inr?: number
+          symbol?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       enquiries: {
         Row: {
           adults: number | null
@@ -533,8 +626,12 @@ export type Database = {
           mobile: string | null
           name: string
           profile_picture: string | null
+          referral_bonus_earned: number | null
+          referral_code: string | null
+          referred_by: string | null
           updated_at: string
           user_id: string
+          wallet_balance: number | null
         }
         Insert: {
           created_at?: string
@@ -543,8 +640,12 @@ export type Database = {
           mobile?: string | null
           name?: string
           profile_picture?: string | null
+          referral_bonus_earned?: number | null
+          referral_code?: string | null
+          referred_by?: string | null
           updated_at?: string
           user_id: string
+          wallet_balance?: number | null
         }
         Update: {
           created_at?: string
@@ -553,10 +654,91 @@ export type Database = {
           mobile?: string | null
           name?: string
           profile_picture?: string | null
+          referral_bonus_earned?: number | null
+          referral_code?: string | null
+          referred_by?: string | null
           updated_at?: string
           user_id?: string
+          wallet_balance?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profiles_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      referral_settings: {
+        Row: {
+          created_at: string
+          id: string
+          key: string
+          updated_at: string
+          value: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key: string
+          updated_at?: string
+          value?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key?: string
+          updated_at?: string
+          value?: string | null
         }
         Relationships: []
+      }
+      referral_transactions: {
+        Row: {
+          created_at: string
+          id: string
+          referee_bonus: number
+          referee_id: string
+          referrer_bonus: number
+          referrer_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          referee_bonus?: number
+          referee_id: string
+          referrer_bonus?: number
+          referrer_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          referee_bonus?: number
+          referee_id?: string
+          referrer_bonus?: number
+          referrer_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_transactions_referee_id_fkey"
+            columns: ["referee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referral_transactions_referrer_id_fkey"
+            columns: ["referrer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       role_permissions: {
         Row: {
@@ -849,7 +1031,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "editor" | "author"
+      app_role: "admin" | "editor" | "author" | "customer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -977,7 +1159,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "editor", "author"],
+      app_role: ["admin", "editor", "author", "customer"],
     },
   },
 } as const
