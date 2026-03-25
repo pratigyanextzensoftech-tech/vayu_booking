@@ -17,6 +17,7 @@ const ALL_TABLES = [
   "pages", "blogs", "blog_categories", "blog_sub_categories",
   "offers", "offer_categories", "testimonials", "enquiries",
   "menus", "menu_items", "site_settings", "role_permissions",
+  "signature_forms", "signature_audit_logs", "profiles", "user_roles",
 ];
 
 const formatIcons: Record<string, any> = {
