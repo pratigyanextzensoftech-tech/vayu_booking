@@ -65,6 +65,9 @@ const menuItems: MenuItem[] = [
   { label: "Permissions", icon: Shield, path: "/admin/permissions", permission: "permissions" },
   { label: "Leads", icon: MessageSquare, path: "/admin/leads", permission: "leads" },
   { label: "Signature Forms", icon: FileSignature, path: "/admin/signatures", permission: "signatures" },
+  { label: "Bookings", icon: List, path: "/admin/bookings", permission: "bookings" },
+  { label: "Referrals", icon: Gift, path: "/admin/referrals", permission: "referrals" },
+  { label: "Currency Rates", icon: Tag, path: "/admin/currency-rates", permission: "currency_rates" },
   { label: "Users", icon: Users, path: "/admin/users", permission: "users" },
   {
     label: "Manage Backup", icon: Database, path: "/admin/backup", permission: "backup",
