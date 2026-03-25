@@ -56,6 +56,39 @@ export type Database = {
         }
         Relationships: []
       }
+      backups: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          file_name: string
+          file_size: number | null
+          format: string
+          id: string
+          storage_path: string | null
+          tables_included: string[] | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          file_name: string
+          file_size?: number | null
+          format?: string
+          id?: string
+          storage_path?: string | null
+          tables_included?: string[] | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          file_name?: string
+          file_size?: number | null
+          format?: string
+          id?: string
+          storage_path?: string | null
+          tables_included?: string[] | null
+        }
+        Relationships: []
+      }
       blog_categories: {
         Row: {
           created_at: string

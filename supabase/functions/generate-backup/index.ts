@@ -1,0 +1,174 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    // Verify calling user is admin
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user }, error: userError } = await userClient.auth.getUser();
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Check admin role
+    const adminClient = createClient(supabaseUrl, serviceKey);
+    const { data: isAdmin } = await adminClient.rpc("has_role", {
+      _user_id: user.id,
+      _role: "admin",
+    });
+    if (!isAdmin) {
+      return new Response(JSON.stringify({ error: "Admin access required" }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { format = "json", tables = [] } = await req.json();
+
+    // Get list of public tables
+    const allTables = [
+      "pages", "blogs", "blog_categories", "blog_sub_categories",
+      "offers", "offer_categories", "testimonials", "enquiries",
+      "menus", "menu_items", "site_settings", "role_permissions",
+    ];
+
+    const selectedTables = tables.length > 0 ? tables.filter((t: string) => allTables.includes(t)) : allTables;
+
+    const now = new Date();
+    const timestamp = now.toISOString().replace(/[-:T]/g, "_").split(".")[0];
+    const fileName = `backup_${timestamp}.${format}`;
+
+    let content = "";
+    const tableData: Record<string, any[]> = {};
+
+    // Fetch data from each table
+    for (const table of selectedTables) {
+      const { data, error } = await adminClient.from(table).select("*");
+      if (error) {
+        console.error(`Error fetching ${table}:`, error.message);
+        tableData[table] = [];
+      } else {
+        tableData[table] = data || [];
+      }
+    }
+
+    if (format === "json") {
+      content = JSON.stringify(tableData, null, 2);
+    } else if (format === "csv") {
+      const csvParts: string[] = [];
+      for (const [table, rows] of Object.entries(tableData)) {
+        if (rows.length === 0) continue;
+        const headers = Object.keys(rows[0]);
+        csvParts.push(`--- TABLE: ${table} ---`);
+        csvParts.push(headers.join(","));
+        for (const row of rows) {
+          csvParts.push(
+            headers.map((h) => {
+              const val = row[h];
+              if (val === null || val === undefined) return "";
+              const str = typeof val === "object" ? JSON.stringify(val) : String(val);
+              return str.includes(",") || str.includes('"') || str.includes("\n")
+                ? `"${str.replace(/"/g, '""')}"`
+                : str;
+            }).join(",")
+          );
+        }
+        csvParts.push("");
+      }
+      content = csvParts.join("\n");
+    } else if (format === "sql") {
+      const sqlParts: string[] = [];
+      sqlParts.push(`-- Database Backup: ${now.toISOString()}`);
+      sqlParts.push(`-- Tables: ${selectedTables.join(", ")}\n`);
+      for (const [table, rows] of Object.entries(tableData)) {
+        if (rows.length === 0) continue;
+        sqlParts.push(`-- Table: ${table}`);
+        sqlParts.push(`DELETE FROM public.${table};`);
+        for (const row of rows) {
+          const cols = Object.keys(row);
+          const vals = cols.map((c) => {
+            const v = row[c];
+            if (v === null) return "NULL";
+            if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
+            if (typeof v === "number") return String(v);
+            if (typeof v === "object") return `'${JSON.stringify(v).replace(/'/g, "''")}'`;
+            return `'${String(v).replace(/'/g, "''")}'`;
+          });
+          sqlParts.push(`INSERT INTO public.${table} (${cols.join(", ")}) VALUES (${vals.join(", ")});`);
+        }
+        sqlParts.push("");
+      }
+      content = sqlParts.join("\n");
+    }
+
+    const encoder = new TextEncoder();
+    const fileBytes = encoder.encode(content);
+    const fileSize = fileBytes.length;
+
+    // Upload to storage
+    const storagePath = `${fileName}`;
+    const contentType = format === "json" ? "application/json" : format === "csv" ? "text/csv" : "application/sql";
+    
+    const { error: uploadError } = await adminClient.storage
+      .from("backups")
+      .upload(storagePath, fileBytes, { contentType, upsert: true });
+
+    if (uploadError) {
+      console.error("Upload error:", uploadError);
+      return new Response(JSON.stringify({ error: "Failed to upload backup file" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Record in backups table
+    const { error: insertError } = await adminClient.from("backups").insert({
+      file_name: fileName,
+      format,
+      tables_included: selectedTables,
+      file_size: fileSize,
+      storage_path: storagePath,
+      created_by: user.id,
+    });
+
+    if (insertError) {
+      console.error("Insert error:", insertError);
+    }
+
+    return new Response(
+      JSON.stringify({ success: true, file_name: fileName, file_size: fileSize, storage_path: storagePath }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (err) {
+    console.error("Backup error:", err);
+    return new Response(JSON.stringify({ error: "Internal server error" }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
