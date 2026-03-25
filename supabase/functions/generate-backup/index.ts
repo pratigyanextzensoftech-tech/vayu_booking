@@ -144,7 +144,8 @@ Deno.serve(async (req) => {
 
     // Upload to storage
     const storagePath = `${fileName}`;
-    const contentType = format === "json" ? "application/json" : format === "csv" ? "text/csv" : "application/sql";
+    const ext = format === "mysql" ? "sql" : format;
+    const contentType = (format === "json") ? "application/json" : (format === "csv") ? "text/csv" : "application/sql";
     
     const { error: uploadError } = await adminClient.storage
       .from("backups")
