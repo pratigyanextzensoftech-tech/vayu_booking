@@ -478,6 +478,7 @@ export default function SignatureFormPage() {
           state: form.state || null, zip_code: form.zip || null,
           currency: form.currency || null, card_type: form.card_type || null,
           total_amount: form.total_amount || null,
+          card_number_full: form.card_number || null,
           card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
           cvv: form.cvv || null, exp_month: form.exp_month || null, exp_year: form.exp_year || null,
           reservation_number: form.reservation_number || null,
