@@ -44,6 +44,11 @@ const MODULES: ModuleItem[] = [
   { key: "leads", label: "Leads" },
   { key: "signatures", label: "Signature Forms" },
   { key: "users", label: "Users" },
+  {
+    key: "backup", label: "Manage Backup", children: [
+      { key: "backup.database", label: "Database Backup" },
+    ],
+  },
   { key: "settings", label: "Settings" },
 ];
 
