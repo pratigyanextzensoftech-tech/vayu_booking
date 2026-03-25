@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown, Headset, ArrowRight } from "lucide-react";
+import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown, Headset, ArrowRight, UserCircle } from "lucide-react";
 import CurrencySelector from "@/components/CurrencySelector";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
 import { useSettings } from "@/hooks/useSettings";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 // Fallback static links used when no "header" menu exists in DB
 const defaultNavLinks = [
@@ -19,10 +21,22 @@ const defaultNavLinks = [
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileName, setProfileName] = useState<string | null>(null);
   const location = useLocation();
   const { getMenuByLocation, getTopItems, getChildren } = useMenus();
   const { settings } = useSettings();
+  const { user } = useAuth();
   const contactPhone = settings.contact_phone || "+1 888-269-9567";
+
+  useEffect(() => {
+    if (user) {
+      supabase.from("profiles").select("name").eq("user_id", user.id).single().then(({ data }) => {
+        setProfileName(data?.name || user.email?.split("@")[0] || null);
+      });
+    } else {
+      setProfileName(null);
+    }
+  }, [user]);
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
@@ -156,19 +170,35 @@ export default function Header() {
                 <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{contactPhone}</p>
               </div>
             </a>
-            <Link
-              to="/customer/login"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
-            >
-              Login
-            </Link>
+            {user && profileName ? (
+              <Link
+                to="/customer/dashboard"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
+              >
+                <UserCircle className="w-4 h-4" />
+                {profileName}
+              </Link>
+            ) : (
+              <Link
+                to="/customer/login"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
+              >
+                Login
+              </Link>
+            )}
           </div>
 
           {/* Tablet CTA */}
           <div className="hidden md:flex lg:hidden items-center gap-2 flex-shrink-0">
-            <Link to="/customer/login" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap">
-              Login
-            </Link>
+            {user && profileName ? (
+              <Link to="/customer/dashboard" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1.5">
+                <UserCircle className="w-3.5 h-3.5" /> {profileName}
+              </Link>
+            ) : (
+              <Link to="/customer/login" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap">
+                Login
+              </Link>
+            )}
           </div>
 
           {/* Mobile hamburger */}
@@ -223,9 +253,15 @@ export default function Header() {
                   <p className="text-[10px] text-muted-foreground">Call us anytime for instant assistance</p>
                 </div>
               </a>
-              <Link to="/customer/login" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center">
-                Login
-              </Link>
+              {user && profileName ? (
+                <Link to="/customer/dashboard" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center gap-2">
+                  <UserCircle className="w-4 h-4" /> {profileName}
+                </Link>
+              ) : (
+                <Link to="/customer/login" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center">
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         </div>
