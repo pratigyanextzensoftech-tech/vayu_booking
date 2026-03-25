@@ -143,7 +143,7 @@ export default function Header() {
 
           {/* CTA */}
           <div className="hidden lg:flex items-center gap-5 flex-shrink-0">
-            <CurrencySelector />
+            
             <a
               href={`tel:${contactPhone.replace(/\s/g, "")}`}
               className="flex items-center gap-3 group transition-all duration-200"
