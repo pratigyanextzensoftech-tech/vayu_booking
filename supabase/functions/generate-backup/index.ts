@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
 
     const now = new Date();
     const timestamp = now.toISOString().replace(/[-:T]/g, "_").split(".")[0];
-    const fileName = `backup_${timestamp}.${format}`;
+    const fileExt = format === "mysql" ? "sql" : format;
+    const fileName = `backup_${timestamp}${format === "mysql" ? "_mysql" : ""}.${fileExt}`;
 
     let content = "";
     const tableData: Record<string, any[]> = {};
