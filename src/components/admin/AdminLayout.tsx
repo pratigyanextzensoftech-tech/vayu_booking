@@ -66,6 +66,12 @@ const menuItems: MenuItem[] = [
   { label: "Leads", icon: MessageSquare, path: "/admin/leads", permission: "leads" },
   { label: "Signature Forms", icon: FileSignature, path: "/admin/signatures", permission: "signatures" },
   { label: "Users", icon: Users, path: "/admin/users", permission: "users" },
+  {
+    label: "Manage Backup", icon: Database, path: "/admin/backup", permission: "settings",
+    children: [
+      { label: "Database Backup", icon: HardDrive, path: "/admin/backup", permission: "settings" },
+    ],
+  },
   { label: "Settings", icon: Settings, path: "/admin/settings", permission: "settings" },
 ];
 
