@@ -21,10 +21,22 @@ const defaultNavLinks = [
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileName, setProfileName] = useState<string | null>(null);
   const location = useLocation();
   const { getMenuByLocation, getTopItems, getChildren } = useMenus();
   const { settings } = useSettings();
+  const { user } = useAuth();
   const contactPhone = settings.contact_phone || "+1 888-269-9567";
+
+  useEffect(() => {
+    if (user) {
+      supabase.from("profiles").select("name").eq("user_id", user.id).single().then(({ data }) => {
+        setProfileName(data?.name || user.email?.split("@")[0] || null);
+      });
+    } else {
+      setProfileName(null);
+    }
+  }, [user]);
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll);
