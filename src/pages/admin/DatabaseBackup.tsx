@@ -146,7 +146,8 @@ export default function DatabaseBackup() {
             <Select value={format} onValueChange={setFormat}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="sql">SQL (.sql) – Full Export</SelectItem>
+                <SelectItem value="sql">SQL (.sql) – PostgreSQL Export</SelectItem>
+                <SelectItem value="mysql">MySQL (.sql) – MySQL Compatible</SelectItem>
                 <SelectItem value="csv">CSV (.csv) – Table-wise</SelectItem>
                 <SelectItem value="json">JSON (.json) – Structured</SelectItem>
               </SelectContent>
