@@ -62,7 +62,8 @@ Deno.serve(async (req) => {
 
     const now = new Date();
     const timestamp = now.toISOString().replace(/[-:T]/g, "_").split(".")[0];
-    const fileName = `backup_${timestamp}.${format}`;
+    const fileExt = format === "mysql" ? "sql" : format;
+    const fileName = `backup_${timestamp}${format === "mysql" ? "_mysql" : ""}.${fileExt}`;
 
     let content = "";
     const tableData: Record<string, any[]> = {};
@@ -102,27 +103,38 @@ Deno.serve(async (req) => {
         csvParts.push("");
       }
       content = csvParts.join("\n");
-    } else if (format === "sql") {
+    } else if (format === "sql" || format === "mysql") {
+      const isMySQL = format === "mysql";
       const sqlParts: string[] = [];
       sqlParts.push(`-- Database Backup: ${now.toISOString()}`);
+      sqlParts.push(`-- Format: ${isMySQL ? "MySQL" : "PostgreSQL"}`);
       sqlParts.push(`-- Tables: ${selectedTables.join(", ")}\n`);
+      if (isMySQL) {
+        sqlParts.push("SET FOREIGN_KEY_CHECKS = 0;");
+        sqlParts.push("SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n");
+      }
       for (const [table, rows] of Object.entries(tableData)) {
         if (rows.length === 0) continue;
+        const tblName = isMySQL ? `\`${table}\`` : `public.${table}`;
         sqlParts.push(`-- Table: ${table}`);
-        sqlParts.push(`DELETE FROM public.${table};`);
+        sqlParts.push(`DELETE FROM ${tblName};`);
         for (const row of rows) {
           const cols = Object.keys(row);
+          const colNames = isMySQL ? cols.map(c => `\`${c}\``).join(", ") : cols.join(", ");
           const vals = cols.map((c) => {
             const v = row[c];
             if (v === null) return "NULL";
-            if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
+            if (typeof v === "boolean") return isMySQL ? (v ? "1" : "0") : (v ? "TRUE" : "FALSE");
             if (typeof v === "number") return String(v);
             if (typeof v === "object") return `'${JSON.stringify(v).replace(/'/g, "''")}'`;
             return `'${String(v).replace(/'/g, "''")}'`;
           });
-          sqlParts.push(`INSERT INTO public.${table} (${cols.join(", ")}) VALUES (${vals.join(", ")});`);
+          sqlParts.push(`INSERT INTO ${tblName} (${colNames}) VALUES (${vals.join(", ")});`);
         }
         sqlParts.push("");
+      }
+      if (isMySQL) {
+        sqlParts.push("SET FOREIGN_KEY_CHECKS = 1;");
       }
       content = sqlParts.join("\n");
     }
@@ -133,7 +145,8 @@ Deno.serve(async (req) => {
 
     // Upload to storage
     const storagePath = `${fileName}`;
-    const contentType = format === "json" ? "application/json" : format === "csv" ? "text/csv" : "application/sql";
+    const ext = format === "mysql" ? "sql" : format;
+    const contentType = (format === "json") ? "application/json" : (format === "csv") ? "text/csv" : "application/sql";
     
     const { error: uploadError } = await adminClient.storage
       .from("backups")

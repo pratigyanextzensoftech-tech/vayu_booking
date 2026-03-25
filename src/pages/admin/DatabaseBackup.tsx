@@ -22,12 +22,14 @@ const ALL_TABLES = [
 
 const formatIcons: Record<string, any> = {
   sql: FileCode,
+  mysql: FileCode,
   csv: FileSpreadsheet,
   json: FileJson,
 };
 
 const formatColors: Record<string, string> = {
   sql: "bg-blue-100 text-blue-700",
+  mysql: "bg-purple-100 text-purple-700",
   csv: "bg-green-100 text-green-700",
   json: "bg-amber-100 text-amber-700",
 };
@@ -144,7 +146,8 @@ export default function DatabaseBackup() {
             <Select value={format} onValueChange={setFormat}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="sql">SQL (.sql) – Full Export</SelectItem>
+                <SelectItem value="sql">SQL (.sql) – PostgreSQL Export</SelectItem>
+                <SelectItem value="mysql">MySQL (.sql) – MySQL Compatible</SelectItem>
                 <SelectItem value="csv">CSV (.csv) – Table-wise</SelectItem>
                 <SelectItem value="json">JSON (.json) – Structured</SelectItem>
               </SelectContent>
