@@ -163,18 +163,20 @@ export default function Header() {
               Login
             </Link>
             <Link
-              to="/contact"
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"
+              to="/customer/signup"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full font-semibold text-sm bg-cta-gradient text-cta-foreground shadow-cta hover:shadow-lg hover:scale-105 hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"
             >
-              Free Enquiry
-              <ArrowRight className="w-3.5 h-3.5" />
+              Sign Up
             </Link>
           </div>
 
           {/* Tablet CTA */}
           <div className="hidden md:flex lg:hidden items-center gap-2 flex-shrink-0">
-            <Link to="/contact" className="px-4 py-2 rounded-lg font-semibold text-xs bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-all duration-200 whitespace-nowrap">
-              Enquiry
+            <Link to="/customer/login" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap">
+              Login
+            </Link>
+            <Link to="/customer/signup" className="px-3 py-1.5 rounded-lg font-semibold text-xs bg-cta-gradient text-cta-foreground shadow-cta hover:scale-105 transition-all duration-200 whitespace-nowrap">
+              Sign Up
             </Link>
           </div>
 
@@ -230,9 +232,11 @@ export default function Header() {
                   <p className="text-[10px] text-muted-foreground">Call us anytime for instant assistance</p>
                 </div>
               </a>
-              <Link to="/contact" className="mx-4 py-3 rounded-full font-semibold text-sm text-center bg-cta-gradient text-cta-foreground shadow-cta inline-flex items-center justify-center gap-1.5">
-                Free Enquiry
-                <ArrowRight className="w-3.5 h-3.5" />
+              <Link to="/customer/login" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center">
+                Login
+              </Link>
+              <Link to="/customer/signup" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center bg-cta-gradient text-cta-foreground shadow-cta inline-flex items-center justify-center">
+                Sign Up
               </Link>
             </div>
           </div>
