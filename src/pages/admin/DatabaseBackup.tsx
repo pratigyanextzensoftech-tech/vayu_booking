@@ -22,12 +22,14 @@ const ALL_TABLES = [
 
 const formatIcons: Record<string, any> = {
   sql: FileCode,
+  mysql: FileCode,
   csv: FileSpreadsheet,
   json: FileJson,
 };
 
 const formatColors: Record<string, string> = {
   sql: "bg-blue-100 text-blue-700",
+  mysql: "bg-purple-100 text-purple-700",
   csv: "bg-green-100 text-green-700",
   json: "bg-amber-100 text-amber-700",
 };
