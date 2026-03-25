@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Phone, Plane, Palmtree, Hotel, CreditCard, Mail, ChevronDown, Headset, ArrowRight } from "lucide-react";
+import CurrencySelector from "@/components/CurrencySelector";
 import logoImg from "@/assets/logo.png";
 import { useMenus } from "@/hooks/useMenus";
 import { getIconForUrl } from "@/lib/icons";
