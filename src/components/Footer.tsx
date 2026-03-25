@@ -24,6 +24,8 @@ const defaultImportantLinks = [
   { label: "Terms & Conditions", href: "/terms" },
   { label: "Blogs", href: "/blogs" },
   { label: "Offers", href: "/offers" },
+  { label: "Customer Login", href: "/customer/login" },
+  { label: "Create Account", href: "/customer/signup" },
 ];
 
 type FooterLink = { label: string; href: string; target: string; icon?: ReturnType<typeof getIconForUrl> };
