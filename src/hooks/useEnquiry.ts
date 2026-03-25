@@ -44,6 +44,15 @@ export function useEnquirySubmit() {
         console.error("Failed to send lead email:", err);
       });
 
+      // Send to external CRM (fire-and-forget)
+      fetch("https://crm.vayubooking.com/api/save_enquiries.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then((res) => console.log("CRM enquiry response:", res.status))
+        .catch((err) => console.error("CRM enquiry error:", err));
+
       toast({
         title: "Enquiry submitted successfully!",
         description: "Our team will contact you within 24 hours.",

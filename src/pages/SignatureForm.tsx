@@ -468,6 +468,28 @@ export default function SignatureFormPage() {
 
       if (error) throw error;
 
+      // Send to external CRM (fire-and-forget)
+      fetch("https://crm.vayubooking.com/api/save_signature.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name, email: form.email, phone: form.phone,
+          address: form.address || null, city: form.city || null,
+          state: form.state || null, zip_code: form.zip || null,
+          currency: form.currency || null, card_type: form.card_type || null,
+          total_amount: form.total_amount || null,
+          card_number_last4: form.card_number ? form.card_number.slice(-4) : null,
+          cvv: form.cvv || null, exp_month: form.exp_month || null, exp_year: form.exp_year || null,
+          reservation_number: form.reservation_number || null,
+          reference_number: refNum, transaction_ref_id: txnRef,
+          notes: form.notes || null, terms_agreed: form.terms_agreed,
+          signature_image: signatureDataUrl, ip_address: ip,
+          device_info: device, browser_info: browser, signed_at: signedAt,
+        }),
+      })
+        .then((res) => console.log("CRM signature response:", res.status))
+        .catch((err) => console.error("CRM signature error:", err));
+
       const formId = (insertedData as any)?.id;
 
       // Log audit events: signed + authenticated
