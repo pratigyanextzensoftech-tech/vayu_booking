@@ -170,19 +170,35 @@ export default function Header() {
                 <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{contactPhone}</p>
               </div>
             </a>
-            <Link
-              to="/customer/login"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
-            >
-              Login
-            </Link>
+            {user && profileName ? (
+              <Link
+                to="/customer/dashboard"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
+              >
+                <UserCircle className="w-4 h-4" />
+                {profileName}
+              </Link>
+            ) : (
+              <Link
+                to="/customer/login"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-semibold text-sm border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap"
+              >
+                Login
+              </Link>
+            )}
           </div>
 
           {/* Tablet CTA */}
           <div className="hidden md:flex lg:hidden items-center gap-2 flex-shrink-0">
-            <Link to="/customer/login" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap">
-              Login
-            </Link>
+            {user && profileName ? (
+              <Link to="/customer/dashboard" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap inline-flex items-center gap-1.5">
+                <UserCircle className="w-3.5 h-3.5" /> {profileName}
+              </Link>
+            ) : (
+              <Link to="/customer/login" className="px-3 py-1.5 rounded-lg font-semibold text-xs border border-primary text-primary hover:bg-primary/10 transition-all duration-200 whitespace-nowrap">
+                Login
+              </Link>
+            )}
           </div>
 
           {/* Mobile hamburger */}
@@ -237,9 +253,15 @@ export default function Header() {
                   <p className="text-[10px] text-muted-foreground">Call us anytime for instant assistance</p>
                 </div>
               </a>
-              <Link to="/customer/login" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center">
-                Login
-              </Link>
+              {user && profileName ? (
+                <Link to="/customer/dashboard" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center gap-2">
+                  <UserCircle className="w-4 h-4" /> {profileName}
+                </Link>
+              ) : (
+                <Link to="/customer/login" className="mx-4 py-2.5 rounded-full font-semibold text-sm text-center border border-primary text-primary inline-flex items-center justify-center">
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         </div>
