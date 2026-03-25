@@ -55,6 +55,23 @@ import OfferListing from "./pages/OfferListing";
 import OffersPage from "./pages/Offers";
 import { AuthProvider } from "./contexts/AuthContext";
 
+// Customer pages
+import CustomerSignup from "./pages/CustomerSignup";
+import CustomerLogin from "./pages/CustomerLogin";
+import CustomerForgotPassword from "./pages/CustomerForgotPassword";
+import CustomerResetPassword from "./pages/CustomerResetPassword";
+import CustomerRoute from "./components/CustomerRoute";
+import CustomerDashboard from "./pages/customer/CustomerDashboard";
+import DashboardHome from "./pages/customer/DashboardHome";
+import MyBookings from "./pages/customer/MyBookings";
+import MyReferrals from "./pages/customer/MyReferrals";
+import CustomerProfile from "./pages/customer/CustomerProfile";
+
+// Admin new modules
+import AdminBookings from "./pages/admin/AdminBookings";
+import AdminReferrals from "./pages/admin/AdminReferrals";
+import AdminCurrencyRates from "./pages/admin/AdminCurrencyRates";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -63,7 +80,6 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner /> 
-          {/* <BrowserRouter basename="/new">  */}
          <BrowserRouter>
           <ScrollToTop />
           <BackToTop />
@@ -80,6 +96,22 @@ const App = () => (
             <Route path="/about" element={<AboutPage />} />   
             <Route path="/signature" element={<SignatureFormPage />} />
             <Route path="/signature/success" element={<SignatureSuccess />} />
+
+            {/* Customer Auth */}
+            <Route path="/customer/signup" element={<CustomerSignup />} />
+            <Route path="/customer/login" element={<CustomerLogin />} />
+            <Route path="/customer/forgot-password" element={<CustomerForgotPassword />} />
+            <Route path="/customer/reset-password" element={<CustomerResetPassword />} />
+
+            {/* Customer Dashboard */}
+            <Route path="/customer/dashboard" element={<CustomerRoute><CustomerDashboard /></CustomerRoute>}>
+              <Route index element={<DashboardHome />} />
+              <Route path="bookings" element={<MyBookings />} />
+              <Route path="referrals" element={<MyReferrals />} />
+              <Route path="profile" element={<CustomerProfile />} />
+            </Route>
+
+            {/* Admin */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminRoute><AdminLayout /></AdminRoute>}>
               <Route index element={<Dashboard />} />
@@ -107,6 +139,9 @@ const App = () => (
               <Route path="permissions" element={<Permissions />} />
               <Route path="backup" element={<DatabaseBackup />} />
               <Route path="my-profile" element={<MyProfile />} />
+              <Route path="bookings" element={<AdminBookings />} />
+              <Route path="referrals" element={<AdminReferrals />} />
+              <Route path="currency-rates" element={<AdminCurrencyRates />} />
             </Route>
             <Route path="/verify/:ref" element={<VerifySignature />} />
             <Route path="/blog" element={<BlogPage />} />
