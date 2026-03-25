@@ -111,12 +111,58 @@ Deno.serve(async (req) => {
       sqlParts.push(`-- Tables: ${selectedTables.join(", ")}\n`);
       if (isMySQL) {
         sqlParts.push("SET FOREIGN_KEY_CHECKS = 0;");
-        sqlParts.push("SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n");
+        sqlParts.push("SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';");
+        sqlParts.push("SET NAMES utf8mb4;\n");
       }
       for (const [table, rows] of Object.entries(tableData)) {
-        if (rows.length === 0) continue;
         const tblName = isMySQL ? `\`${table}\`` : `public.${table}`;
+        sqlParts.push(`-- --------------------------------------------------------`);
         sqlParts.push(`-- Table: ${table}`);
+        sqlParts.push(`-- --------------------------------------------------------\n`);
+
+        // Generate CREATE TABLE for MySQL
+        if (isMySQL && rows.length > 0) {
+          sqlParts.push(`DROP TABLE IF EXISTS ${tblName};`);
+          sqlParts.push(`CREATE TABLE ${tblName} (`);
+          const sampleRow = rows[0];
+          const colDefs: string[] = [];
+          for (const col of Object.keys(sampleRow)) {
+            const val = sampleRow[col];
+            let mysqlType = "TEXT";
+            if (col === "id") {
+              mysqlType = typeof val === "number" ? "BIGINT AUTO_INCREMENT" : "VARCHAR(36)";
+            } else if (typeof val === "boolean") {
+              mysqlType = "TINYINT(1) DEFAULT 0";
+            } else if (typeof val === "number") {
+              mysqlType = Number.isInteger(val) ? "INT" : "DECIMAL(15,2)";
+            } else if (typeof val === "object" && val !== null) {
+              mysqlType = "JSON";
+            } else if (typeof val === "string") {
+              if (col.endsWith("_at") || col === "signed_at" || col.includes("date")) {
+                mysqlType = "DATETIME";
+              } else if (col.includes("description") || col.includes("content") || col.includes("image") || col.includes("signature")) {
+                mysqlType = "LONGTEXT";
+              } else {
+                mysqlType = val && val.length > 255 ? "TEXT" : "VARCHAR(255)";
+              }
+            }
+            const nullable = val === null ? " DEFAULT NULL" : " NOT NULL";
+            colDefs.push(`  \`${col}\` ${mysqlType}${nullable}`);
+          }
+          // Add primary key
+          if (Object.keys(sampleRow).includes("id")) {
+            colDefs.push(`  PRIMARY KEY (\`id\`)`);
+          }
+          sqlParts.push(colDefs.join(",\n"));
+          sqlParts.push(`) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n`);
+        }
+
+        if (rows.length === 0) {
+          sqlParts.push(`-- (empty table)\n`);
+          continue;
+        }
+
+        // Generate INSERT statements
         sqlParts.push(`DELETE FROM ${tblName};`);
         for (const row of rows) {
           const cols = Object.keys(row);
