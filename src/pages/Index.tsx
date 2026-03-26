@@ -447,6 +447,68 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ═══════════════ WHY TRUST US ═══════════════ */}
+      <section className="section-pad bg-background">
+        <div className="container-site">
+          <div className="text-center mb-12">
+            <div className="badge-teal mx-auto mb-3 w-fit">
+              <Shield className="w-3.5 h-3.5" />
+              Why Trust Us
+            </div>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
+              Your Journey, Our Commitment
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              We're committed to making your travel experience seamless, secure, and affordable.
+            </p>
+          </div>
+
+          {isMobile ? (
+            <Swiper {...mobileSliderProps} slidesPerView={1.15}>
+              {[
+                { icon: Award, title: "IATA Accredited Ticketing", desc: <>Book with confidence through our certified partner <span className="font-semibold text-cta">Sky Fly World</span>.</> },
+                { icon: Users, title: "Real Human Travel Experts", desc: "Get personalized assistance from experienced travel professionals." },
+                { icon: Shield, title: "Secure Payments", desc: "Your transactions are protected with industry-standard security." },
+                { icon: Headphones, title: "24/7 Support", desc: "We're available anytime to assist you with your travel needs." },
+                { icon: CreditCard, title: "Transparent Pricing", desc: "No hidden charges – what you see is what you pay." },
+                { icon: Globe, title: "Trusted Partner for USA–India Routes", desc: "Specializing in reliable and affordable USA–India travel solutions." },
+                { icon: Sparkles, title: "Powered by Sky Fly World (Since 2022)", desc: <>Backed by <span className="font-semibold text-cta">Sky Fly World</span>, a trusted travel brand with proven expertise.</> },
+              ].map(({ icon: Icon, title, desc }) => (
+                <SwiperSlide key={title}>
+                  <div className="bg-card rounded-2xl p-6 border border-border text-center h-full">
+                    <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
+                      <Icon className="w-6 h-6 text-primary-foreground" />
+                    </div>
+                    <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
+                    <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          ) : (
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                { icon: Award, title: "IATA Accredited Ticketing", desc: <>Book with confidence through our certified partner <span className="font-semibold text-cta">Sky Fly World</span>.</> },
+                { icon: Users, title: "Real Human Travel Experts", desc: "Get personalized assistance from experienced travel professionals." },
+                { icon: Shield, title: "Secure Payments", desc: "Your transactions are protected with industry-standard security." },
+                { icon: Headphones, title: "24/7 Support", desc: "We're available anytime to assist you with your travel needs." },
+                { icon: CreditCard, title: "Transparent Pricing", desc: "No hidden charges – what you see is what you pay." },
+                { icon: Globe, title: "Trusted Partner for USA–India Routes", desc: "Specializing in reliable and affordable USA–India travel solutions." },
+                { icon: Sparkles, title: "Powered by Sky Fly World (Since 2022)", desc: <>Backed by <span className="font-semibold text-cta">Sky Fly World</span>, a trusted travel brand with proven expertise.</> },
+              ].map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="bg-card rounded-2xl p-6 border border-border card-lift text-center animate-fade-in">
+                  <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
+                    <Icon className="w-6 h-6 text-primary-foreground" />
+                  </div>
+                  <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* ═══════════════ CTA BANNER ═══════════════ */}
       <section className="py-16 bg-brand-gradient relative overflow-hidden">
         <div className="absolute inset-0 opacity-10">
