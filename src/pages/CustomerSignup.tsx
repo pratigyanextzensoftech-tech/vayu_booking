@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, Mail, Lock, User, Gift } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Phone, Gift } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import PhoneInput from "@/components/PhoneInput";
 import { toast } from "sonner";
