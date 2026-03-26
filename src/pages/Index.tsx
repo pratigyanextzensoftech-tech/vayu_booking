@@ -463,49 +463,40 @@ export default function Home() {
             </p>
           </div>
 
-          {isMobile ? (
-            <Swiper {...mobileSliderProps} slidesPerView={1.15}>
-              {[
-                { icon: Award, title: "IATA Accredited Ticketing", desc: <>Book with confidence through our certified partner <span className="font-semibold text-cta">Sky Fly World</span>.</> },
-                { icon: Users, title: "Real Human Travel Experts", desc: "Get personalized assistance from experienced travel professionals." },
-                { icon: Shield, title: "Secure Payments", desc: "Your transactions are protected with industry-standard security." },
-                { icon: Headphones, title: "24/7 Support", desc: "We're available anytime to assist you with your travel needs." },
-                { icon: CreditCard, title: "Transparent Pricing", desc: "No hidden charges – what you see is what you pay." },
-                { icon: Globe, title: "Trusted Partner for USA–India Routes", desc: "Specializing in reliable and affordable USA–India travel solutions." },
-                { icon: Sparkles, title: "Powered by Sky Fly World (Since 2022)", desc: <>Backed by <span className="font-semibold text-cta">Sky Fly World</span>, a trusted travel brand with proven expertise.</> },
-              ].map(({ icon: Icon, title, desc }) => (
-                <SwiperSlide key={title}>
-                  <div className="bg-card rounded-2xl p-6 border border-border text-center h-full">
-                    <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
-                      <Icon className="w-6 h-6 text-primary-foreground" />
-                    </div>
-                    <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
-                    <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+          <Swiper
+            modules={[Pagination, Autoplay]}
+            pagination={{ clickable: true }}
+            autoplay={{ delay: 3000, disableOnInteraction: false }}
+            spaceBetween={12}
+            slidesPerView={1.3}
+            breakpoints={{
+              480: { slidesPerView: 2.2 },
+              768: { slidesPerView: 3.2 },
+              1024: { slidesPerView: 4.2 },
+              1280: { slidesPerView: 5 },
+            }}
+            className="pb-10"
+          >
+            {[
+              { icon: Award, title: "IATA Accredited Ticketing", desc: <>Book with confidence through our certified partner <span className="font-semibold text-cta">Sky Fly World</span>.</> },
+              { icon: Users, title: "Real Human Travel Experts", desc: "Get personalized assistance from experienced travel professionals." },
+              { icon: Shield, title: "Secure Payments", desc: "Your transactions are protected with industry-standard security." },
+              { icon: Headphones, title: "24/7 Support", desc: "We're available anytime to assist you with your travel needs." },
+              { icon: CreditCard, title: "Transparent Pricing", desc: "No hidden charges – what you see is what you pay." },
+              { icon: Globe, title: "Trusted Partner for USA–India", desc: "Reliable and affordable USA–India travel solutions." },
+              { icon: Sparkles, title: "Sky Fly World (Since 2022)", desc: <>Backed by <span className="font-semibold text-cta">Sky Fly World</span>, a trusted travel brand.</> },
+            ].map(({ icon: Icon, title, desc }) => (
+              <SwiperSlide key={title}>
+                <div className="bg-card rounded-xl p-4 border border-border card-lift text-center h-full">
+                  <div className="w-10 h-10 rounded-xl bg-brand-gradient flex items-center justify-center mx-auto mb-3">
+                    <Icon className="w-5 h-5 text-primary-foreground" />
                   </div>
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          ) : (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                { icon: Award, title: "IATA Accredited Ticketing", desc: <>Book with confidence through our certified partner <span className="font-semibold text-cta">Sky Fly World</span>.</> },
-                { icon: Users, title: "Real Human Travel Experts", desc: "Get personalized assistance from experienced travel professionals." },
-                { icon: Shield, title: "Secure Payments", desc: "Your transactions are protected with industry-standard security." },
-                { icon: Headphones, title: "24/7 Support", desc: "We're available anytime to assist you with your travel needs." },
-                { icon: CreditCard, title: "Transparent Pricing", desc: "No hidden charges – what you see is what you pay." },
-                { icon: Globe, title: "Trusted Partner for USA–India Routes", desc: "Specializing in reliable and affordable USA–India travel solutions." },
-                { icon: Sparkles, title: "Powered by Sky Fly World (Since 2022)", desc: <>Backed by <span className="font-semibold text-cta">Sky Fly World</span>, a trusted travel brand with proven expertise.</> },
-              ].map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="bg-card rounded-2xl p-6 border border-border card-lift text-center animate-fade-in">
-                  <div className="w-14 h-14 rounded-2xl bg-brand-gradient flex items-center justify-center mx-auto mb-4">
-                    <Icon className="w-6 h-6 text-primary-foreground" />
-                  </div>
-                  <h3 className="font-display font-bold text-foreground text-base mb-2">{title}</h3>
-                  <p className="text-muted-foreground text-sm leading-relaxed">{desc}</p>
+                  <h3 className="font-display font-bold text-foreground text-sm mb-1.5 leading-tight">{title}</h3>
+                  <p className="text-muted-foreground text-xs leading-relaxed">{desc}</p>
                 </div>
-              ))}
-            </div>
-          )}
+              </SwiperSlide>
+            ))}
+          </Swiper>
         </div>
       </section>
 
