@@ -243,15 +243,9 @@ export default function Footer() {
 
       {/* Copyright Bar */}
       <div className="border-t border-white/10">
-        <div className="container-site py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="container-site py-4 text-center">
           <p className="text-xs text-white/45">
-            {settings.footer_copyright || `© ${new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved.`}
-          </p>
-          <p className="text-xs text-white/45">
-            Developed and Designed By{" "}
-            <a href="https://nextzensoftech.com/" target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white transition-colors underline underline-offset-2">
-              Nextzen Softech
-            </a>
+            {settings.footer_copyright || `© ${new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved. Operated by Sky Fly World | IATA Accredited Agency`}
           </p>
         </div>
       </div>
