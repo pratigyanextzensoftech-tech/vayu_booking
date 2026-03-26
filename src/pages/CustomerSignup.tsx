@@ -111,10 +111,7 @@ export default function CustomerSignup() {
 
               <div>
                 <label className="text-sm font-semibold text-foreground/80 mb-1.5 block">Mobile Number</label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <input type="tel" value={form.mobile} onChange={e => update("mobile", e.target.value)} placeholder="+91 98765 43210" className="form-input pl-10" />
-                </div>
+                <PhoneInput value={form.mobile} onChange={(val) => update("mobile", val)} />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
