@@ -245,7 +245,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="container-site py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-white/45">
-            © {new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved.
+            {settings.footer_copyright || `© ${new Date().getFullYear()} Vayubooking Pvt. Ltd. All rights reserved.`}
           </p>
           <p className="text-xs text-white/45">
             Developed and Designed By{" "}
