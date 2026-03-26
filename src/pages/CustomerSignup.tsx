@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Eye, EyeOff, Mail, Lock, User, Gift } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Phone, Gift } from "lucide-react";
 import logoImg from "@/assets/logo.png";
 import PhoneInput from "@/components/PhoneInput";
 import { toast } from "sonner";
@@ -111,7 +111,10 @@ export default function CustomerSignup() {
 
               <div>
                 <label className="text-sm font-semibold text-foreground/80 mb-1.5 block">Mobile Number</label>
-                <PhoneInput value={form.mobile} onChange={(val) => update("mobile", val)} />
+                <div className="relative signup-phone-wrapper">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground z-10" />
+                  <PhoneInput value={form.mobile} onChange={(val) => update("mobile", val)} />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
