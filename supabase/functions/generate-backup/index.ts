@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
       "offers", "offer_categories", "testimonials", "enquiries",
       "menus", "menu_items", "site_settings", "role_permissions",
       "signature_forms", "signature_audit_logs", "profiles", "user_roles",
+      "airports", "bookings", "currency_rates", "referral_transactions", "referral_settings",
     ];
 
     const selectedTables = tables.length > 0 ? tables.filter((t: string) => allTables.includes(t)) : allTables;
