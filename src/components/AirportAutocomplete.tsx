@@ -46,7 +46,7 @@ export default function AirportAutocomplete({
 
   const handleSelect = useCallback(
     (airport: Airport) => {
-      const display = `${airport.iata_code} — ${airport.airport_name}, ${airport.country_name}`;
+      const display = `${airport.city_name} (${airport.iata_code})`;
       setQuery(display);
       setIsSelected(true);
       onChange(display, airport);
@@ -154,13 +154,19 @@ export default function AirportAutocomplete({
                 i === activeIdx ? "bg-primary/10" : "hover:bg-muted"
               }`}
             >
-              <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <MapPin className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-foreground truncate block">
-                  <span className="font-bold text-primary">{airport.iata_code}</span>
-                  {" — "}
-                  {highlightMatch(airport.airport_name)}, {airport.country_name}
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-foreground truncate">
+                    {highlightMatch(airport.city_name)}, {airport.country_name}
+                  </span>
+                  <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded flex-shrink-0">
+                    {airport.iata_code}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground truncate">
+                  {highlightMatch(airport.airport_name)}
+                </p>
               </div>
             </li>
           ))}
