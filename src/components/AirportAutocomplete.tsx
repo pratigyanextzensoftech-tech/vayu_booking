@@ -46,7 +46,7 @@ export default function AirportAutocomplete({
 
   const handleSelect = useCallback(
     (airport: Airport) => {
-      const display = `${airport.city_name} (${airport.iata_code})`;
+      const display = `${airport.iata_code} — ${airport.airport_name}, ${airport.country_name}`;
       setQuery(display);
       setIsSelected(true);
       onChange(display, airport);
