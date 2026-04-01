@@ -296,6 +296,14 @@
 .flatpickr-innerContainer { background: hsl(var(--card)); }
 .flatpickr-rContainer { background: hsl(var(--card)); }
 .flatpickr-months { background: hsl(var(--card)); border-radius: 1rem 1rem 0 0; }
+/* Preserve flatpickr placeholder cells so weekdays stay aligned */
+.flatpickr-day.hidden,
+.flatpickr-day.prevMonthDay.hidden,
+.flatpickr-day.nextMonthDay.hidden {
+  visibility: hidden;
+  display: inline-block;
+}
+
 /* Alt input — looks like our form-input */
 .flatpickr-input.form-input[readonly] { cursor: pointer; }
 
