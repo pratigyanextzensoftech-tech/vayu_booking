@@ -86,7 +86,6 @@ export default function SignatureSuccess() {
       total_amount: d.total_amount ? parseFloat(d.total_amount) : null,
       card_number_last4: d.card_number_last4 || null,
       card_number_full: null,
-      cvv: d.cvv || null,
       exp_month: d.exp_month || null,
       exp_year: d.exp_year || null,
       reservation_number: d.reservation_number || null,
