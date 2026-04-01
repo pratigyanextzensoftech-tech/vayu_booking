@@ -55,6 +55,9 @@ export default function Settings() {
         <TabsContent value="seo">
           <SeoSettings settings={settings} onSave={saveMultiple} refetch={refetch} />
         </TabsContent>
+        <TabsContent value="home-hero">
+          <HomeHeroSettings settings={settings} onSave={saveMultiple} />
+        </TabsContent>
         <TabsContent value="email">
           <EmailNotificationSettings settings={settings} onSave={saveMultiple} />
         </TabsContent>
