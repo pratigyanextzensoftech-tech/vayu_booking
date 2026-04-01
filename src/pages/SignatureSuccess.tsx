@@ -16,7 +16,6 @@ interface Submission {
   card_type: string;
   total_amount: string;
   card_number_last4: string;
-  cvv: string;
   exp_month: string;
   exp_year: string;
   reservation_number: string;

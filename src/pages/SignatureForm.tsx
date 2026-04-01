@@ -559,7 +559,7 @@ export default function SignatureFormPage() {
         address: form.address, city: form.city, state: form.state, zip_code: form.zip,
         currency: form.currency, card_type: form.card_type, total_amount: form.total_amount,
         card_number_last4: form.card_number ? form.card_number.slice(-4) : "",
-        cvv: form.cvv || "", exp_month: form.exp_month, exp_year: form.exp_year,
+        exp_month: form.exp_month, exp_year: form.exp_year,
         reservation_number: form.reservation_number, reference_number: refNum, transaction_ref_id: txnRef,
         signature_image: signatureDataUrl, ip_address: ip, device_info: device, browser_info: browser,
         checksum, signed_at: signedAt,
