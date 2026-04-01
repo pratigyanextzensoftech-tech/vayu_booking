@@ -9,6 +9,7 @@ import HeaderFooterSettings from "@/components/admin/settings/HeaderFooterSettin
 import SeoSettings from "@/components/admin/settings/SeoSettings";
 import SecuritySettings from "@/components/admin/settings/SecuritySettings";
 import EmailNotificationSettings from "@/components/admin/settings/EmailNotificationSettings";
+import HomeHeroSettings from "@/components/admin/settings/HomeHeroSettings";
 
 export default function Settings() {
   const { settings, loading, saveMultiple, refetch } = useSettings();
