@@ -259,6 +259,10 @@
 .flatpickr-calendar.open { z-index: 9999; }
 .flatpickr-day {
   @apply rounded-xl text-foreground;
+  border: 1px solid transparent;
+  line-height: 39px;
+  max-width: 39px;
+  height: 39px;
 }
 .flatpickr-day.selected,
 .flatpickr-day.selected:hover {
