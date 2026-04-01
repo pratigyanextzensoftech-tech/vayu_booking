@@ -652,8 +652,19 @@ function FlightCard({ flight, searchData, index, phone, isFallback = false }: { 
         <div className="flex flex-col md:flex-row md:items-center gap-4">
           {/* Airline info */}
           <div className="flex items-center gap-3 md:w-[160px] flex-shrink-0">
+            <img
+              src={`https://pics.avs.io/60/60/${flight.airline_code}.png`}
+              alt={flight.airline}
+              className="w-10 h-10 rounded-xl flex-shrink-0 object-contain bg-muted"
+              onError={(e) => {
+                const target = e.currentTarget;
+                target.style.display = 'none';
+                const fallback = target.nextElementSibling as HTMLElement;
+                if (fallback) fallback.style.display = 'flex';
+              }}
+            />
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-xs flex-shrink-0"
+              className="w-10 h-10 rounded-xl items-center justify-center text-white font-bold text-xs flex-shrink-0 hidden"
               style={{ backgroundColor: color }}
             >
               {flight.airline_code}
