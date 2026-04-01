@@ -31,6 +31,7 @@ import "swiper/css";
 // @ts-ignore
 import "swiper/css/pagination";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useSettings } from "@/hooks/useSettings";
 
 // Lazy-load destination images (below fold)
 const destImages = {
