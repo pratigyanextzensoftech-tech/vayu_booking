@@ -175,12 +175,12 @@ export default function Home() {
               <span className="text-white text-sm font-semibold">Trusted by 50,000+ Travelers</span>
             </div>
             <h1 className="font-display text-4xl md:text-5xl lg:text-[56px] font-extrabold text-white leading-[1.1] mb-5 drop-shadow-lg">
-              Book Flights to USA & Canada
+              {settings.hero_line1 || "Book Flights to USA & Canada"}
               <br />
-              <span className="text-cta">at Unbeatable Prices</span>
+              <span className="text-cta">{settings.hero_line2 || "at Unbeatable Prices"}</span>
             </h1>
             <p className="text-white/85 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
-              Compare live fares from global airlines & book instantly. Best deals on international flights guaranteed.
+              {settings.hero_line3 || "Compare live fares from global airlines & book instantly. Best deals on international flights guaranteed."}
             </p>
           </div>
 
