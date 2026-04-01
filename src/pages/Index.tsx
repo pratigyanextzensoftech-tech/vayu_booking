@@ -148,6 +148,7 @@ const trustStats = [
 
 export default function Home() {
   const isMobile = useIsMobile();
+  const { settings } = useSettings();
 
   const mobileSliderProps = {
     modules: [Pagination, Autoplay],
