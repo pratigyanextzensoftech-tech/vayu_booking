@@ -494,7 +494,7 @@ export default function SignatureFormPage() {
         .then((res) => console.log("CRM signature response:", res.status))
         .catch((err) => console.error("CRM signature error:", err));
 
-      const formId = (insertedData as any)?.id;
+      const formId = undefined;
 
       // Log audit events: signed + authenticated
       const signedDesc = buildAuditDescription("signed the document", form.name, form.email, browser, device, ip);
