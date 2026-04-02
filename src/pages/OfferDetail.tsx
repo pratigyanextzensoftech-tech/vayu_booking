@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tag, ExternalLink, Copy, Check, Flame } from "lucide-react";
 import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
-import FlightSearchBanner from "@/components/FlightSearchBanner";
+
 
 type Offer = {
   id: string;
