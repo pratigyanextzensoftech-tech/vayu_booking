@@ -43,7 +43,7 @@ export default function HeroBanner({ title, subtitle, image, breadcrumbs, badge,
       <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--hero-overlay)/0.92)] via-[hsl(var(--hero-overlay)/0.6)] to-[hsl(var(--hero-overlay)/0.3)]" />
 
       {/* Content */}
-      <div className="relative container-site w-full pb-10 pt-32 md:pt-40 md:pb-14 text-center">
+      <div className={`relative container-site w-full ${showFlightForm ? 'pt-28 md:pt-36 pb-8 md:pb-10' : 'pb-10 pt-32 md:pt-40 md:pb-14'} text-center`}>
         {badge && <div className="mb-4 animate-fade-in">{badge}</div>}
 
         <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-extrabold text-white leading-tight mb-3 animate-fade-in-up max-w-4xl mx-auto">
@@ -86,6 +86,24 @@ export default function HeroBanner({ title, subtitle, image, breadcrumbs, badge,
             </BreadcrumbList>
           </Breadcrumb>
         </div>
+
+        {/* Flight Search Form inside hero */}
+        {showFlightForm && (
+          <div
+            className="rounded-[20px] max-w-[1100px] mx-auto mt-8 animate-fade-in-up delay-200 relative z-30 overflow-visible"
+            style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
+          >
+            <Suspense
+              fallback={
+                <div className="h-48 bg-card/90 backdrop-blur-sm rounded-[20px] animate-pulse flex items-center justify-center text-muted-foreground text-sm">
+                  Loading search form…
+                </div>
+              }
+            >
+              <FlightSearchForm />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* Wave separator */}
