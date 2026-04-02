@@ -25,6 +25,7 @@ type Offer = {
   status: string;
   created_at: string;
   category_id: string | null;
+  show_flight_form: boolean;
 };
 
 type RecentOffer = {
