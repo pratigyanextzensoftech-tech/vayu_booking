@@ -75,6 +75,7 @@ export default function Pages() {
       setTitle(page.title); setSlug(page.slug); setStatus(page.status);
       setImage(page.image ?? ""); setOgImage(page.og_image ?? "");
       setModule(page.module ?? "all");
+      setShowFlightForm((page as any).show_flight_form ?? true);
       setMetaTitle(page.meta_title ?? ""); setMetaKeyword(page.meta_keyword ?? "");
       setMetaDesc(page.meta_description ?? "");
       setDescription(typeof page.content === "string" ? page.content : "");
