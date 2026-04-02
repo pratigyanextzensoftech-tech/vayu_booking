@@ -47,7 +47,8 @@ export default function AddPage() {
       image: image || null, og_image: ogImage || null, module,
       meta_title: metaTitle || null, meta_keyword: metaKeyword || null,
       meta_description: metaDesc || null, content: description, author_id: user?.id,
-    });
+      show_flight_form: showFlightForm,
+    } as any);
     setSaving(false);
     navigate("/admin/pages");
   };
