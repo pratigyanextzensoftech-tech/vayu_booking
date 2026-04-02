@@ -171,6 +171,8 @@ export default function BlogDetail() {
         }
       />
 
+      <FlightSearchBanner show={blog.show_flight_form} />
+
       {/* Content + Sidebar */}
       <section className="py-12 md:py-16 bg-background">
         <div className="container-site grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -306,7 +308,6 @@ export default function BlogDetail() {
         </section>
       )}
 
-      <FlightSearchBanner show={blog.show_flight_form} />
     </Layout>
   );
 }

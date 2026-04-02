@@ -122,6 +122,8 @@ export default function DynamicPage() {
         breadcrumbs={[{ label: page.title }]}
       />
 
+      <FlightSearchBanner show={page.show_flight_form} />
+
       <section className="py-12 md:py-16 bg-background">
         <div className="container-site">
           <article className="bg-card rounded-2xl border border-border/60 shadow-sm overflow-hidden">
@@ -153,7 +155,6 @@ export default function DynamicPage() {
         </div>
       </section>
 
-      <FlightSearchBanner show={page.show_flight_form} />
     </Layout>
   );
 }
