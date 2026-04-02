@@ -137,7 +137,7 @@ export default function AirportAutocomplete({
       {open && (filtered.length > 0 || loading) && (
         <ul
           ref={listRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg z-50 max-h-[300px] overflow-y-auto py-1"
+          className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg z-[9999] max-h-[300px] overflow-y-auto py-1"
         >
           {loading && filtered.length === 0 && (
             <li className="flex items-center justify-center gap-2 px-4 py-3 text-sm text-muted-foreground">
