@@ -90,12 +90,12 @@ export default function HeroBanner({ title, subtitle, image, breadcrumbs, badge,
         {/* Flight Search Form inside hero */}
         {showFlightForm && (
           <div
-            className="rounded-[20px] max-w-[1100px] mx-auto mt-8 animate-fade-in-up delay-200 relative z-30 overflow-visible"
+            className="max-w-[1100px] mx-auto mt-8 animate-fade-in-up delay-200 relative z-30 overflow-visible"
             style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
           >
             <Suspense
               fallback={
-                <div className="h-48 bg-card/90 backdrop-blur-sm rounded-[20px] animate-pulse flex items-center justify-center text-muted-foreground text-sm">
+                <div className="h-48 bg-card/90 backdrop-blur-sm animate-pulse flex items-center justify-center text-muted-foreground text-sm">
                   Loading search form…
                 </div>
               }
