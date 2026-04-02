@@ -46,6 +46,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
       setShortDesc(offerToEdit.short_description ?? "");
       setLongDesc(offerToEdit.long_description ?? "");
       setStatus(offerToEdit.status);
+      setShowFlightForm((offerToEdit as any).show_flight_form ?? true);
     }
   }, [offerToEdit]);
 
