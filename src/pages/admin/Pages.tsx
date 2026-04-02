@@ -83,6 +83,7 @@ export default function Pages() {
       setEditing({} as Page); setIsNew(true);
       setTitle(""); setSlug(""); setStatus("active"); setImage(""); setOgImage("");
       setModule("all"); setMetaTitle(""); setMetaKeyword(""); setMetaDesc(""); setDescription("");
+      setShowFlightForm(true);
     }
   };
 
