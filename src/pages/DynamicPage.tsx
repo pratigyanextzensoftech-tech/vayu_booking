@@ -54,6 +54,7 @@ export default function DynamicPage() {
           content: extractContent(pageData.content),
           image: pageData.image ?? null,
           contentType: "page",
+          show_flight_form: (pageData as any).show_flight_form ?? true,
         });
         setLoading(false);
         return;
