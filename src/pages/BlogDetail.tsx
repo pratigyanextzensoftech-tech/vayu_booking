@@ -305,6 +305,8 @@ export default function BlogDetail() {
           </div>
         </section>
       )}
+
+      <FlightSearchBanner show={blog.show_flight_form} />
     </Layout>
   );
 }
