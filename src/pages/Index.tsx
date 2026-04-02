@@ -187,7 +187,7 @@ export default function Home() {
 
           {/* Premium floating search card */}
           <div
-            className="rounded-[20px]   max-w-[1100px] mx-auto animate-fade-in-up delay-200 relative z-30 overflow-visible"
+            className="max-w-[1100px] mx-auto animate-fade-in-up delay-200 relative z-30 overflow-visible"
             style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.15)" }}
           >
             <FlightSearchForm />
