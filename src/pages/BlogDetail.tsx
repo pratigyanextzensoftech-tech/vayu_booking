@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, User, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
+import FlightSearchBanner from "@/components/FlightSearchBanner";
 
 type Blog = {
   id: string;
