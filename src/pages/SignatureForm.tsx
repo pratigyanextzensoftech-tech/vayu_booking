@@ -450,7 +450,7 @@ export default function SignatureFormPage() {
       const checksumData = `${form.name}|${form.email}|${form.card_number.slice(-4)}|${form.total_amount}|${refNum}|${signedAt}`;
       const checksum = await generateChecksum(checksumData);
 
-      const { data: insertedData, error } = await supabase.from("signature_forms" as any).insert({
+      const { error } = await supabase.from("signature_forms" as any).insert({
         name: form.name, email: form.email, phone: form.phone,
         address: form.address || null, city: form.city || null,
         state: form.state || null, zip_code: form.zip || null,
@@ -464,7 +464,7 @@ export default function SignatureFormPage() {
         notes: form.notes || null, terms_agreed: form.terms_agreed,
         signature_image: signatureDataUrl, ip_address: ip,
         device_info: device, browser_info: browser, checksum, signed_at: signedAt, status: "new",
-      }).select("id").single();
+      });
 
       if (error) {
         console.error("Signature form insert error:", error.message, error.details, error.hint, error.code);
@@ -494,7 +494,7 @@ export default function SignatureFormPage() {
         .then((res) => console.log("CRM signature response:", res.status))
         .catch((err) => console.error("CRM signature error:", err));
 
-      const formId = (insertedData as any)?.id;
+      const formId = undefined;
 
       // Log audit events: signed + authenticated
       const signedDesc = buildAuditDescription("signed the document", form.name, form.email, browser, device, ip);
