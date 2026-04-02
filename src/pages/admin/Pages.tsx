@@ -45,6 +45,7 @@ export default function Pages() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingOg, setUploadingOg] = useState(false);
+  const [showFlightForm, setShowFlightForm] = useState(true);
 
   const editorConfig = useMemo(() => ({ readonly: false, height: 400, toolbarAdaptive: false }), []);
 
@@ -74,6 +75,7 @@ export default function Pages() {
       setTitle(page.title); setSlug(page.slug); setStatus(page.status);
       setImage(page.image ?? ""); setOgImage(page.og_image ?? "");
       setModule(page.module ?? "all");
+      setShowFlightForm((page as any).show_flight_form ?? true);
       setMetaTitle(page.meta_title ?? ""); setMetaKeyword(page.meta_keyword ?? "");
       setMetaDesc(page.meta_description ?? "");
       setDescription(typeof page.content === "string" ? page.content : "");
@@ -81,6 +83,7 @@ export default function Pages() {
       setEditing({} as Page); setIsNew(true);
       setTitle(""); setSlug(""); setStatus("active"); setImage(""); setOgImage("");
       setModule("all"); setMetaTitle(""); setMetaKeyword(""); setMetaDesc(""); setDescription("");
+      setShowFlightForm(true);
     }
   };
 
@@ -90,10 +93,11 @@ export default function Pages() {
     if (!title.trim()) { Swal.fire({ icon: "warning", title: "Title required" }); return; }
     const finalSlug = slug.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     setSaving(true);
-    const payload = {
+    const payload: any = {
       title: title.trim(), slug: finalSlug, status, image: image || null, og_image: ogImage || null,
       module, meta_title: metaTitle || null, meta_keyword: metaKeyword || null,
       meta_description: metaDesc || null, content: description, author_id: user?.id,
+      show_flight_form: showFlightForm,
     };
     if (isNew) await supabase.from("pages").insert(payload);
     else if (editing?.id) await supabase.from("pages").update(payload).eq("id", editing.id);
@@ -148,6 +152,7 @@ export default function Pages() {
               <FileUploadField label="OG Image" value={ogImage} onChange={setOgImage} uploading={uploadingOg} setUploading={setUploadingOg} />
               <div><label className="text-xs font-medium text-foreground mb-1 block">Status</label><select value={status} onChange={e => setStatus(e.target.value)} className="form-input text-sm"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
               <div><label className="text-xs font-medium text-foreground mb-1 block">Module</label><select value={module} onChange={e => setModule(e.target.value)} className="form-input text-sm"><option value="all">All</option><option value="flights">Flights</option><option value="holidays">Holidays</option><option value="hotels">Hotels</option><option value="visa">Visa</option></select></div>
+              <div><label className="text-xs font-medium text-foreground mb-1 block">Show Flight Search Form</label><select value={showFlightForm ? "yes" : "no"} onChange={e => setShowFlightForm(e.target.value === "yes")} className="form-input text-sm"><option value="yes">Yes</option><option value="no">No</option></select></div>
             </div>
             <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">SEO</p>

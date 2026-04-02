@@ -25,6 +25,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
   const [status, setStatus] = useState("active");
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [showFlightForm, setShowFlightForm] = useState(true);
   const isNew = !offerToEdit?.id;
   const editorConfig = useMemo(() => ({ readonly: false, height: 300, toolbarAdaptive: false }), []);
 
@@ -45,6 +46,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
       setShortDesc(offerToEdit.short_description ?? "");
       setLongDesc(offerToEdit.long_description ?? "");
       setStatus(offerToEdit.status);
+      setShowFlightForm((offerToEdit as any).show_flight_form ?? true);
     }
   }, [offerToEdit]);
 
@@ -74,6 +76,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
       short_description: shortDesc.trim() || null,
       long_description: longDesc || null,
       status,
+      show_flight_form: showFlightForm,
     };
 
     if (isNew) {
@@ -129,6 +132,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Additional</p>
             <div><label className="text-xs font-medium text-foreground mb-1 block">Coupon Code</label><input type="text" placeholder="Enter Coupon Code" value={couponCode} onChange={e => setCouponCode(e.target.value)} className="form-input text-sm" /></div>
             <div><label className="text-xs font-medium text-foreground mb-1 block">Status</label><select value={status} onChange={e => setStatus(e.target.value)} className="form-input text-sm"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+            <div><label className="text-xs font-medium text-foreground mb-1 block">Show Flight Search Form</label><select value={showFlightForm ? "yes" : "no"} onChange={e => setShowFlightForm(e.target.value === "yes")} className="form-input text-sm"><option value="yes">Yes</option><option value="no">No</option></select></div>
           </div>
         </div>
       </div>

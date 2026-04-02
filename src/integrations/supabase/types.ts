@@ -159,6 +159,7 @@ export type Database = {
           module: string
           og_image: string | null
           short_description: string | null
+          show_flight_form: boolean
           slug: string
           status: string
           sub_category_id: string | null
@@ -182,6 +183,7 @@ export type Database = {
           module?: string
           og_image?: string | null
           short_description?: string | null
+          show_flight_form?: boolean
           slug: string
           status?: string
           sub_category_id?: string | null
@@ -205,6 +207,7 @@ export type Database = {
           module?: string
           og_image?: string | null
           short_description?: string | null
+          show_flight_form?: boolean
           slug?: string
           status?: string
           sub_category_id?: string | null
@@ -525,6 +528,7 @@ export type Database = {
           name: string
           offer_url: string | null
           short_description: string | null
+          show_flight_form: boolean
           slug: string
           status: string
           updated_at: string
@@ -539,6 +543,7 @@ export type Database = {
           name: string
           offer_url?: string | null
           short_description?: string | null
+          show_flight_form?: boolean
           slug: string
           status?: string
           updated_at?: string
@@ -553,6 +558,7 @@ export type Database = {
           name?: string
           offer_url?: string | null
           short_description?: string | null
+          show_flight_form?: boolean
           slug?: string
           status?: string
           updated_at?: string
@@ -579,6 +585,7 @@ export type Database = {
           meta_title: string | null
           module: string
           og_image: string | null
+          show_flight_form: boolean
           slug: string
           status: string
           title: string
@@ -595,6 +602,7 @@ export type Database = {
           meta_title?: string | null
           module?: string
           og_image?: string | null
+          show_flight_form?: boolean
           slug: string
           status?: string
           title: string
@@ -611,6 +619,7 @@ export type Database = {
           meta_title?: string | null
           module?: string
           og_image?: string | null
+          show_flight_form?: boolean
           slug?: string
           status?: string
           title?: string

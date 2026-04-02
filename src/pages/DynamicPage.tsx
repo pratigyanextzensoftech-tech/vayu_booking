@@ -6,6 +6,7 @@ import NotFound from "./NotFound";
 import HeroBanner from "@/components/HeroBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { sanitizeHtml, extractContent } from "@/lib/htmlUtils";
+import FlightSearchBanner from "@/components/FlightSearchBanner";
 
 type ContentType = "page" | "blog" | "offer";
 
@@ -19,6 +20,7 @@ type PageData = {
   content: string;
   image: string | null;
   contentType: ContentType;
+  show_flight_form: boolean;
 };
 
 export default function DynamicPage() {
@@ -52,6 +54,7 @@ export default function DynamicPage() {
           content: extractContent(pageData.content),
           image: pageData.image ?? null,
           contentType: "page",
+          show_flight_form: (pageData as any).show_flight_form ?? true,
         });
         setLoading(false);
         return;
@@ -149,6 +152,8 @@ export default function DynamicPage() {
           </article>
         </div>
       </section>
+
+      <FlightSearchBanner show={page.show_flight_form} />
     </Layout>
   );
 }

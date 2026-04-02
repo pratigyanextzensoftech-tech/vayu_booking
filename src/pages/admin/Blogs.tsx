@@ -33,6 +33,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
   const [metaTitle, setMetaTitle] = useState(""); const [metaKeyword, setMetaKeyword] = useState("");
   const [metaDesc, setMetaDesc] = useState(""); const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false); const [uploadingOg, setUploadingOg] = useState(false);
+  const [showFlightForm, setShowFlightForm] = useState(true);
   const isNew = !blogToEdit?.id;
   const editorConfig = useMemo(() => ({ readonly: false, height: 300, toolbarAdaptive: false }), []);
 
@@ -55,6 +56,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
       setIsFeatured(blogToEdit.is_featured ?? false);
       setMetaTitle(blogToEdit.meta_title ?? ""); setMetaKeyword(blogToEdit.meta_keyword ?? "");
       setMetaDesc(blogToEdit.meta_description ?? "");
+      setShowFlightForm((blogToEdit as any).show_flight_form ?? true);
     }
   }, [blogToEdit]);
 
@@ -80,6 +82,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
       added_by: addedBy || null, short_description: shortDesc || null, long_description: longDesc || null,
       sub_title: subTitle || null, is_featured: isFeatured, meta_title: metaTitle || null,
       meta_keyword: metaKeyword || null, meta_description: metaDesc || null, author_id: user?.id,
+      show_flight_form: showFlightForm,
     };
     if (isNew) await supabase.from("blogs").insert(payload);
     else await supabase.from("blogs").update(payload).eq("id", blogToEdit!.id);
@@ -129,6 +132,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Additional</p>
             <div><label className="text-xs font-medium text-foreground mb-1 block">Sub Title (Optional)</label><input type="text" placeholder="Enter Sub title" value={subTitle} onChange={e => setSubTitle(e.target.value)} className="form-input text-sm" /></div>
             <div><label className="text-xs font-medium text-foreground mb-1 block">Featured</label><select value={isFeatured ? "yes" : "no"} onChange={e => setIsFeatured(e.target.value === "yes")} className="form-input text-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
+            <div><label className="text-xs font-medium text-foreground mb-1 block">Show Flight Search Form</label><select value={showFlightForm ? "yes" : "no"} onChange={e => setShowFlightForm(e.target.value === "yes")} className="form-input text-sm"><option value="yes">Yes</option><option value="no">No</option></select></div>
           </div>
           <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">SEO</p>

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tag, ExternalLink, Copy, Check, Flame } from "lucide-react";
 import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
+import FlightSearchBanner from "@/components/FlightSearchBanner";
 
 type Offer = {
   id: string;
@@ -24,6 +25,7 @@ type Offer = {
   status: string;
   created_at: string;
   category_id: string | null;
+  show_flight_form: boolean;
 };
 
 type RecentOffer = {
@@ -64,7 +66,7 @@ export default function OfferDetail() {
         return;
       }
 
-      setOffer(data);
+      setOffer({ ...data, show_flight_form: (data as any).show_flight_form ?? true });
 
       const [recentRes, catRes, allRes] = await Promise.all([
         supabase
@@ -243,6 +245,8 @@ export default function OfferDetail() {
           />
         </div>
       </section>
+
+      <FlightSearchBanner show={offer.show_flight_form} />
     </Layout>
   );
 }

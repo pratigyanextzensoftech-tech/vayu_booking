@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, User, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
+import FlightSearchBanner from "@/components/FlightSearchBanner";
 
 type Blog = {
   id: string;
@@ -27,6 +28,7 @@ type Blog = {
   created_at: string;
   added_by: string | null;
   category_id: string | null;
+  show_flight_form: boolean;
 };
 
 type RelatedBlog = {
@@ -72,7 +74,7 @@ export default function BlogDetail() {
       }
 
       const content = data.long_description || data.short_description || "";
-      setBlog({ ...data, content });
+      setBlog({ ...data, content, show_flight_form: (data as any).show_flight_form ?? true });
 
       // Parallel fetches
       const [relatedRes, recentRes, catRes, allBlogsRes] = await Promise.all([
@@ -303,6 +305,8 @@ export default function BlogDetail() {
           </div>
         </section>
       )}
+
+      <FlightSearchBanner show={blog.show_flight_form} />
     </Layout>
   );
 }
