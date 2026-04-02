@@ -248,7 +248,6 @@ export default function OfferDetail() {
         </div>
       </section>
 
-      <FlightSearchBanner show={offer.show_flight_form} />
     </Layout>
   );
 }
