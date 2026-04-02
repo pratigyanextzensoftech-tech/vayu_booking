@@ -56,6 +56,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
       setIsFeatured(blogToEdit.is_featured ?? false);
       setMetaTitle(blogToEdit.meta_title ?? ""); setMetaKeyword(blogToEdit.meta_keyword ?? "");
       setMetaDesc(blogToEdit.meta_description ?? "");
+      setShowFlightForm((blogToEdit as any).show_flight_form ?? true);
     }
   }, [blogToEdit]);
 
