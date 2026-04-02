@@ -1,10 +1,12 @@
-import { ReactNode } from "react";
+import { ReactNode, lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import {
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink,
   BreadcrumbSeparator, BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { Home } from "lucide-react";
+
+const FlightSearchForm = lazy(() => import("@/components/FlightSearchForm"));
 
 interface BreadcrumbEntry {
   label: string;
@@ -18,6 +20,7 @@ interface HeroBannerProps {
   breadcrumbs: BreadcrumbEntry[];
   badge?: ReactNode;
   meta?: ReactNode;
+  showFlightForm?: boolean;
 }
 
 export default function HeroBanner({ title, subtitle, image, breadcrumbs, badge, meta }: HeroBannerProps) {
