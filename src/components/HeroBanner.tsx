@@ -106,12 +106,6 @@ export default function HeroBanner({ title, subtitle, image, breadcrumbs, badge,
         )}
       </div>
 
-      {/* Wave separator */}
-      <div className="absolute bottom-0 left-0 right-0">
-        <svg viewBox="0 0 1440 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-8 md:h-12" preserveAspectRatio="none">
-          <path d="M0 48h1440V24c-240 20-480 28-720 24S240 28 0 0v48z" fill="hsl(var(--background))" />
-        </svg>
-      </div>
     </section>
   );
 }
