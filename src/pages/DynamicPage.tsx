@@ -6,7 +6,7 @@ import NotFound from "./NotFound";
 import HeroBanner from "@/components/HeroBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { sanitizeHtml, extractContent } from "@/lib/htmlUtils";
-import FlightSearchBanner from "@/components/FlightSearchBanner";
+
 
 type ContentType = "page" | "blog" | "offer";
 
