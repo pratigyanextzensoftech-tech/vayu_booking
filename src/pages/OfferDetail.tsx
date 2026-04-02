@@ -66,7 +66,7 @@ export default function OfferDetail() {
         return;
       }
 
-      setOffer(data);
+      setOffer({ ...data, show_flight_form: (data as any).show_flight_form ?? true });
 
       const [recentRes, catRes, allRes] = await Promise.all([
         supabase
