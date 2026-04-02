@@ -89,17 +89,9 @@ Return ONLY a valid JSON array (no markdown, no explanation). Each flight object
       const errorText = await aiResponse.text();
       console.error(`AI gateway error [${status}]:`, errorText);
 
-      if (status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limited. Please try again in a moment." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      if (status === 402) {
-        return new Response(JSON.stringify({ error: "AI credits exhausted. Please add funds." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+      if (status === 429 || status === 402) {
+        console.log(`AI returned ${status}, using fallback generation`);
+        return fallbackResponse(from_iata, to_iata, departure_date, cabin_class);
       }
 
       // Fallback to algorithmic generation
