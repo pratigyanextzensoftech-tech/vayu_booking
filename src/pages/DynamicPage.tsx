@@ -19,6 +19,7 @@ type PageData = {
   content: string;
   image: string | null;
   contentType: ContentType;
+  show_flight_form: boolean;
 };
 
 export default function DynamicPage() {
