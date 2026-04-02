@@ -152,6 +152,8 @@ export default function DynamicPage() {
           </article>
         </div>
       </section>
+
+      <FlightSearchBanner show={page.show_flight_form} />
     </Layout>
   );
 }
