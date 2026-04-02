@@ -28,6 +28,7 @@ type Blog = {
   created_at: string;
   added_by: string | null;
   category_id: string | null;
+  show_flight_form: boolean;
 };
 
 type RelatedBlog = {
