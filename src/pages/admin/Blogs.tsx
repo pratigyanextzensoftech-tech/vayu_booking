@@ -82,6 +82,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
       added_by: addedBy || null, short_description: shortDesc || null, long_description: longDesc || null,
       sub_title: subTitle || null, is_featured: isFeatured, meta_title: metaTitle || null,
       meta_keyword: metaKeyword || null, meta_description: metaDesc || null, author_id: user?.id,
+      show_flight_form: showFlightForm,
     };
     if (isNew) await supabase.from("blogs").insert(payload);
     else await supabase.from("blogs").update(payload).eq("id", blogToEdit!.id);
