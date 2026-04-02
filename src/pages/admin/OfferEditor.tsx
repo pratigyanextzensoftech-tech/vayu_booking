@@ -25,6 +25,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
   const [status, setStatus] = useState("active");
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [showFlightForm, setShowFlightForm] = useState(true);
   const isNew = !offerToEdit?.id;
   const editorConfig = useMemo(() => ({ readonly: false, height: 300, toolbarAdaptive: false }), []);
 
