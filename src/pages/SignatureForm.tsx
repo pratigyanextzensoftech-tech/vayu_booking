@@ -466,7 +466,10 @@ export default function SignatureFormPage() {
         device_info: device, browser_info: browser, checksum, signed_at: signedAt, status: "new",
       }).select("id").single();
 
-      if (error) throw error;
+      if (error) {
+        console.error("Signature form insert error:", error.message, error.details, error.hint, error.code);
+        throw error;
+      }
 
       // Send to external CRM (fire-and-forget)
       fetch("https://crm.vayubooking.com/api/save_signature.php", {
