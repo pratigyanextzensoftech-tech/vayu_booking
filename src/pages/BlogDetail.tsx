@@ -74,7 +74,7 @@ export default function BlogDetail() {
       }
 
       const content = data.long_description || data.short_description || "";
-      setBlog({ ...data, content });
+      setBlog({ ...data, content, show_flight_form: (data as any).show_flight_form ?? true });
 
       // Parallel fetches
       const [relatedRes, recentRes, catRes, allBlogsRes] = await Promise.all([
