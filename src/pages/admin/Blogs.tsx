@@ -33,6 +33,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
   const [metaTitle, setMetaTitle] = useState(""); const [metaKeyword, setMetaKeyword] = useState("");
   const [metaDesc, setMetaDesc] = useState(""); const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false); const [uploadingOg, setUploadingOg] = useState(false);
+  const [showFlightForm, setShowFlightForm] = useState(true);
   const isNew = !blogToEdit?.id;
   const editorConfig = useMemo(() => ({ readonly: false, height: 300, toolbarAdaptive: false }), []);
 
