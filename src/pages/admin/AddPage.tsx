@@ -23,6 +23,7 @@ export default function AddPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadingOg, setUploadingOg] = useState(false);
+  const [showFlightForm, setShowFlightForm] = useState(true);
 
   const editorConfig = useMemo(() => ({ readonly: false, height: 400, toolbarAdaptive: false }), []);
 
