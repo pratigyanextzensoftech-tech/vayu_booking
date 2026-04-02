@@ -152,6 +152,7 @@ export default function Pages() {
               <FileUploadField label="OG Image" value={ogImage} onChange={setOgImage} uploading={uploadingOg} setUploading={setUploadingOg} />
               <div><label className="text-xs font-medium text-foreground mb-1 block">Status</label><select value={status} onChange={e => setStatus(e.target.value)} className="form-input text-sm"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
               <div><label className="text-xs font-medium text-foreground mb-1 block">Module</label><select value={module} onChange={e => setModule(e.target.value)} className="form-input text-sm"><option value="all">All</option><option value="flights">Flights</option><option value="holidays">Holidays</option><option value="hotels">Hotels</option><option value="visa">Visa</option></select></div>
+              <div><label className="text-xs font-medium text-foreground mb-1 block">Show Flight Search Form</label><select value={showFlightForm ? "yes" : "no"} onChange={e => setShowFlightForm(e.target.value === "yes")} className="form-input text-sm"><option value="yes">Yes</option><option value="no">No</option></select></div>
             </div>
             <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">SEO</p>
