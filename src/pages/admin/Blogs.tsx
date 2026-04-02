@@ -132,6 +132,7 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Additional</p>
             <div><label className="text-xs font-medium text-foreground mb-1 block">Sub Title (Optional)</label><input type="text" placeholder="Enter Sub title" value={subTitle} onChange={e => setSubTitle(e.target.value)} className="form-input text-sm" /></div>
             <div><label className="text-xs font-medium text-foreground mb-1 block">Featured</label><select value={isFeatured ? "yes" : "no"} onChange={e => setIsFeatured(e.target.value === "yes")} className="form-input text-sm"><option value="no">No</option><option value="yes">Yes</option></select></div>
+            <div><label className="text-xs font-medium text-foreground mb-1 block">Show Flight Search Form</label><select value={showFlightForm ? "yes" : "no"} onChange={e => setShowFlightForm(e.target.value === "yes")} className="form-input text-sm"><option value="yes">Yes</option><option value="no">No</option></select></div>
           </div>
           <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">SEO</p>
