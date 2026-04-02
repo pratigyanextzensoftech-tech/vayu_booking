@@ -25,7 +25,7 @@ interface HeroBannerProps {
 
 export default function HeroBanner({ title, subtitle, image, breadcrumbs, badge, meta, showFlightForm = false }: HeroBannerProps) {
   return (
-    <section className={`relative ${showFlightForm ? 'min-h-[500px] md:min-h-[600px]' : 'min-h-[340px] md:min-h-[420px]'} flex items-end overflow-hidden`}>
+    <section className={`relative ${showFlightForm ? 'min-h-[500px] md:min-h-[600px] overflow-visible z-20' : 'min-h-[340px] md:min-h-[420px] overflow-hidden'} flex items-end`}>
       {/* Background image with parallax-like effect */}
       {image ? (
         <img
