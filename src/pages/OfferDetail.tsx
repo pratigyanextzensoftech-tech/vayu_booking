@@ -149,6 +149,8 @@ export default function OfferDetail() {
         }
       />
 
+      <FlightSearchBanner show={offer.show_flight_form} />
+
       <section className="py-12 md:py-16 bg-background">
         <div className="container-site grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Main */}
