@@ -93,10 +93,11 @@ export default function Pages() {
     if (!title.trim()) { Swal.fire({ icon: "warning", title: "Title required" }); return; }
     const finalSlug = slug.trim() || title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     setSaving(true);
-    const payload = {
+    const payload: any = {
       title: title.trim(), slug: finalSlug, status, image: image || null, og_image: ogImage || null,
       module, meta_title: metaTitle || null, meta_keyword: metaKeyword || null,
       meta_description: metaDesc || null, content: description, author_id: user?.id,
+      show_flight_form: showFlightForm,
     };
     if (isNew) await supabase.from("pages").insert(payload);
     else if (editing?.id) await supabase.from("pages").update(payload).eq("id", editing.id);
