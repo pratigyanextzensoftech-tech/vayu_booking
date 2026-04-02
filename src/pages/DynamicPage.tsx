@@ -6,7 +6,7 @@ import NotFound from "./NotFound";
 import HeroBanner from "@/components/HeroBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { sanitizeHtml, extractContent } from "@/lib/htmlUtils";
-import FlightSearchBanner from "@/components/FlightSearchBanner";
+
 
 type ContentType = "page" | "blog" | "offer";
 
@@ -120,9 +120,8 @@ export default function DynamicPage() {
         title={page.title}
         image={page.image}
         breadcrumbs={[{ label: page.title }]}
+        showFlightForm={page.show_flight_form}
       />
-
-      <FlightSearchBanner show={page.show_flight_form} />
 
       <section className="py-12 md:py-16 bg-background">
         <div className="container-site">

@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tag, ExternalLink, Copy, Check, Flame } from "lucide-react";
 import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
-import FlightSearchBanner from "@/components/FlightSearchBanner";
+
 
 type Offer = {
   id: string;
@@ -147,9 +147,8 @@ export default function OfferDetail() {
             <Flame className="w-3.5 h-3.5" /> Hot Offer
           </Badge>
         }
+        showFlightForm={offer.show_flight_form}
       />
-
-      <FlightSearchBanner show={offer.show_flight_form} />
 
       <section className="py-12 md:py-16 bg-background">
         <div className="container-site grid grid-cols-1 lg:grid-cols-3 gap-10">

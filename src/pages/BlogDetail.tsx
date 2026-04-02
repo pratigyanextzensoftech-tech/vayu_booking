@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Calendar, User, ChevronLeft, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { sanitizeHtml, stripHtml } from "@/lib/htmlUtils";
-import FlightSearchBanner from "@/components/FlightSearchBanner";
+
 
 type Blog = {
   id: string;
@@ -169,9 +169,8 @@ export default function BlogDetail() {
             <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {format(new Date(blog.created_at), "MMMM dd, yyyy")}</span>
           </div>
         }
+        showFlightForm={blog.show_flight_form}
       />
-
-      <FlightSearchBanner show={blog.show_flight_form} />
 
       {/* Content + Sidebar */}
       <section className="py-12 md:py-16 bg-background">
