@@ -76,6 +76,7 @@ export function OfferEditor({ offerToEdit, onDone }: { offerToEdit?: OfferData |
       short_description: shortDesc.trim() || null,
       long_description: longDesc || null,
       status,
+      show_flight_form: showFlightForm,
     };
 
     if (isNew) {
