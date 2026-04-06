@@ -41,7 +41,11 @@ export function BlogEditor({ blogToEdit, onDone }: { blogToEdit?: Blog | null; o
     Promise.all([
       supabase.from("blog_categories").select("*").order("name"),
       supabase.from("blog_sub_categories").select("*").order("name"),
-    ]).then(([catRes, subRes]) => { if (catRes.data) setCategories(catRes.data); if (subRes.data) setAllSubCategories(subRes.data); });
+    ]).then(([catRes, subRes]) => { if (catRes.data) setCategories(catRes.data); if (subRes.data) setAllSubCategories(subRes.data)
+      ;   }
+  
+  );
+  
   }, []);
 
   useEffect(() => { setFilteredSubCats(categoryId ? allSubCategories.filter(s => s.category_id === categoryId) : []); }, [categoryId, allSubCategories]);
@@ -162,7 +166,10 @@ export default function Blogs() {
       supabase.from("blog_categories").select("*").order("name"),
     ]);
     if (blogRes.data) setBlogs(blogRes.data as Blog[]);
+
     if (catRes.data) setCategories(catRes.data);
+    console.log(blogRes.data)
+    console.log(catRes.data)
     setLoading(false);
   };
 

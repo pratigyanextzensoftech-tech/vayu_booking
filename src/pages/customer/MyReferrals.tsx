@@ -19,6 +19,7 @@ export default function MyReferrals() {
       setProfile(p);
       if (p) {
         const { data: txns } = await supabase.from("referral_transactions").select("*").eq("referrer_id", p.id).order("created_at", { ascending: false });
+
         setTransactions(txns || []);
         // Get referee names
         const refereeIds = (txns || []).map((t: any) => t.referee_id);
