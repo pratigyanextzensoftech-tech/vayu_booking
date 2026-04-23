@@ -59,7 +59,6 @@ export default function OfferDetail() {
         .eq("slug", slug ?? "")
         .eq("status", "active")
         .maybeSingle();
-
       if (error || !data) {
         setNotFound(true);
         setLoading(false);

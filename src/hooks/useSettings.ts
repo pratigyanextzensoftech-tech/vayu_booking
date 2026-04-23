@@ -12,7 +12,6 @@ export function useSettings() {
     const { data, error } = await supabase
       .from("site_settings")
       .select("key, value");
-      console.log(data)
     if (error) {
       console.error("Error fetching settings:", error);
     } else {
@@ -21,7 +20,6 @@ export function useSettings() {
         map[row.key] = row.value ?? "";
       });
       setSettings(map);
-          console.log(map)
 
     }
     setLoading(false);

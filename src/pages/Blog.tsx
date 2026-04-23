@@ -87,7 +87,6 @@ export default function BlogPage() {
 
       setAllBlogs(filtered);
       setRecentPosts(recentRes.data ?? []);
-
       // Featured post
       const feat = blogs.find((b) => b.is_featured) || blogs[0] || null;
       setFeaturedPost(feat);

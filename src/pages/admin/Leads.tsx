@@ -28,6 +28,7 @@ export default function Leads() {
   const fetchLeads = async () => {
     setLoading(true);
     const { data } = await supabase.from("enquiries").select("*").order("created_at", { ascending: false });
+    console.log(data)
     if (data) setLeads(data as Lead[]);
     setLoading(false);
   };

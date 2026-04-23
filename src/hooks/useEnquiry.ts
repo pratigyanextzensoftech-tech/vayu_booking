@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
 type EnquiryType = "flight" | "holiday" | "visa" | "hotel" | "contact";
-
 interface EnquiryData {
   type: EnquiryType;
   name: string;

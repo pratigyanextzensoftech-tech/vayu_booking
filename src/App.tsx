@@ -66,8 +66,6 @@ import DashboardHome from "./pages/customer/DashboardHome";
 import MyBookings from "./pages/customer/MyBookings";
 import MyReferrals from "./pages/customer/MyReferrals";
 import CustomerProfile from "./pages/customer/CustomerProfile";
-
-// Admin new modules
 import AdminBookings from "./pages/admin/AdminBookings";
 import AdminReferrals from "./pages/admin/AdminReferrals";
 import AdminCurrencyRates from "./pages/admin/AdminCurrencyRates";

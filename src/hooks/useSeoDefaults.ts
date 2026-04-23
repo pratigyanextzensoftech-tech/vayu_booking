@@ -16,7 +16,6 @@ let cached: SeoDefaults | null = null;
 
 export function useSeoDefaults() {
   const [seo, setSeo] = useState<SeoDefaults | null>(cached);
-
   useEffect(() => {
     if (cached) return;
     (async () => {

@@ -66,7 +66,6 @@ export default function BlogDetail() {
         .eq("slug", slug ?? "")
         .in("status", ["published", "active"])
         .maybeSingle();
-
       if (error || !data) {
         setNotFound(true);
         setLoading(false);
@@ -96,6 +95,8 @@ export default function BlogDetail() {
         supabase.from("blog_categories").select("id,name,slug").order("name"),
         supabase
           .from("blogs")
+
+          
           .select("id,title,slug,created_at,category_id")
           .in("status", ["published", "active"])
           .order("created_at", { ascending: false }),
